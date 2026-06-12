@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IELTS Reading Test - Images and Places</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #fefce8, #fef3c7);
+            overflow: hidden;
+            color: #1f2937;
+        }
+        .test-wrapper {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+        .test-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        /* Header styles */
+        .header {
+            background: #ffffff;
+            border-bottom: 1px solid #d1d5db;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        .header__logo img {
+            height: 48px;
+            transition: transform 0.3s ease;
+        }
+        .header__logo img:hover {
+            transform: scale(1.1);
+        }
+        .header__timer {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #d97706;
+            background: #fffbeb;
+            padding: 0.5rem 1.5rem;
+            border-radius: 9999px;
+            border: 1px solid #fbbf24;
+            transition: all 0.3s ease;
+        }
+        .header__icons {
+            display: flex;
+            gap: 1.5rem;
+        }
+        .header__icon {
+            font-size: 1.5rem;
+            color: #4b5563;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .header__icon:hover {
+            color: #d97706;
+            transform: scale(1.15);
+        }
+        /* Settings Modal */
+        .settings-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .settings-content {
+            background: #ffffff;
+            width: 90%;
+            max-width: 32rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            animation: slideIn 0.4s ease-out;
+        }
+        @keyframes slideIn {
+            from { transform: translateY(-3rem); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .settings-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background: linear-gradient(90deg, #fbbf24, #d97706);
+            color: #ffffff;
+        }
+        .settings-header h2 {
+            margin: 0;
+            font-size: 1.25rem;
+        }
+        .settings-close {
+            background: none;
+            border: none;
+            font-size: 1.75rem;
+            cursor: pointer;
+            color: #ffffff;
+            transition: color 0.3s ease;
+        }
+        .settings-close:hover {
+            color: #fed7e2;
+        }
+        .settings-body {
+            padding: 1.5rem;
+            background: #f9fafb;
+        }
+        .settings-option {
+            display: flex;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid #e5e7eb;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+        .settings-option:hover {
+            background: #fffbeb;
+        }
+        .settings-option:last-child {
+            border-bottom: none;
+        }
+        .settings-option i {
+            margin-right: 0.75rem;
+            width: 1.25rem;
+            text-align: center;
+            color: #d97706;
+        }
+        .settings-option span {
+            font-size: 1.1rem;
+        }
+        /* Section Rubric */
+        .sectionRubric {
+            margin: 1.5rem;
+            padding: 1.25rem;
+            background: #ffffff;
+            border: 1px solid #d1d5db;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        .sectionRubric h2 {
+            font-size: 1.25rem;
+            color: #d97706;
+            margin-bottom: 0.5rem;
+        }
+        /* Passage and Questions Containers */
+        .passage-container {
+            width: 45%;
+            height: 100%;
+            overflow-y: auto;
+            padding: 1.5rem;
+            box-sizing: border-box;
+            background: #fefce8;
+            border-right: 1px solid #d1d5db;
+            position: relative;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .passage-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        .passage-container::-webkit-scrollbar-track {
+            background: #e5e7eb;
+        }
+        .passage-container::-webkit-scrollbar-thumb {
+            background: #6b7280;
+            border-radius: 4px;
+        }
+        .questions-container {
+            flex: 1;
+            height: 100%;
+            overflow-y: auto;
+            padding: 1.5rem;
+            box-sizing: border-box;
+            background: #fefce8;
+            user-select: text;
+            -webkit-user-select: text;
+            position: relative;
+        }
+        .questions-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        .questions-container::-webkit-scrollbar-track {
+            background: #e5e7eb;
+        }
+        .questions-container::-webkit-scrollbar-thumb {
+            background: #6b7280;
+            border-radius: 4px;
+        }
+        /* Highlight Styles */
+        .highlight {
+            border-radius: 0.25rem;
+            padding: 0 0.25rem;
+        }
+        .highlight.yellow { background: rgba(254, 243, 199, 0.5); }
+        .highlight.green { background: rgba(187, 247, 208, 0.5); }
+        .highlight.pink { background: rgba(251, 207, 232, 0.5); }
+        .highlight.blue { background: rgba(191, 219, 254, 0.5); }
+        .highlight-toolbar {
+            position: fixed;
+            background: #ffffff;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: none;
+            z-index: 1000;
+            padding: 0.5rem;
+            transform: translate(-50%, -100%);
+            margin-top: -0.5rem;
+        }
+        .highlight-toolbar button {
+            background: none;
+            border: none;
+            width: 2rem;
+            height: 2rem;
+            cursor: pointer;
+            border-radius: 0.25rem;
+            transition: all 0.2s ease;
+        }
+        .highlight-toolbar button:hover {
+            background: #fffbeb;
+            transform: scale(1.1);
+        }
+        .highlight-toolbar button.remove {
+            color: #ef4444;
+        }
+        /* Divider */
+        .divider {
+            width: 14px;
+            background: #e5e7eb;
+            cursor: col-resize;
+            position: relative;
+        }
+        .divider-handle {
+            width: 6px;
+            height: 60px;
+            background: #6b7280;
+            border-radius: 4px;
+            position: absolute;
+            top: 50%;
+            left: 4px;
+            transform: translateY(-50%);
+        }
+        /* Question Styles */
+        .question {
+            margin-bottom: 2rem;
+            background: #ffffff;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s ease;
+        }
+        .question:hover {
+            transform: translateY(-2px);
+        }
+        .question-rubric {
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+        .question-rubric h3 {
+            margin: 0 0 0.5rem;
+            color: #d97706;
+        }
+        .question-rubric p {
+            margin: 0.25rem 0;
+            color: #4b5563;
+        }
+        /* Heading Matching */
+        .heading-option {
+            display: flex;
+            align-items: center;
+            margin: 0.5rem 0;
+        }
+        .heading-option select {
+            min-width: 7rem;
+            padding: 0.5rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            margin-left: 0.75rem;
+            font-size: 0.95rem;
+            background: #ffffff;
+            transition: border-color 0.2s ease;
+        }
+        .heading-option select:focus {
+            border-color: #d97706;
+            outline: none;
+        }
+        /* Matching Observations */
+        .matching-option {
+            display: flex;
+            align-items: center;
+            margin: 0.5rem 0;
+        }
+        .matching-option select {
+            min-width: 7rem;
+            padding: 0.5rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            margin-left: 0.75rem;
+            font-size: 0.95rem;
+            background: #ffffff;
+            transition: border-color 0.2s ease;
+        }
+        .matching-option select:focus {
+            border-color: #d97706;
+            outline: none;
+        }
+        /* Multiple Choice */
+        .multiple-choice-option {
+            margin: 0.5rem 0;
+            display: flex;
+            align-items: center;
+        }
+        .multiple-choice-option input[type="radio"] {
+            margin-right: 0.75rem;
+        }
+        /* Footer */
+        .footer {
+            background: #ffffff;
+            border-top: 1px solid #d1d5db;
+            padding: 1.25rem;
+            box-shadow: 0 -3px 12px rgba(0, 0, 0, 0.05);
+        }
+        .nav-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .footer__questionWrapper {
+            display: flex;
+            align-items: center;
+        }
+        .footer__subquestionWrapper {
+            display: flex;
+            flex-wrap: wrap;
+            margin-left: 1.25rem;
+        }
+        .subQuestion {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            border: 1px solid #d1d5db;
+            background: #f3f4f6;
+            margin: 0.25rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #4b5563;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .subQuestion.active {
+            background: #d97706;
+            color: #ffffff;
+            border-color: #d97706;
+        }
+        .subQuestion.attempted {
+            background: #fbbf24;
+            color: #ffffff;
+        }
+        .footer__deliverButton {
+            background: #d97706;
+            color: #ffffff;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .footer__deliverButton:hover {
+            background: #b45309;
+            transform: translateY(-2px);
+        }
+        .footer__deliverButton:disabled {
+            background: #d1d5db;
+            cursor: not-allowed;
+        }
+        /* Submission Modal */
+        .submission-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .submission-content {
+            background: #ffffff;
+            width: 90%;
+            max-width: 48rem;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .submission-content h2 {
+            margin-top: 0;
+            color: #d97706;
+            border-bottom: 2px solid #d97706;
+            padding-bottom: 0.75rem;
+            font-size: 1.75rem;
+        }
+        .submission-content p {
+            margin-bottom: 1.5rem;
+            color: #4b5563;
+            font-size: 1.1rem;
+        }
+        .answers-section {
+            margin-top: 1.5rem;
+        }
+        .answers-section h3 {
+            color: #d97706;
+            margin-bottom: 1.25rem;
+            font-size: 1.25rem;
+        }
+        .answer-item {
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            border-radius: 0.5rem;
+            border-left: 6px solid #d1d5db;
+            background: #f9fafb;
+        }
+        .answer-item.correct {
+            border-left-color: #10b981;
+            background: #ecfdf5;
+        }
+        .answer-item.incorrect {
+            border-left-color: #ef4444;
+            background: #fef2f2;
+        }
+        .answer-text {
+            font-weight: 600;
+        }
+        .correct-answer {
+            color: #10b981;
+            margin-left: 0.75rem;
+        }
+        .incorrect-answer {
+            color: #ef4444;
+            margin-left: 0.75rem;
+        }
+        .answer-status {
+            float: right;
+            margin-left: 1rem;
+        }
+        .correct-status {
+            color: #10b981;
+        }
+        .incorrect-status {
+            color: #ef4444;
+        }
+        .submission-buttons {
+            margin-top: 1.5rem;
+            text-align: right;
+        }
+        .submission-buttons button {
+            padding: 0.75rem 1.5rem;
+            margin-left: 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .submission-buttons .confirm {
+            background: #d97706;
+            color: #ffffff;
+            border: none;
+        }
+        .submission-buttons .confirm:hover {
+            background: #b45309;
+            transform: translateY(-2px);
+        }
+        /* Score Display */
+        .score-display {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            padding: 1.5rem;
+            background: #fffbeb;
+            border-radius: 0.75rem;
+        }
+        .score-number {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #d97706;
+            margin: 0.75rem 0;
+        }
+        .score-total {
+            font-size: 1.25rem;
+            color: #4b5563;
+        }
+        .performance-rating {
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin: 1.25rem 0;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+        }
+        .excellent { color: #065f46; background: #ecfdf5; }
+        .very-good { color: #047857; background: #ecfdf5; }
+        .good { color: #34d399; background: #ecfdf5; }
+        .fair { color: #d97706; background: #fefce8; }
+        .poor { color: #dc2626; background: #fef2f2; }
+        .band-score {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #d97706;
+            margin: 0.75rem 0;
+        }
+        /* Highlight Colors */
+        .highlight-color {
+            width: 1.75rem;
+            height: 1.75rem;
+            border-radius: 50%;
+            border: 1px solid #d1d5db;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        .highlight-color:hover {
+            transform: scale(1.2);
+        }
+        .highlight-color.yellow { background: #fef3c7; }
+        .highlight-color.green { background: #bbf7d0; }
+        .highlight-color.pink { background: #fbcfe8; }
+        .highlight-color.blue { background: #bfdbfe; }
+        /* Answer Comparison */
+        .answer-comparison {
+            margin-top: 1.5rem;
+            padding: 1.25rem;
+            background: #f9fafb;
+            border-radius: 0.75rem;
+            display: none;
+        }
+        .answer-comparison h3 {
+            margin-top: 0;
+            color: #d97706;
+        }
+        .correct-highlight {
+            background: rgba(16, 185, 129, 0.3);
+            padding: 0.25rem;
+            border-radius: 0.25rem;
+        }
+        .incorrect-highlight {
+            background: rgba(239, 68, 68, 0.3);
+            padding: 0.25rem;
+            border-radius: 0.25rem;
+        }
+        .dropdown-answer {
+            margin-left: 0.75rem;
+            font-weight: normal;
+        }
+        .dropdown-answer.correct {
+            color: #10b981;
+        }
+        .dropdown-answer.incorrect {
+            color: #ef4444;
+        }
+        .time-spent {
+            font-size: 1.1rem;
+            color: #4b5563;
+            margin-bottom: 1.25rem;
+            text-align: center;
+        }
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+        /* Passage Content Styling */
+        #passageContent {
+            line-height: 1.6;
+            font-size: 1.05rem;
+        }
+        #passageContent h2 {
+            margin: 1.5rem 0 1rem 0;
+            line-height: 1.4;
+        }
+        #passageContent p {
+            margin: 1.2rem 0;
+            text-align: justify;
+            line-height: 1.7;
+        }
+        #passageContent p:first-of-type {
+            margin-top: 1rem;
+        }
+        /* NIGHT MODE */
+
+body.dark {
+    background: #121212;
+    color: #ffffff;
+}
+
+body.dark .header,
+body.dark .footer,
+body.dark .question,
+body.dark .sectionRubric,
+body.dark .settings-content,
+body.dark .submission-content {
+    background: #1e1e1e;
+    color: white;
+}
+
+body.dark .passage-container,
+body.dark .questions-container {
+    background: #181818;
+    color: white;
+}
+
+body.dark p,
+body.dark li,
+body.dark h2,
+body.dark h3,
+body.dark span {
+    color: white;
+}
+
+body.dark input,
+body.dark select {
+    background: #2a2a2a;
+    color: white;
+    border: 1px solid #555;
+}
+
+body.dark .subQuestion {
+    background: #333;
+    color: white;
+    border-color: #666;
+}
+
+body.dark .divider {
+    background: #444;
+}
+    </style>
+</head>
+<body>
+    <div class="test-wrapper">
+        <!-- Header -->
+        <header class="header">
+            <div class="header__logo">
+                <img src="https://d2snzxottmona5.cloudfront.net/releases/3.46.0/images/logo/ielts.svg" alt="IELTS Logo">
+                <a href="https://t.me/Elovate_hub" target="_blank" class="text-amber-600 font-bold ml-4 flex items-center gap-2">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 0 0-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-.38.24-1.07.7-.96.66-1.89 1.28-1.89 1.28s-.17.11-.49.03c-.32-.08-.72-.26-1.16-.47-.54-.26-1.17-.53-1.17-.53s-.87-.55.62-1.14c.32-.13 1.96-.84 2.99-1.2 1.05-.37 2.86-1.01 2.86-1.01s1.02-.4 1.02 0z" fill="#d97706"/>
+                    </svg>
+                    ELEVATE
+                </a>
+            </div>
+            <div class="header__timer" id="testTimer">00:00</div>
+            <div class="header__icons">
+                <i class="fas fa-adjust header__icon" id="contrastToggle" title="Dark mode"></i>
+                <i class="fas fa-text-height header__icon" id="textSizeToggle" title="Text size"></i>
+                <i class="fas fa-circle-question header__icon" title="Tips" onclick="alert('Match headings for questions 27-32. Match observations to people for questions 33-38. Choose the correct letter for questions 39-40. Use the highlighter to mark important text. Click Submit to see your score and IELTS band estimate.')"></i>
+            </div>
+        </header>
+        <!-- Settings Modal -->
+        <div class="settings-modal" id="settingsModal">
+            <div class="settings-content">
+                <div class="settings-header">
+                    <h2>Options</h2>
+                    <button class="settings-close" id="settingsClose">&times;</button>
+                </div>
+                <div class="settings-body">
+                    <div class="settings-option">
+                        <i class="fas fa-paper-plane"></i>
+                        <span>Go to submission page</span>
+                    </div>
+                    <div class="settings-option" id="contrastOption">
+                        <i class="fas fa-adjust"></i>
+                        <span>Dark mode</span>
+                    </div>
+                    <div class="settings-option" id="textSizeOption">
+                        <i class="fas fa-text-height"></i>
+                        <span>Text size</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="test-container">
+            <!-- Passage Section -->
+            <div class="passage-container" id="passage-container">
+                <div class="sectionRubric">
+                    <h2>Reading Passage 3</h2>
+                    <p>You should spend about 20 minutes on Questions 27–40, which are based on Reading Passage 3.</p>
+                </div>
+                <div class="highlight-toolbar" id="highlightToolbar">
+                    <button class="highlight-color yellow" data-color="yellow" title="Yellow highlight"></button>
+                    <button class="highlight-color green" data-color="green" title="Green highlight"></button>
+                    <button class="highlight-color pink" data-color="pink" title="Pink highlight"></button>
+                    <button class="highlight-color blue" data-color="blue" title="Blue highlight"></button>
+                    <button class="remove" title="Remove highlight"><i class="fas fa-times"></i></button>
+                </div>
+                <div id="passageContent">
+                    <h2 class="text-center text-xl font-bold text-gray-800">Images and Places</h2>
+                    <p style="font-style: italic; text-align: center;">A new research method uses photography to try to explain why people form an attachment to certain places.</p>
+                    <h3>Section A</h3>
+                    <p>Human beings naturally become attached to places they visit or inhabit and these emotional attachments have become increasingly important in research on recreation sites and activities. Research into this phenomenon is called ‘sense-of-place research’. This research has employed a variety of approaches to gauge people’s feelings toward a place, including surveys and personal interviews, but so far has not used photo-based methods. However, Visitor Employed Photography (VEP), used to capture visitor perceptions of landscape and recreational quality, represents a potential innovation in sense-of-place research.</p>
+                    <h3>Section B</h3>
+                    <p>A ‘place’ is a setting that we give meaning to based on the personal experiences, relationships and feelings we associate with it. A crucial distinction that needs to be made is between the more subjective concept of attachment and the symbolic ‘meanings’ or labels we use to describe the type of place a setting represents. Is, for example, a multiple-use forest area a wilderness? A playground? A workplace? Symbolic meanings are important in that they form the basis of our attachment to a place: we attribute meaning to our settings, and in turn become attached to the meanings (Stedman, 2003).</p>
+                    <p>All settings can have multiple meanings depending on how we encounter them. Some researchers suggest that, because meaning emerges through individual experience, for example ‘my camping trip’, place meanings are completely individualistic: a given setting such as a park will contain as many different meanings as there are people using the setting (Meinig, 1979). Others, however (e.g. Grieder & Garkovich, 1994), assert that meanings are based on social categories and therefore are shared by others within these categories. For example, farmers share certain meanings for a plot of land that are distinct from those of real estate developers or hunters.</p>
+                    <h3>Section C</h3>
+                    <p>Clearly, place attachment is built through familiarity with a place over a period of months or even years. Relph (1976) describes sense-of-place attachment as the steady accumulation of events within a setting; this creates ‘home places’. According to this view, those who have participated fully in the life of the home or community, or have accumulated a series of everyday events in a setting, will have the strongest attachment to it. Extended residence in a place tends to make us feel toward it almost as a living thing, affecting our emotions in the same way as a family would (Ryden, 1993). However, Tuan (1977) notes that a sense of place may also develop quite rapidly in ‘chosen places’, where dramatic landscapes and intense experiences can lead to an immediate attachment. Indeed, many settings, especially those that attract visitors, may simultaneously exist as home places and chosen places.</p>
+                    <h3>Section D</h3>
+                    <p>Clearly we are dealing with a complex phenomenon and photo-based research methods may help us to understand it better. In VEP, tourists are asked to take photographs. This technique has primarily been used to assess the perceptions of visitors to parks and recreation places. Haywood (1990) describes several benefits of VEP. Photography is an enjoyable, familiar activity to tourists which helps to sharpen observation and identify specific locations that are important. It can give clearer ideas on elements that are liked or disliked and also facilitates comparisons between places.</p>
+                    <h3>Section E</h3>
+                    <p>However, several methodological issues need to be taken into account. First, who should take the photographs? VEP research typically involves visitors or tourists but, when applied to questions of attachment to a community, this approach has potential pitfalls. Chenoweth (1984) notes that research subjects may take photos that represent only a part of their entire recreational experience. This tendency probably relates to unfamiliarity with the setting. For example, when researchers assign the task of photographing a travel route with which respondents are not familiar, participants may save too many pictures and then use them all up at the end of their visit, even if there is no suitable material. Markwell (1997) noted an opposite tendency in his study of pictures taken on a nature tour: beginnings of excursions were over-represented, due perhaps to the initial novelty of the trip. Furthermore, Haywood (1990) suggests that compressing the photo-taking period into a single day (as he did in his work) may result in an over-representation of tourist icons rather than ordinary places.</p>
+                    <p>In contrast, Yamashita (2002), when focusing on local residents’ perceptions of the qualities of the water around them, noted that residents may have more difficulty expressing visual appeal than visitors, precisely because they are insiders and less conscious of aesthetic qualities. When addressing complex attachment to landscape, we would expect, however, that familiarity ought to increase the validity of the items selected to represent sources of attachment. We also expect that photographs taken by local residents will represent a wider range of phenomena than pictures taken by transient visitors.</p>
+                    <h3>Section F</h3>
+                    <p>But how should the photographs be interpreted? Goin (2001) notes that with every photo taken ‘a fiction is created ... but presents to the uninformed an overwhelming conviction of fact’ (p. 363). By implication, what photos appear to be and what they really represent may be very different things, and some follow-up helps to uncover the intended meanings of the participant. Yamashita (2002) notes the utility of asking respondents to provide descriptions of each photo in a notebook or diary. These elaborations are helpful, but in cases of complex phenomena, an interview may help participants clarify their intentions (Markwell, 1997).</p>
+                </div>
+            </div>
+            <!-- Divider -->
+            <div class="divider" id="divider">
+                <div class="divider-handle"></div>
+            </div>
+            <!-- Questions Section -->
+            <div class="questions-container" id="questions-container">
+                <!-- Questions 27-32 - Heading Matching -->
+                <div class="question">
+                    <div class="question-rubric">
+                        <h3>Questions 27-32</h3>
+                        <p>Reading Passage 3 has six sections, A-F.</p>
+                        <p>Choose the correct heading for each section from the list of headings below.</p>
+                        <p>Write the correct number, i-viii, in boxes 27-32 on your answer sheet.</p>
+                        <p><strong>List of Headings</strong></p>
+                        <p>i The relevance of time to the sense of belonging to a place</p>
+                        <p>ii Making sense of photographic studies</p>
+                        <p>iii The advantages of photography in sense-of-place research</p>
+                        <p>iv Reasons for weak attachments</p>
+                        <p>v A new approach to sense-of-place research</p>
+                        <p>vi Defining the significance of places</p>
+                        <p>vii Important considerations when using VEP</p>
+                        <p>viii Local residents’ feelings towards visitors</p>
+                    </div>
+                    <div class="question-content">
+                        <div class="heading-option">
+                            <p><span class="question-number">27</span> Section A</p>
+                            <select name="q27" id="q27">
+                                <option value="">--</option>
+                                <option value="i">i</option>
+                                <option value="ii">ii</option>
+                                <option value="iii">iii</option>
+                                <option value="iv">iv</option>
+                                <option value="v">v</option>
+                                <option value="vi">vi</option>
+                                <option value="vii">vii</option>
+                                <option value="viii">viii</option>
+                            </select>
+                        </div>
+                        <div class="heading-option">
+                            <p><span class="question-number">28</span> Section B</p>
+                            <select name="q28" id="q28">
+                                <option value="">--</option>
+                                <option value="i">i</option>
+                                <option value="ii">ii</option>
+                                <option value="iii">iii</option>
+                                <option value="iv">iv</option>
+                                <option value="v">v</option>
+                                <option value="vi">vi</option>
+                                <option value="vii">vii</option>
+                                <option value="viii">viii</option>
+                            </select>
+                        </div>
+                        <div class="heading-option">
+                            <p><span class="question-number">29</span> Section C</p>
+                            <select name="q29" id="q29">
+                                <option value="">--</option>
+                                <option value="i">i</option>
+                                <option value="ii">ii</option>
+                                <option value="iii">iii</option>
+                                <option value="iv">iv</option>
+                                <option value="v">v</option>
+                                <option value="vi">vi</option>
+                                <option value="vii">vii</option>
+                                <option value="viii">viii</option>
+                            </select>
+                        </div>
+                        <div class="heading-option">
+                            <p><span class="question-number">30</span> Section D</p>
+                            <select name="q30" id="q30">
+                                <option value="">--</option>
+                                <option value="i">i</option>
+                                <option value="ii">ii</option>
+                                <option value="iii">iii</option>
+                                <option value="iv">iv</option>
+                                <option value="v">v</option>
+                                <option value="vi">vi</option>
+                                <option value="vii">vii</option>
+                                <option value="viii">viii</option>
+                            </select>
+                        </div>
+                        <div class="heading-option">
+                            <p><span class="question-number">31</span> Section E</p>
+                            <select name="q31" id="q31">
+                                <option value="">--</option>
+                                <option value="i">i</option>
+                                <option value="ii">ii</option>
+                                <option value="iii">iii</option>
+                                <option value="iv">iv</option>
+                                <option value="v">v</option>
+                                <option value="vi">vi</option>
+                                <option value="vii">vii</option>
+                                <option value="viii">viii</option>
+                            </select>
+                        </div>
+                        <div class="heading-option">
+                            <p><span class="question-number">32</span> Section F</p>
+                            <select name="q32" id="q32">
+                                <option value="">--</option>
+                                <option value="i">i</option>
+                                <option value="ii">ii</option>
+                                <option value="iii">iii</option>
+                                <option value="iv">iv</option>
+                                <option value="v">v</option>
+                                <option value="vi">vi</option>
+                                <option value="vii">vii</option>
+                                <option value="viii">viii</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <!-- Questions 33-38 - Matching Observations to People -->
+                <div class="question">
+                    <div class="question-rubric">
+                        <h3>Questions 33-38</h3>
+                        <p>Look at the following observations (Questions 33-38) and the list of people below.</p>
+                        <p>Match each observation with the correct person, A-G.</p>
+                        <p>Write the correct letter, A-G, in boxes 33-38 on your answer sheet.</p>
+                        <p><strong>List of People</strong></p>
+                        <p>A Meinig</p>
+                        <p>B Grieder and Garkovich</p>
+                        <p>C Ryden</p>
+                        <p>D Tuan</p>
+                        <p>E Haywood</p>
+                        <p>F Markwell</p>
+                        <p>G Yamashita</p>
+                    </div>
+                    <div class="question-content">
+                        <div class="matching-option">
+                            <p><span class="question-number">33</span> Our attachment to a place can happen quickly.</p>
+                            <select name="q33" id="q33">
+                                <option value="">--</option>
+                                <option value="A">A</option>
+                                <option value="B">B</option>
+                                <option value="C">C</option>
+                                <option value="D">D</option>
+                                <option value="E">E</option>
+                                <option value="F">F</option>
+                                <option value="G">G</option>
+                            </select>
+                        </div>
+                        <div class="matching-option">
+                            <p><span class="question-number">34</span> Limiting the amount of time for taking photographs may produce a narrow range of images.</p>
+                            <select name="q34" id="q34">
+                                <option value="">--</option>
+                                <option value="A">A</option>
+                                <option value="B">B</option>
+                                <option value="C">C</option>
+                                <option value="D">D</option>
+                                <option value="E">E</option>
+                                <option value="F">F</option>
+                                <option value="G">G</option>
+                            </select>
+                        </div>
+                        <div class="matching-option">
+                            <p><span class="question-number">35</span> Members of a group will hold a similar view about a place.</p>
+                            <select name="q35" id="q35">
+                                <option value="">--</option>
+                                <option value="A">A</option>
+                                <option value="B">B</option>
+                                <option value="C">C</option>
+                                <option value="D">D</option>
+                                <option value="E">E</option>
+                                <option value="F">F</option>
+                                <option value="G">G</option>
+                            </select>
+                        </div>
+                        <div class="matching-option">
+                            <p><span class="question-number">36</span> Given time, a place can have the same impact on us as people do.</p>
+                            <select name="q36" id="q36">
+                                <option value="">--</option>
+                                <option value="A">A</option>
+                                <option value="B">B</option>
+                                <option value="C">C</option>
+                                <option value="D">D</option>
+                                <option value="E">E</option>
+                                <option value="F">F</option>
+                                <option value="G">G</option>
+                            </select>
+                        </div>
+                        <div class="matching-option">
+                            <p><span class="question-number">37</span> Tourists should keep a written account of their photographs.</p>
+                            <select name="q37" id="q37">
+                                <option value="">--</option>
+                                <option value="A">A</option>
+                                <option value="B">B</option>
+                                <option value="C">C</option>
+                                <option value="D">D</option>
+                                <option value="E">E</option>
+                                <option value="F">F</option>
+                                <option value="G">G</option>
+                            </select>
+                        </div>
+                        <div class="matching-option">
+                            <p><span class="question-number">38</span> Each place means something different to each visitor.</p>
+                            <select name="q38" id="q38">
+                                <option value="">--</option>
+                                <option value="A">A</option>
+                                <option value="B">B</option>
+                                <option value="C">C</option>
+                                <option value="D">D</option>
+                                <option value="E">E</option>
+                                <option value="F">F</option>
+                                <option value="G">G</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <!-- Questions 39-40 - Multiple Choice -->
+                <div class="question">
+                    <div class="question-rubric">
+                        <h3>Questions 39 and 40</h3>
+                        <p>Choose the correct letter, A, B, C or D.</p>
+                        <p>Write the correct letter in boxes 39 and 40 on your answer sheet.</p>
+                    </div>
+                    <div class="question-content">
+                        <p><span class="question-number">39</span> The 2002 study by Yamashita shows that local residents</p>
+                        <div class="multiple-choice-option">
+                            <label>
+                                <input type="radio" name="q39" value="A">
+                                A appreciate the beauty of their surroundings.
+                            </label>
+                        </div>
+                        <div class="multiple-choice-option">
+                            <label>
+                                <input type="radio" name="q39" value="B">
+                                B know their surroundings too well to appreciate them.
+                            </label>
+                        </div>
+                        <div class="multiple-choice-option">
+                            <label>
+                                <input type="radio" name="q39" value="C">
+                                C consider water the most important aspect of their surroundings.
+                            </label>
+                        </div>
+                        <div class="multiple-choice-option">
+                            <label>
+                                <input type="radio" name="q39" value="D">
+                                D dislike the negative impact of visitors on their surroundings.
+                            </label>
+                        </div>
+                        <p><span class="question-number">40</span> In the final paragraph, the writer states that photographs present</p>
+                        <div class="multiple-choice-option">
+                            <label>
+                                <input type="radio" name="q40" value="A">
+                                A a factual account of a visit.
+                            </label>
+                        </div>
+                        <div class="multiple-choice-option">
+                            <label>
+                                <input type="radio" name="q40" value="B">
+                                B an unreliable source for research.
+                            </label>
+                        </div>
+                        <div class="multiple-choice-option">
+                            <label>
+                                <input type="radio" name="q40" value="C">
+                                C a clear picture of the visitor’s feelings.
+                            </label>
+                        </div>
+                        <div class="multiple-choice-option">
+                            <label>
+                                <input type="radio" name="q40" value="D">
+                                D an image that needs to be explained to others.
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Footer -->
+        <footer class="footer">
+            <nav class="nav-row">
+                <div class="footer__questionWrapper">
+                    <div class="footer__subquestionWrapper">
+                        <button class="subQuestion" data-ordernumber="27">
+                            <span class="sr-only">Question 27</span>
+                            <span aria-hidden="true">27</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                        <button class="subQuestion" data-ordernumber="28">
+                            <span class="sr-only">Question 28</span>
+                            <span aria-hidden="true">28</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                        <button class="subQuestion" data-ordernumber="29">
+                            <span class="sr-only">Question 29</span>
+                            <span aria-hidden="true">29</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                        <button class="subQuestion" data-ordernumber="30">
+                            <span class="sr-only">Question 30</span>
+                            <span aria-hidden="true">30</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                        <button class="subQuestion" data-ordernumber="31">
+                            <span class="sr-only">Question 31</span>
+                            <span aria-hidden="true">31</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                        <button class="subQuestion" data-ordernumber="32">
+                            <span class="sr-only">Question 32</span>
+                            <span aria-hidden="true">32</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                        <button class="subQuestion" data-ordernumber="33">
+                            <span class="sr-only">Question 33</span>
+                            <span aria-hidden="true">33</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                        <button class="subQuestion" data-ordernumber="34">
+                            <span class="sr-only">Question 34</span>
+                            <span aria-hidden="true">34</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                        <button class="subQuestion" data-ordernumber="35">
+                            <span class="sr-only">Question 35</span>
+                            <span aria-hidden="true">35</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                        <button class="subQuestion" data-ordernumber="36">
+                            <span class="sr-only">Question 36</span>
+                            <span aria-hidden="true">36</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                        <button class="subQuestion" data-ordernumber="37">
+                            <span class="sr-only">Question 37</span>
+                            <span aria-hidden="true">37</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                        <button class="subQuestion" data-ordernumber="38">
+                            <span class="sr-only">Question 38</span>
+                            <span aria-hidden="true">38</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                        <button class="subQuestion" data-ordernumber="39">
+                            <span class="sr-only">Question 39</span>
+                            <span aria-hidden="true">39</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                        <button class="subQuestion" data-ordernumber="40">
+                            <span class="sr-only">Question 40</span>
+                            <span aria-hidden="true">40</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                    </div>
+                </div>
+                <button id="deliver-button" class="footer__deliverButton">
+                    <i class="fas fa-check"></i> Submit
+                </button>
+            </nav>
+        </footer>
+    </div>
+    <!-- Submission Modal -->
+    <div class="submission-modal" id="submissionModal">
+        <div class="submission-content">
+            <h2 id="submissionTitle">Test Submitted</h2>
+            <p id="submissionMessage">Thank you for completing the test.</p>
+            <div class="time-spent" id="timeSpent">Time spent: 0m 0s</div>
+            <div class="score-display">
+                <div class="score-number" id="userScore">0</div>
+                <div class="score-total">out of <span id="totalQuestions">14</span></div>
+                <div class="band-score" id="bandScore">Band: 0.0</div>
+                <div class="performance-rating" id="performanceRating">Poor - Needs Improvement</div>
+            </div>
+            <div class="answers-section">
+                <h3>Your Answers</h3>
+                <div id="answersList"></div>
+            </div>
+            <div class="submission-buttons">
+                <button class="confirm" id="closeSubmission">Close</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        // Correct Answers
+        const correctAnswers = {
+            27: "v",
+            28: "vi",
+            29: "i",
+            30: "iii",
+            31: "vii",
+            32: "viii",
+            33: "D",
+            34: "E",
+            35: "B",
+            36: "C",
+            37: "G",
+            38: "A",
+            39: "B",
+            40: "D"
+        };
+
+        // Heading Labels for Display
+        const headingLabels = {
+            "i": "The relevance of time to the sense of belonging to a place",
+            "ii": "Making sense of photographic studies",
+            "iii": "The advantages of photography in sense-of-place research",
+            "iv": "Reasons for weak attachments",
+            "v": "A new approach to sense-of-place research",
+            "vi": "Defining the significance of places",
+            "vii": "Important considerations when using VEP",
+            "viii": "Local residents’ feelings towards visitors"
+        };
+
+        // People Labels for Display
+        const peopleLabels = {
+            "A": "Meinig",
+            "B": "Grieder and Garkovich",
+            "C": "Ryden",
+            "D": "Tuan",
+            "E": "Haywood",
+            "F": "Markwell",
+            "G": "Yamashita"
+        };
+
+        // Timer
+        let totalSeconds = 0;
+        const timerElement = document.getElementById('testTimer');
+        let testSubmitted = false;
+        let resultsShown = false;
+        let userAnswers = {};
+        let startTime = new Date();
+        const timerInterval = setInterval(updateTimer, 1000);
+
+        function updateTimer() {
+            if (testSubmitted) return;
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+            timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            totalSeconds++;
+        }
+
+        function disableAllInputs() {
+            document.querySelectorAll('input, select').forEach(input => input.disabled = true);
+            document.getElementById('deliver-button').disabled = true;
+            document.removeEventListener('mouseup', handleTextSelection);
+        }
+
+        function showSubmissionModal(title, message) {
+            const modal = document.getElementById('submissionModal');
+            document.getElementById('submissionTitle').textContent = title;
+            document.getElementById('submissionMessage').textContent = message;
+
+            const endTime = new Date();
+            const timeDiff = endTime - startTime;
+            const minutes = Math.floor(timeDiff / 60000);
+            const seconds = Math.floor((timeDiff % 60000) / 1000);
+            document.getElementById('timeSpent').textContent = `Time spent: ${minutes}m ${seconds}s`;
+
+            const answersList = document.getElementById('answersList');
+            answersList.innerHTML = '';
+            let score = 0;
+            userAnswers = {};
+
+            // Heading Matching 27-32
+            for (let i = 27; i <= 32; i++) {
+                const select = document.querySelector(`select[name="q${i}"]`);
+                const userAnswer = select.value || 'Not answered';
+                userAnswers[i] = userAnswer;
+                const correctAnswer = correctAnswers[i];
+                const isCorrect = userAnswer === correctAnswer;
+                if (isCorrect) score++;
+                const answerItem = document.createElement('div');
+                answerItem.className = `answer-item ${isCorrect ? 'correct' : 'incorrect'}`;
+                answerItem.innerHTML = `
+                    <div class="answer-text">Question ${i}: ${userAnswer ? headingLabels[userAnswer] : 'Not answered'}</div>
+                    <span class="${isCorrect ? 'correct-answer' : 'incorrect-answer'}">(Correct answer: ${headingLabels[correctAnswer]})</span>
+                    <span class="answer-status ${isCorrect ? 'correct-status' : 'incorrect-status'}">
+                        ${isCorrect ? '✓' : '✗'}
+                    </span>
+                `;
+                answersList.appendChild(answerItem);
+            }
+
+            // Matching Observations 33-38
+            for (let i = 33; i <= 38; i++) {
+                const select = document.querySelector(`select[name="q${i}"]`);
+                const userAnswer = select.value || 'Not answered';
+                userAnswers[i] = userAnswer;
+                const correctAnswer = correctAnswers[i];
+                const isCorrect = userAnswer === correctAnswer;
+                if (isCorrect) score++;
+                const answerItem = document.createElement('div');
+                answerItem.className = `answer-item ${isCorrect ? 'correct' : 'incorrect'}`;
+                answerItem.innerHTML = `
+                    <div class="answer-text">Question ${i}: ${userAnswer ? peopleLabels[userAnswer] : 'Not answered'}</div>
+                    <span class="${isCorrect ? 'correct-answer' : 'incorrect-answer'}">(Correct answer: ${peopleLabels[correctAnswer]})</span>
+                    <span class="answer-status ${isCorrect ? 'correct-status' : 'incorrect-status'}">
+                        ${isCorrect ? '✓' : '✗'}
+                    </span>
+                `;
+                answersList.appendChild(answerItem);
+            }
+
+            // Multiple Choice 39-40
+            for (let i = 39; i <= 40; i++) {
+                const radio = document.querySelector(`input[name="q${i}"]:checked`);
+                const userAnswer = radio ? radio.value : 'Not answered';
+                userAnswers[i] = userAnswer;
+                const correctAnswer = correctAnswers[i];
+                const isCorrect = userAnswer === correctAnswer;
+                if (isCorrect) score++;
+                const answerItem = document.createElement('div');
+                answerItem.className = `answer-item ${isCorrect ? 'correct' : 'incorrect'}`;
+                answerItem.innerHTML = `
+                    <div class="answer-text">Question ${i}: ${userAnswer}</div>
+                    <span class="${isCorrect ? 'correct-answer' : 'incorrect-answer'}">(Correct answer: ${correctAnswer})</span>
+                    <span class="answer-status ${isCorrect ? 'correct-status' : 'incorrect-status'}">
+                        ${isCorrect ? '✓' : '✗'}
+                    </span>
+                `;
+                answersList.appendChild(answerItem);
+            }
+
+            document.getElementById('userScore').textContent = score;
+            document.getElementById('totalQuestions').textContent = "14";
+
+            const bandScore = calculateBandScore(score);
+            document.getElementById('bandScore').textContent = `Band: ${bandScore.toFixed(1)}`;
+
+            const percentage = (score / 14) * 100;
+            let rating, ratingClass;
+            if (score >= 13) {
+                rating = "Excellent!";
+                ratingClass = "excellent";
+            } else if (score >= 11) {
+                rating = "Very Good";
+                ratingClass = "very-good";
+            } else if (score >= 9) {
+                rating = "Good";
+                ratingClass = "good";
+            } else if (score >= 7) {
+                rating = "Fair";
+                ratingClass = "fair";
+            } else {
+                rating = "Poor - Needs Improvement";
+                ratingClass = "poor";
+            }
+            const ratingElement = document.getElementById('performanceRating');
+            ratingElement.textContent = rating;
+            ratingElement.className = `performance-rating ${ratingClass}`;
+
+            if (testSubmitted) {
+                highlightAnswers(correctAnswers);
+            }
+
+            modal.style.display = 'flex';
+            resultsShown = true;
+            const submitButton = document.getElementById('deliver-button');
+            submitButton.innerHTML = '<i class="fas fa-eye"></i> Show My Results';
+            submitButton.disabled = false;
+        }
+
+        function calculateBandScore(score) {
+            if (score >= 13) return 9.0;
+            if (score >= 12) return 8.5;
+            if (score >= 11) return 8.0;
+            if (score >= 10) return 7.5;
+            if (score >= 9) return 7.0;
+            if (score >= 8) return 6.5;
+            if (score >= 7) return 6.0;
+            if (score >= 6) return 5.5;
+            if (score >= 5) return 5.0;
+            return 0.0;
+        }
+
+        function highlightAnswers(correctAnswers) {
+            // Heading Matching 27-32
+            for (let i = 27; i <= 32; i++) {
+                const select = document.querySelector(`select[name="q${i}"]`);
+                const userAnswer = userAnswers[i];
+                const correctAnswer = correctAnswers[i];
+                select.classList.add(userAnswer === correctAnswer ? 'correct' : 'incorrect');
+                const feedback = document.createElement('span');
+                feedback.className = `dropdown-answer ${userAnswer === correctAnswer ? 'correct' : 'incorrect'}`;
+                feedback.textContent = userAnswer === correctAnswer ? '✓ Correct' : `✗ Correct: ${headingLabels[correctAnswer]}`;
+                select.parentNode.appendChild(feedback);
+            }
+
+            // Matching Observations 33-38
+            for (let i = 33; i <= 38; i++) {
+                const select = document.querySelector(`select[name="q${i}"]`);
+                const userAnswer = userAnswers[i];
+                const correctAnswer = correctAnswers[i];
+                select.classList.add(userAnswer === correctAnswer ? 'correct' : 'incorrect');
+                const feedback = document.createElement('span');
+                feedback.className = `dropdown-answer ${userAnswer === correctAnswer ? 'correct' : 'incorrect'}`;
+                feedback.textContent = userAnswer === correctAnswer ? '✓ Correct' : `✗ Correct: ${peopleLabels[correctAnswer]}`;
+                select.parentNode.appendChild(feedback);
+            }
+
+            // Multiple Choice 39-40
+            for (let i = 39; i <= 40; i++) {
+                const radio = document.querySelector(`input[name="q${i}"]:checked`);
+                const userAnswer = radio ? radio.value : 'Not answered';
+                const correctAnswer = correctAnswers[i];
+                const label = radio ? radio.parentNode : document.querySelector(`input[name="q${i}"]`).parentNode;
+                label.classList.add(userAnswer === correctAnswer ? 'correct' : 'incorrect');
+                const feedback = document.createElement('span');
+                feedback.className = `dropdown-answer ${userAnswer === correctAnswer ? 'correct' : 'incorrect'}`;
+                feedback.textContent = userAnswer === correctAnswer ? '✓ Correct' : `✗ Correct: ${correctAnswer}`;
+                label.appendChild(feedback);
+            }
+
+            document.getElementById('submissionModal').style.display = 'none';
+        }
+
+        document.getElementById('deliver-button').addEventListener('click', function() {
+            if (resultsShown) {
+                document.getElementById('submissionModal').style.display = 'flex';
+                return;
+            }
+            if (confirm('Are you sure you want to submit your test?')) {
+                clearInterval(timerInterval);
+                testSubmitted = true;
+                disableAllInputs();
+                showSubmissionModal('Test Submitted', 'Thank you for completing the test.');
+            }
+        });
+
+        document.getElementById('closeSubmission').addEventListener('click', function() {
+            document.getElementById('submissionModal').style.display = 'none';
+            highlightAnswers(correctAnswers);
+        });
+
+        // Settings Modal
+        const settingsModal = document.getElementById('settingsModal');
+        const settingsClose = document.getElementById('settingsClose');
+        
+        document.getElementById('contrastToggle').addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+            settingsModal.style.display = 'flex';
+        });
+
+        settingsClose.addEventListener('click', function() {
+            settingsModal.style.display = 'none';
+        });
+
+        window.addEventListener('click', function(event) {
+            if (event.target === settingsModal) {
+                settingsModal.style.display = 'none';
+            }
+        });
+
+        // Draggable Divider
+        const divider = document.getElementById('divider');
+        const passageContainer = document.getElementById('passage-container');
+        let isDragging = false;
+        let startX, startPassageWidth;
+
+        divider.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            startX = e.clientX;
+            startPassageWidth = passageContainer.offsetWidth;
+            document.addEventListener('mousemove', onMouseMove);
+            document.addEventListener('mouseup', onMouseUp);
+        });
+
+        function onMouseMove(e) {
+            if (!isDragging) return;
+            const newWidth = startPassageWidth + e.clientX - startX;
+            passageContainer.style.width = `${newWidth}px`;
+        }
+
+        function onMouseUp() {
+            isDragging = false;
+            document.removeEventListener('mousemove', onMouseMove);
+            document.removeEventListener('mouseup', onMouseUp);
+        }
+
+        // Question Navigation
+        document.querySelectorAll('.subQuestion').forEach(button => {
+            button.addEventListener('click', function() {
+                document.querySelectorAll('.subQuestion').forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+                const qNum = parseInt(this.dataset.ordernumber);
+                const question = document.querySelector(`.question:nth-child(${Math.ceil((qNum - 26) / 6)})`);
+                question.scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+
+        // Highlighting
+        const highlightToolbar = document.getElementById('highlightToolbar');
+        let selectedRange = null;
+        let currentHighlightColor = null;
+
+        function handleTextSelection() {
+            const selection = window.getSelection();
+            if (selection.toString().trim().length > 0) {
+                selectedRange = selection.getRangeAt(0);
+                const rect = selectedRange.getBoundingClientRect();
+                highlightToolbar.style.display = 'flex';
+                highlightToolbar.style.top = `${rect.top + window.scrollY - 45}px`;
+                highlightToolbar.style.left = `${rect.left + window.scrollX + (rect.width / 2)}px`;
+            } else {
+                highlightToolbar.style.display = 'none';
+            }
+        }
+
+        document.addEventListener('mouseup', handleTextSelection);
+
+        document.querySelectorAll('.highlight-color').forEach(button => {
+            button.addEventListener('click', function() {
+                currentHighlightColor = button.dataset.color;
+                if (selectedRange) {
+                    const span = document.createElement('span');
+                    span.className = `highlight ${currentHighlightColor}`;
+                    selectedRange.surroundContents(span);
+                    window.getSelection().removeAllRanges();
+                    highlightToolbar.style.display = 'none';
+                }
+            });
+        });
+
+        document.querySelector('.highlight-toolbar .remove').addEventListener('click', function() {
+            if (selectedRange) {
+                const contents = selectedRange.extractContents();
+                selectedRange.insertNode(contents);
+                window.getSelection().removeAllRanges();
+                highlightToolbar.style.display = 'none';
+            }
+        });
+
+        // Mark attempted
+        document.querySelectorAll('select, input').forEach(input => {
+            input.addEventListener('change', function() {
+                const qNum = this.name.replace('q', '');
+                const button = document.querySelector(`.subQuestion[data-ordernumber="${qNum}"]`);
+                if (button && this.value.trim()) button.classList.add('attempted');
+            });
+        });
+
+        // Dark Mode
+        let isDarkMode = false;
+        document.getElementById('contrastToggle').addEventListener('click', () => {
+            isDarkMode = !isDarkMode;
+            document.body.classList.toggle('dark', isDarkMode);
+            // Add more toggles if needed
+        });
+
+        // Text Size
+        let textSizeIndex = 1;
+        const textSizes = ['0.9rem', '1.05rem', '1.2rem'];
+        document.getElementById('textSizeToggle').addEventListener('click', () => {
+            textSizeIndex = (textSizeIndex + 1) % textSizes.length;
+            document.querySelectorAll('#passageContent, .question').forEach(el => el.style.fontSize = textSizes[textSizeIndex]);
+        });
+    </script>
+</body>
+</html>

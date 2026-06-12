@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IELTS Reading Practice - Antarctic research</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        header {
+            background-color: #ffffff;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            border-bottom: 1px solid #ddd;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: red;
+            margin-left: 0;
+        }
+
+        .test-id {
+            margin-right: 20px;
+            margin-left: 20px;
+        }
+
+        .instruction-box {
+            background-color: #f0f0f0;
+            padding: 15px;
+            width: 100%;
+            text-align: left;
+            font-size: 1.2em;
+            margin-top: 2mm;
+        }
+
+        .instruction-box b {
+            font-weight: bold;
+        }
+
+        .container {
+            display: flex;
+            flex: 1;
+            background-color: white;
+            min-height: 0;
+        }
+
+        .passage {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            min-height: 0;
+            user-select: text;
+            position: relative;
+        }
+
+        .passage p {
+            margin-bottom: 1.2em;
+        }
+
+        .resize-btn {
+            width: 10px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="100" viewBox="0 0 10 100"><line x1="5" y1="0" x2="5" y2="100" style="stroke:blue;stroke-width:2"/><line x1="0" y1="50" x2="10" y2="50" style="stroke:blue;stroke-width:2"/></svg>') center no-repeat;
+            background-size: contain;
+            cursor: col-resize;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 10px;
+        }
+
+        .resize-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 20px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path d="M2 5 L8 5 M5 2 L5 8" stroke="blue" stroke-width="2"/></svg>') center no-repeat;
+            background-size: contain;
+        }
+
+        .questions {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            min-height: 0;
+        }
+
+        .question {
+            margin-bottom: 20px;
+        }
+
+        footer {
+            background-color: #ffffff;
+            padding: 10px;
+            border-top: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .parts {
+            display: flex;
+            width: 100%;
+        }
+
+        .part-tab {
+            background-color: #007bff;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .part-tab span {
+            margin-left: 5px;
+            background-color: #ddd;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        .question-nav {
+            display: flex;
+            gap: 5px;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            margin-top: 5px;
+        }
+
+        .q-num {
+            background-color: #ffffff;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #000000;
+            border: 1px solid #ddd;
+            transition: background-color 0.3s;
+        }
+
+        .q-num.answered {
+            background-color: #90ee90;
+        }
+
+        .btn-submit {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-submit:hover {
+            background-color: #218838;
+        }
+
+        .q-item {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+
+        .q-item input[type="text"] {
+            width: 100px;
+            padding: 5px;
+            text-align: center;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        .question-number-inline {
+            background-color: #ffffff;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-size: 1em;
+            font-weight: bold;
+            color: #000000;
+            border: 1px solid #ddd;
+            display: inline-block;
+            vertical-align: middle;
+            margin-right: 5px;
+        }
+
+        .highlighted {
+            background-color: #f1c40f;
+            cursor: pointer;
+            position: relative;
+            display: inline;
+            padding: 0;
+            line-height: inherit;
+            vertical-align: baseline;
+            white-space: pre-wrap;
+        }
+
+        #highlight-btn {
+            position: absolute;
+            display: none;
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            z-index: 10000;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            pointer-events: none;
+        }
+
+        #highlight-btn.visible {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .remove-highlight-btn {
+            position: absolute;
+            display: none;
+            background-color: #c0392b;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            padding: 2px 6px;
+            cursor: pointer;
+            font-size: 0.7rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            z-index: 10001;
+            top: -20px;
+            left: calc(100% + 2px);
+            white-space: nowrap;
+        }
+
+        .timer-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .timer {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .pause-icon {
+            cursor: pointer;
+            width: 20px;
+            height: 20px;
+        }
+
+        .feedback-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .feedback-container {
+            background: #ffffff;
+            width: 85%;
+            max-width: 800px;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .feedback-header {
+            margin-bottom: 20px;
+        }
+
+        .feedback-title {
+            font-size: 1.5rem;
+            color: #2c3e50;
+        }
+
+        .score-display {
+            font-size: 1.2rem;
+            color: #28a745;
+            margin-top: 10px;
+        }
+
+        .feedback-body {
+            max-height: 60vh;
+            overflow-y: auto;
+            text-align: left;
+        }
+
+        .feedback-item {
+            margin-bottom: 15px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 5px;
+        }
+
+        .feedback-question {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .correct {
+            color: #27ae60;
+        }
+
+        .incorrect {
+            color: #e74c3c;
+        }
+
+        .close-btn {
+            background: #c0392b;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 20px;
+        }
+
+        .close-btn:hover {
+            background: #a93226;
+        }
+
+        .summary-completion-container {
+            margin-top: 20px;
+        }
+
+        .summary-text p {
+            line-height: 2.5;
+            font-size: 16px;
+        }
+
+        .answer-input {
+            border: 1px solid #888;
+            border-radius: 4px;
+            background-color: #fff;
+            padding: 2px 5px;
+            font-size: 16px;
+            text-align: center;
+            margin-right: 4px;
+            margin-left: 4px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            z-index: 10;
+            position: relative;
+            pointer-events: auto;
+        }
+
+        .answer-input.active-input {
+            border-color: #4a90e2;
+            box-shadow: 0 0 3px 1px rgba(74, 144, 226, 0.5);
+        }
+
+        .answer-input::placeholder {
+            color: #999;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .answer-input.correct {
+            border-color: #28a745;
+            background-color: #e9f7ef;
+        }
+
+        .answer-input.incorrect {
+            border-color: #dc3545;
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        select.dropdown {
+            padding: 5px;
+            font-size: 1em;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            width: 60px;
+        }
+                .tracker-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #f0f0f0;
+            border: 2px solid #007bff;
+            color: #007bff;
+            font-weight: bold;
+            font-size: 1.1em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+        .tracker-btn.answered {
+            background: #b3e0ff;
+            color: #005fa3;
+            border-color: #b3e0ff;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="instruction-box" id="instruction-box"><b>Part 2</b><br>You should spend about 20 minutes on Questions 14-26, which are based on Reading Passage 2.</div>
+    </header>
+
+    <div class="container">
+        <div class="passage" id="passage">
+            <h2 style="text-align: center; font-weight: bold;">Antarctic research</h2>
+            <p style="text-align: center; font-style: italic;">Thirteen nations took part in the recent International Polar Year</p>
+            <p><strong>A</strong> New Zealand’s contribution to International Polar Year was a 52-day voyage by the ship Tangaroa in order to conduct research in Antarctica's Ross Sea. Lead scientist Mary Livingston emphasizes just what a multi-faceted expedition this was, bringing together zoologists, oceanographers, meteorologists and other scientists from the Ministry of Fisheries, the National Institute for Water and Atmospheric Research, the National Museum, and various universities, to study life beneath the seas of Antarctica. Competition for berths – the ship can carry 44 people, including 13 crew – was fierce. Voyage leader Stu Hanchet says. ‘We could have filled the science positions four times over … we had so many people requesting a berth …. We ended up with a really strong team.’</p>
+            <p><strong>B</strong> It would be hard to overstate how hostile the Antarctic environment is for scientists. The Tangaroa's captain, Graham Leachman, explains that the Ross Sea is subject to katabatic winds* that sweep down off the Antarctic continent to create rough seas. Another danger is the possibility of the ship colliding with floating ice. 'Even though the ship's officers use all sorts of high tech equipment . . . none of it can tell you how thick the ice is,' says Leachman, 'and you still can't beat looking out of the window.' In the dark, he says, you can't tell how thick ice is, but if you can see its colour, it's possible to estimate. This is why he prefers sailing in summer, when the hours of daylight in these high latitudes are longest, even though this plays tricks with his passengers' body clocks.</p>
+            <p><strong>C</strong> Analysis of what the expedition found continues, but it's likely that several new species have been discovered and numerous other secrets revealed of life 3000 metres below the surface. "We have collected huge worms and strange crustaceans," says Livingston, 'but most impressive of all were the starfish that measured more than half a metre across - that's most abnormal for creatures belonging to this species.' This phenomenon of Antarctic seas is called 'gigantism'- the fact that some species grow to unusually large sizes. Livingston suggests various possible causes for gigantism including the extreme cold, few predators and high levels of oxygen in the sea water, but as yet no final determination can be made. Another interesting discovery was that in some places every inch of the sea floor was covered with life, whereas elsewhere icebergs have scoured out deep scars and ravines in the sea floor as they go by.</p>
+            <p><strong>D</strong> By using deep-sea trawl nets, hi-definition cameras and water samplers, the team has revealed that many of the creatures that live at extreme depths have a bizarre appearance. Among them were spotted tunicates, plankton-eating animals that are slender structures that appear to be fashioned from glass. The most fearsome-looking fish was the south ocean daggertooth, a species that is 'monocyclic', meaning the fish die after the first spawning. They are also unusual for being capable of shedding their teeth and growing a new set. Another predatory fish brought to the surface was the stareater, an extraordinary species that has an appendage like a piece of cord hanging from its chin. In these deep, dark waters, this glows red and attracts prey to swim within striking distance. Just as impressive and much more beautiful were the basket stars, a species related to starfish that lives on the seabed. The basket stars' five arms branch out numerous times to form a spectacular fan-like structure which they turn to face into the current so that food is brought into their embrace.</p>
+            <p><strong>E</strong> But whatever exciting discoveries were made, everyday life onboard ship in the Ross Sea is unrelenting. Most people share a cabin with one other person - they're allocated so that as one person begins their 12 hours off duty, the other occupant is starting work on deck. The fresh food runs out in a few days and after that most provisions are frozen, canned or dried. Expedition general manager Fred Smits recognises that the cook has an essential role in ensuring the well-being of those onboard. 'When you are at sea for so long,' he says, 'you think a lot about your next meal.'</p>
+            <p><strong>F</strong> Perhaps most controversially, one of the precious berths on the Tangaroa was taken up by cameraman Max Quinn, who filmed a documentary about the voyage. Quinn's inclusion wasn't welcomed at first. 'Scientists by nature’, Livingston says, ‘tend to be camera-shy and quiet. They're not into having cameras there, so it was difficult getting everyone's permission and agreement’. But in the end Quinn fitted in very well. ‘The trick’, he says, 'is to mostly film the scientists at work, in their professional roles rather than eating their breakfast.’ He knows when not to intrude. The documentary is a window on a trip few people get to make and also a peek into what research really looks like. 'Science,' says Livingston, 'is intrepid, more so than people realise. It's not necessarily examining dry samples in the laboratory, but can also mean braving the elements on deck. That's what the documentary captures, the sense of real people with real lives.'</p>
+            <p>* katabatic wind: a wind caused by the local downward motion of cool air</p>
+        </div>
+
+        <div class="resize-btn" tabindex="0" role="separator" aria-orientation="vertical"></div>
+
+        <div class="questions" id="questions">
+            <div class="question">
+                <div class="question-prompt">
+                    <p><strong>Questions 14-17</strong><br>Reading Passage 2 has six paragraphs, A-F.<br>Which paragraph contains the following information?<br>Write the correct letter, A-F in boxes 14-17 on your answer sheet.</p>
+                </div>
+                <div class="q-item"><span class="question-number-inline">14</span> details of some equipment used by the scientists<select class="dropdown" id="q14"><option value="">Select</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option></select></div>
+                <div class="q-item"><span class="question-number-inline">15</span> a description of the challenging sailing conditions in Antarctica<select class="dropdown" id="q15"><option value="">Select</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option></select></div>
+                <div class="q-item"><span class="question-number-inline">16</span> information about the composition of the scientific group<select class="dropdown" id="q16"><option value="">Select</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option></select></div>
+                <div class="q-item"><span class="question-number-inline">17</span> the identity of a potentially unpopular person on the ship<select class="dropdown" id="q17"><option value="">Select</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option></select></div>
+            </div>
+            <div class="question">
+                <div class="question-prompt">
+                    <p><strong>Questions 18-23</strong><br>Complete the summary below.<br>Choose <b>ONE WORD ONLY</b> from the passage for each answer.<br>Write your answers in boxes 18-23 on your answer sheet.</p>
+                </div>
+                <div class="summary-completion-container">
+                    <div class="summary-text">
+                        <p style="text-align: center;"><strong>The expedition's findings</strong></p>
+                        <p>Analysis continues of the expedition's remarkable discoveries, including a <input type="text" class="answer-input" id="q18" placeholder="18" size="15"> very notable for its unusual width. The reasons why creatures grow so large at great depths in Antarctica may include the highly oxygenated water, the temperature, or the small number of <input type="text" class="answer-input" id="q19" placeholder="19" size="15"> A further fascinating finding was the existence of canyons in the seabed caused by passing <input type="text" class="answer-input" id="q20" placeholder="20" size="15"> Many creatures living at great depth look very strange, such as tunicates, which seem to be made of <input type="text" class="answer-input" id="q21" placeholder="21" size="15"> One frightening-looking fish species characterized by loss of its <input type="text" class="answer-input" id="q22" placeholder="22" size="15"> and the fact that it spawns only once. Another fish has something like a length of string attached to its <input type="text" class="answer-input" id="q23" placeholder="23" size="15"> that assists with hunting</p>
+                    </div>
+                </div>
+            </div>
+            <div class="question">
+                <div class="question-prompt">
+                    <p><strong>Questions 24-26</strong><br>Look at the following people (Questions 24-26) and the list of opinions below.<br>Match each person with the correct opinion, A-G.<br>Write the correct letter, A-G in boxes 24-26 on your answer sheet.</p>
+                    <p><strong>List of Opinions</strong></p>
+                    <p>A The repetitive food was one of the hardships of the voyage</p>
+                    <p>B Respecting your subjects' privacy gets the best results</p>
+                    <p>C The summer is the best time to sail these waters</p>
+                    <p>D The kitchen is one of the most important parts of the ship.</p>
+                    <p>E Being separated from family was difficult.</p>
+                    <p>F The nature of scientific work may surprise some people</p>
+                    <p>G More applications to join the group were received than there were places</p>
+                </div>
+                <div class="q-item"><span class="question-number-inline">24</span> Mary Livingston<select class="dropdown" id="q24"><option value="">Select</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option><option value="G">G</option></select></div>
+                <div class="q-item"><span class="question-number-inline">25</span> Stu Hanchet<select class="dropdown" id="q25"><option value="">Select</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option><option value="G">G</option></select></div>
+                <div class="q-item"><span class="question-number-inline">26</span> Max Quinn<select class="dropdown" id="q26"><option value="">Select</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option><option value="G">G</option></select></div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="question-tracker" id="question-tracker" style="display: flex; gap: 8px; justify-content: center; align-items: center; width: 100%; padding: 10px 0;"></div>
+        <div class="action-buttons">
+            <button class="btn-submit" id="submit-btn">Submit</button>
+        </div>
+    </footer>
+
+    <div class="feedback-overlay" id="feedback-overlay">
+        <div class="feedback-container">
+            <div class="feedback-header">
+                <div class="feedback-title">Your Results</div>
+                <div class="score-display" id="score-display">0/13</div>
+            </div>
+            <div class="feedback-body" id="feedback-body"></div>
+            <button class="close-btn" id="close-feedback">Close</button>
+        </div>
+    </div>
+
+    <button id="highlight-btn">Highlight</button>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            let timeLeft = 20 * 60;
+            let isPaused = false;
+            let timerInterval = null;
+
+            function startTimer() {
+                timerInterval = setInterval(() => {
+                    if (!isPaused && timeLeft > 0) {
+                        timeLeft--;
+                        updateTimerDisplay();
+                    }
+                    if (timeLeft <= 0) {
+                        clearInterval(timerInterval);
+                        document.getElementById('submit-btn').click();
+                    }
+                }, 1000);
+            }
+
+            function updateTimerDisplay() {
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                document.getElementById('timer').textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            }
+
+            function togglePause() {
+                isPaused = !isPaused;
+                const pauseIcon = document.getElementById('pause-icon');
+                if (isPaused) {
+                    pauseIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+                } else {
+                    pauseIcon.innerHTML = '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';
+                }
+            }
+
+            function escapeHTML(str) {
+                return str.replace(/'/g, "\\'").replace(/"/g, "\\\"").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            }
+
+            const highlightBtn = document.getElementById('highlight-btn');
+
+            function showHighlightButton() {
+                const selection = window.getSelection();
+                if (selection.toString().trim().length > 0 && selection.rangeCount > 0) {
+                    const range = selection.getRangeAt(0);
+                    const parent = range.commonAncestorContainer.parentElement.closest('#passage, #questions');
+                    if (parent && range.startContainer === range.endContainer && range.startContainer.nodeType === Node.TEXT_NODE) {
+                        const rect = selection.getRangeAt(0).getBoundingClientRect();
+                        highlightBtn.style.top = `${rect.top + window.scrollY - 40}px`;
+                        highlightBtn.style.left = `${rect.left + (rect.width / 2) - (highlightBtn.offsetWidth / 2)}px`;
+                        highlightBtn.classList.add('visible');
+                    } else {
+                        highlightBtn.classList.remove('visible');
+                    }
+                } else {
+                    highlightBtn.classList.remove('visible');
+                }
+            }
+
+            document.addEventListener('mouseup', () => setTimeout(showHighlightButton, 0));
+            document.addEventListener('keyup', (e) => {
+                if (['Shift', 'ArrowLeft', 'ArrowRight'].includes(e.key)) setTimeout(showHighlightButton, 0);
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!highlightBtn.contains(e.target) && !e.target.closest('.highlighted') && !e.target.closest('.remove-highlight-btn')) {
+                    highlightBtn.classList.remove('visible');
+                    document.querySelectorAll('.remove-highlight-btn').forEach(btn => btn.style.display = 'none');
+                }
+            });
+
+            document.addEventListener('scroll', () => {
+                highlightBtn.classList.remove('visible');
+                document.querySelectorAll('.remove-highlight-btn').forEach(btn => btn.style.display = 'none');
+                if (window.getSelection) window.getSelection().removeAllRanges();
+            });
+
+            highlightBtn.addEventListener('click', () => {
+                const selection = window.getSelection();
+                if (selection.rangeCount) {
+                    const range = selection.getRangeAt(0);
+                    const span = document.createElement('span');
+                    span.className = 'highlighted';
+                    const removeBtn = document.createElement('button');
+                    removeBtn.className = 'remove-highlight-btn';
+                    removeBtn.textContent = 'Remove';
+                    removeBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const parent = span.parentNode;
+                        while (span.firstChild) parent.insertBefore(span.firstChild, span);
+                        parent.removeChild(span);
+                        parent.removeChild(removeBtn);
+                        parent.normalize();
+                    });
+                    if (range.startContainer === range.endContainer && range.startContainer.nodeType === Node.TEXT_NODE) {
+                        try {
+                            range.surroundContents(span);
+                            span.appendChild(removeBtn);
+                            selection.removeAllRanges();
+                            highlightBtn.classList.remove('visible');
+                            span.parentNode.normalize();
+                        } catch (e) {
+                            alert('Cannot highlight across multiple elements. Please select text within a single line.');
+                            selection.removeAllRanges();
+                            highlightBtn.classList.remove('visible');
+                        }
+                    } else {
+                        alert('Please select text within a single line to highlight.');
+                        selection.removeAllRanges();
+                        highlightBtn.classList.remove('visible');
+                    }
+                }
+            });
+
+            document.addEventListener('click', (e) => {
+                const highlighted = e.target.closest('.highlighted');
+                if (highlighted) {
+                    e.stopPropagation();
+                    document.querySelectorAll('.remove-highlight-btn').forEach(btn => btn.style.display = 'none');
+                    const removeBtn = highlighted.querySelector('.remove-highlight-btn');
+                    if (removeBtn) {
+                        removeBtn.style.display = removeBtn.style.display === 'block' ? 'none' : 'block';
+                    }
+                }
+            });
+
+            function loadQuestionTracker() {
+                const tracker = document.getElementById('question-tracker');
+                tracker.innerHTML = '';
+                for (let i = 14; i <= 26; i++) {
+                    const btn = document.createElement('button');
+                    btn.className = 'tracker-btn';
+                    btn.textContent = i;
+                    btn.id = `tracker-btn-${i}`;
+                    btn.onclick = () => {
+                        const questionElement = document.getElementById(`q${i}`);
+                        if (questionElement) {
+                            questionElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            questionElement.focus();
+                        }
+                    };
+                    tracker.appendChild(btn);
+                }
+                updateQuestionTracker();
+            }
+
+            function markAnswered(questionNumber) {
+                const btn = document.getElementById(`tracker-btn-${questionNumber}`);
+                if (btn) btn.classList.add('answered');
+            }
+
+            function updateQuestionTracker() {
+                for (let i = 14; i <= 26; i++) {
+                    const btn = document.getElementById(`tracker-btn-${i}`);
+                    const element = document.getElementById(`q${i}`);
+                    let isAnswered = false;
+                    if (element) {
+                        if (element.tagName === 'INPUT') {
+                            isAnswered = element.value.trim() !== '';
+                        } else if (element.tagName === 'SELECT') {
+                            isAnswered = element.value !== '';
+                        }
+                    }
+                    if (btn) {
+                        if (isAnswered) {
+                            btn.classList.add('answered');
+                        } else {
+                            btn.classList.remove('answered');
+                        }
+                    }
+                }
+            }
+
+            document.getElementById('submit-btn').addEventListener('click', () => {
+                clearInterval(timerInterval);
+                isPaused = false;
+                const answers = {
+                    14: 'D',
+                    15: 'B',
+                    16: 'A',
+                    17: 'F',
+                    18: 'starfish',
+                    19: 'predators',
+                    20: 'icebergs',
+                    21: 'glass',
+                    22: 'teeth',
+                    23: 'chin',
+                    24: 'F',
+                    25: 'G',
+                    26: 'B'
+                };
+                const explanations = {
+                    14: 'Paragraph D mentions the use of deep-sea trawl nets, hi-definition cameras, and water samplers.',
+                    15: 'Paragraph B describes the hostile Antarctic environment, including katabatic winds and the danger of floating ice.',
+                    16: 'Paragraph A details the composition of the scientific group, including zoologists, oceanographers, and others.',
+                    17: 'Paragraph F identifies Max Quinn as a potentially unpopular person due to initial resistance from scientists.',
+                    18: 'Paragraph C mentions starfish that measured more than half a metre across, notable for their width.',
+                    19: 'Paragraph C lists few predators as a possible cause for gigantism.',
+                    20: 'Paragraph C notes icebergs scouring deep scars and ravines in the sea floor.',
+                    21: 'Paragraph D describes tunicates as appearing to be fashioned from glass.',
+                    22: 'Paragraph D states the south ocean daggertooth sheds its teeth.',
+                    23: 'Paragraph D mentions the stareater has an appendage hanging from its chin.',
+                    24: 'In Paragraph F, Mary Livingston says science is intrepid, suggesting it may surprise people.',
+                    25: 'In Paragraph A, Stu Hanchet notes the high number of applications for berths.',
+                    26: 'In Paragraph F, Max Quinn discusses filming scientists in their professional roles, implying respecting privacy.'
+                };
+                let correct = 0;
+                const feedbackBody = document.getElementById('feedback-body');
+                feedbackBody.innerHTML = '';
+                for (let i = 14; i <= 26; i++) {
+                    let userAns = 'Not answered';
+                    const element = document.getElementById(`q${i}`);
+                    if (element) {
+                        if (element.tagName === 'INPUT') {
+                            userAns = element.value.trim().toLowerCase() || 'Not answered';
+                        } else if (element.tagName === 'SELECT') {
+                            userAns = element.value || 'Not answered';
+                        }
+                    }
+                    const correctAns = answers[i].toLowerCase();
+                    const isCorrect = userAns.toLowerCase() === correctAns;
+                    if (isCorrect && userAns !== 'Not answered') correct++;
+                    feedbackBody.innerHTML += `
+                        <div class="feedback-item">
+                            <div class="feedback-question">${isCorrect && userAns !== 'Not answered' ? '<span class="correct">Correct</span>' : '<span class="incorrect">Incorrect</span>'} Q${i}</div>
+                            <div>Your: ${escapeHTML(userAns)}</div>
+                            <div>Correct: ${escapeHTML(answers[i])}</div>
+                            <div>${escapeHTML(explanations[i])}</div>
+                        </div>`;
+                    if (userAns !== 'Not answered') {
+                        markAnswered(i);
+                    }
+                }
+                document.getElementById('score-display').textContent = `${correct}/13`;
+                document.getElementById('feedback-overlay').style.display = 'flex';
+            });
+
+            document.getElementById('close-feedback').addEventListener('click', () => {
+                document.getElementById('feedback-overlay').style.display = 'none';
+            });
+
+            const safeAddEventListener = (selector, event, callback) => {
+                document.querySelectorAll(selector).forEach(el => el.addEventListener(event, callback));
+            };
+
+            safeAddEventListener('input[type="text"]', 'input', (e) => {
+                const questionNumber = parseInt(e.target.id.replace('q', ''));
+                markAnswered(questionNumber);
+                updateQuestionTracker();
+            });
+
+            safeAddEventListener('input[type="text"]', 'change', (e) => {
+                const questionNumber = parseInt(e.target.id.replace('q', ''));
+                markAnswered(questionNumber);
+                updateQuestionTracker();
+            });
+
+            safeAddEventListener('select.dropdown', 'change', (e) => {
+                const questionNumber = parseInt(e.target.id.replace('q', ''));
+                markAnswered(questionNumber);
+                updateQuestionTracker();
+            });
+
+            // Remove resize bar JS
+
+            loadQuestionTracker();
+            startTimer();
+        });
+    </script>
+</body>
+</html>

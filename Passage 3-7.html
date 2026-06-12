@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CDI IELTS Reading Test - Rebranding Art Museums</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Enhanced styles for a more modern look */
+        body { margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; overflow: hidden; background-color: #f4f9fd; color: #333; }
+        .test-wrapper { display: flex; flex-direction: column; height: 100vh; }
+        .test-container { display: flex; flex: 1; overflow: hidden; }
+
+        /* Header styles */
+        .header { background-color: #ffffff; border-bottom: 1px solid #e0e0e0; padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05); }
+        .header__logo a { text-decoration: none; color: #007bff; font-weight: bold; display: inline-flex; align-items: center; gap: 8px; font-size: 1.1rem; }
+        .header__timer { font-size: 1.3rem; font-weight: bold; color: #007bff; background-color: #e9f5ff; padding: 8px 20px; border-radius: 25px; border: 1px solid #d0eaff; transition: all 0.3s ease; }
+        .header__icons { display: flex; gap: 20px; }
+        .header__icon { font-size: 1.3rem; color: #555; cursor: pointer; transition: color 0.3s; }
+        .header__icon:hover { color: #007bff; }
+
+        /* Settings Modal */
+        .settings-modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.75); z-index: 1000; justify-content: center; align-items: center; }
+        .settings-content { background-color: white; width: 90%; max-width: 550px; border-radius: 10px; overflow: hidden; box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2); }
+        .settings-header { display: flex; justify-content: space-between; align-items: center; padding: 15px 25px; border-bottom: 1px solid #e0e0e0; background-color: #f4f9fd; }
+        .settings-header h2 { margin: 0; font-size: 1.3rem; color: #007bff; }
+        .settings-close { background: none; border: none; font-size: 1.8rem; cursor: pointer; color: #666; transition: color 0.3s; }
+        .settings-close:hover { color: #ff0000; }
+        .settings-body { padding: 25px; }
+        .settings-option { display: flex; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee; cursor: pointer; transition: background 0.3s; }
+        .settings-option:hover { background-color: #f4f9fd; }
+        .settings-option:last-child { border-bottom: none; }
+        .settings-option i { margin-right: 20px; width: 25px; text-align: center; color: #007bff; }
+        .settings-option span { flex: 1; font-size: 1.1rem; }
+
+        .sectionRubric { margin: 1.5em; width: calc(100% - 3em); border-radius: 8px; padding: 1em 1.5em; background: white; border: 1px solid #d0eaff; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); }
+        .sectionRubric h2, .sectionRubric p { margin: 0; }
+        .sectionRubric h2 { font-size: 1.2rem; margin-bottom: 0.5em; color: #007bff; }
+
+        /* Passage container */
+        .passage-container { width: 45%; height: 100%; overflow-y: auto; padding: 25px; box-sizing: border-box; background-color: #f4f9fd; position: relative; user-select: text; }
+        .questions-container { flex: 1; overflow-y: auto; padding: 25px; box-sizing: border-box; background-color: #f4f9fd; user-select: text; }
+        .paragraph-marker { font-weight: bold; margin-right: 8px; font-size: 1.1em; }
+
+        /* Highlight styles */
+        .highlight { position: relative; border-radius: 3px; padding: 0 2px; margin: 0 -2px; }
+        .highlight.yellow { background-color: rgba(255, 255, 0, 0.4); }
+        .highlight.green { background-color: rgba(0, 255, 0, 0.4); }
+        .highlight.pink { background-color: rgba(255, 105, 180, 0.4); }
+        .highlight.blue { background-color: rgba(0, 191, 255, 0.4); }
+        .highlight-toolbar { position: fixed; background: white; border: 1px solid #ccc; border-radius: 6px; box-shadow: 0 3px 6px rgba(0,0,0,0.15); display: none; z-index: 1000; padding: 8px; transform: translate(-50%, -100%); margin-top: -8px; }
+        .highlight-toolbar button { background: none; border: none; width: 28px; height: 28px; cursor: pointer; margin: 0 3px; border-radius: 4px; transition: background 0.3s; }
+        .highlight-toolbar button:hover { background: #e9f5ff; }
+        .highlight-toolbar button.remove { color: #ff0000; }
+        .highlight-color { width: 24px; height: 24px; border-radius: 50%; display: inline-block; margin: 0 3px; cursor: pointer; border: 1px solid #ccc; transition: transform 0.3s; }
+        .highlight-color:hover { transform: scale(1.1); }
+        .highlight-color.yellow { background-color: #ffff00; }
+        .highlight-color.green { background-color: #00ff00; }
+        .highlight-color.pink { background-color: #ff69b4; }
+        .highlight-color.blue { background-color: #00bfff; }
+
+        /* Divider styling */
+        .divider { width: 12px; background: #e0e0e0; cursor: col-resize; position: relative; transition: background 0.3s; }
+        .divider:hover { background: #ccc; }
+        .divider-handle { width: 5px; height: 50px; background: #888; border-radius: 3px; position: absolute; top: 50%; left: 3.5px; transform: translateY(-50%); }
+
+        /* Question styling */
+        .question { margin-bottom: 35px; background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+        .question-rubric { margin-bottom: 20px; font-weight: bold; border-bottom: 1px solid #eee; padding-bottom: 12px; }
+        .question-options { list-style-type: none; padding: 0; }
+        .question-options li { margin: 12px 0; display: flex; align-items: center; }
+
+        .mcq-option { display: flex; align-items: center; margin: 8px 0; padding: 10px; border-radius: 6px; transition: background 0.3s; }
+        .mcq-option:hover { background: #f4f9fd; }
+        .mcq-option input[type="radio"] { margin-right: 12px; transform: scale(1.2); cursor: pointer; }
+        .mcq-option label { cursor: pointer; font-size: 1.05rem; }
+
+        /* Matching Question (Dropdown) */
+        .question-item.matching { display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; padding: 12px; background: #f8f9fa; border-radius: 6px; }
+        .matching-select { margin-left: 15px; padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 1rem; background-color: #fff; min-width: 60px; text-align: center; font-weight: bold; color: #007bff; cursor: pointer; }
+        .matching-select:focus { border-color: #007bff; outline: none; }
+        .q-num { font-weight: bold; margin-right: 15px; color: #007bff; background: #e9f5ff; padding: 4px 10px; border-radius: 15px; }
+
+        /* Footer styles */
+        .footer { background: #f8f9fa; border-top: 1px solid #e0e0e0; padding: 12px; }
+        .nav-row { display: flex; align-items: center; justify-content: space-between; }
+        .footer__questionWrapper { display: flex; align-items: center; }
+        .footer__questionNo { background: none; border: none; padding: 6px 12px; cursor: pointer; font-weight: bold; color: #007bff; }
+        .footer__subquestionWrapper { display: flex; flex-wrap: wrap; margin-left: 12px; }
+
+        .subQuestion { width: 35px; height: 35px; border-radius: 50%; border: 1px solid #ccc; background: #f8f9fa; margin: 3px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #555; transition: all 0.2s ease-in-out; }
+        .subQuestion:hover { transform: scale(1.1); border-color: #007bff; background: #e9f5ff; }
+        .subQuestion.active { background: #007bff; color: white; border-color: #007bff; font-weight: bold; }
+        .subQuestion.attempted { background: #007bff; color: white; }
+
+        .footer__deliverButton { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s; }
+        .footer__deliverButton:hover { background-color: #0056b3; }
+        .footer__deliverButton:disabled { background: #cccccc; cursor: not-allowed; }
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border-width: 0; }
+        .timer-warning { color: #ff0000; animation: blink 1s infinite; }
+        @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+
+        /* Modal Styles */
+        .submission-modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0,0,0,0.8); z-index: 2000; justify-content: center; align-items: center; }
+        .submission-content { background-color: white; width: 80%; max-width: 850px; border-radius: 12px; padding: 35px; box-shadow: 0 10px 35px rgba(0,0,0,0.5); max-height: 85vh; overflow-y: auto; }
+        .submission-content h2 { margin-top: 0; color: #007bff; border-bottom: 2px solid #007bff; padding-bottom: 12px; }
+        .answers-section { margin-top: 25px; }
+        .answers-section h3 { color: #007bff; margin-bottom: 18px; }
+        .answer-item { padding: 12px; margin-bottom: 10px; border-radius: 6px; border-left: 5px solid #ddd; background-color: #f9f9f9; }
+        .answer-item.correct { border-left-color: #28a745; background-color: #e9f7ef; }
+        .answer-item.incorrect { border-left-color: #dc3545; background-color: #f8d7da; }
+        .answer-text { font-weight: bold; }
+        .correct-answer { color: #28a745; margin-left: 12px; font-weight: normal;}
+        .incorrect-answer { color: #dc3545; margin-left: 12px; font-weight: normal;}
+        .answer-status { float: right; margin-left: 18px; font-weight: bold;}
+        .correct-status { color: #28a745; }
+        .incorrect-status { color: #dc3545; }
+        .submission-buttons { margin-top: 30px; text-align: right; clear: both; }
+        .submission-buttons button { padding: 10px 20px; margin-left: 12px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        .submission-buttons .confirm { background: #007bff; color: white; border: none; transition: background 0.3s; }
+        .submission-buttons .confirm:hover { background: #0056b3; }
+        input:disabled, select:disabled { background-color: #f5f5f5; cursor: not-allowed; opacity: 0.7;}
+
+        .score-display { text-align: center; margin-bottom: 25px; }
+        .score-number { font-size: 3.5rem; font-weight: bold; color: #007bff; margin: 12px 0; }
+        .score-total { font-size: 1.6rem; color: #666; }
+        .performance-rating { font-size: 1.6rem; font-weight: bold; margin: 18px 0; padding: 12px; border-radius: 6px; }
+        .excellent, .very-good { color: #28a745; background-color: #e9f7ef; }
+        .good { color: #ffc107; background-color: #fff3cd; }
+        .fair { color: #fd7e14; background-color: #fff3e0; }
+        .poor { color: #dc3545; background-color: #f8d7da; }
+        .band-score { font-size: 2.2rem; font-weight: bold; color: #007bff; margin: 12px 0; }
+
+        .correct-highlight { background-color: rgba(40, 167, 69, 0.25) !important; border: 1px solid #28a745; }
+        .incorrect-highlight { background-color: rgba(220, 53, 69, 0.25) !important; border: 1px solid #dc3545;}
+        .answer-comparison { margin-top: 25px; padding: 18px; background-color: #f8f9fa; border-radius: 6px; display: none; }
+        .answer-comparison h3 { margin-top: 0; color: #007bff; }
+        .time-spent { font-size: 1.1rem; color: #666; margin-bottom: 18px; text-align: center; }
+        .summary-feedback { display: inline-block; margin-left: 12px; font-size: 14px; font-weight: normal;}
+
+        /* Image placeholder styling */
+        .diagram-box { margin: 15px 0; padding: 15px; background: #e9ecef; border: 1px dashed #adb5bd; text-align: center; font-style: italic; color: #6c757d; border-radius: 8px;}
+    </style>
+</head>
+<body>
+    <div class="test-wrapper">
+        <header class="header">
+            <div class="header__logo">
+                <a href="https://t.me/Elovate_hub" target="_blank">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.479.33-.913.492-1.302.48-.428-.012-1.252-.242-1.865-.442-.751-.244-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" fill="#0088cc"/>
+                    </svg>
+                    ELEVATE
+                </a>
+            </div>
+            <div class="header__timer" id="testTimer">00:00</div>
+            <div class="header__icons">
+                <i class="fas fa-wifi header__icon"></i>
+                <i class="fas fa-bell header__icon"></i>
+                <i class="fas fa-cog header__icon" id="settingsButton"></i>
+            </div>
+        </header>
+
+        <div class="settings-modal" id="settingsModal">
+            <div class="settings-content">
+                <div class="settings-header">
+                    <h2>Options</h2>
+                    <button class="settings-close" id="settingsClose">&times;</button>
+                </div>
+                <div class="settings-body">
+                    <div class="settings-option">
+                        <i class="fas fa-paper-plane"></i>
+                        <span>Go to submission page</span>
+                    </div>
+                    <div class="settings-option" id="contrastOption">
+                        <i class="fas fa-adjust"></i>
+                        <span>Contrast</span>
+                    </div>
+                    <div class="settings-option" id="textSizeOption">
+                        <i class="fas fa-search-plus"></i>
+                        <span>Text size</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sectionRubric" id="sectionRubric">
+            <h2>Reading Passage 3</h2>
+            <p>You should spend about 20 minutes on Questions 27-40, which are based on Reading Passage 3 below.</p>
+        </div>
+
+        <div class="test-container">
+            <div class="passage-container" id="passage-container">
+                <div class="highlight-toolbar" id="highlightToolbar">
+                    <button class="highlight-color yellow" data-color="yellow" title="Yellow highlight"></button>
+                    <button class="highlight-color green" data-color="green" title="Green highlight"></button>
+                    <button class="highlight-color pink" data-color="pink" title="Pink highlight"></button>
+                    <button class="highlight-color blue" data-color="blue" title="Blue highlight"></button>
+                    <button class="remove" title="Remove highlight"><i class="fas fa-times"></i></button>
+                </div>
+
+                <div id="passageContent">
+                    <h2 style="text-align: center;">Rebranding art museums</h2>
+                    <h3 style="text-align: center; font-weight: normal; font-style: italic;">A study of the reopened National Gallery of Victoria</h3>
+
+                    <p>As anyone with even a passing interest in cultural institutions will know, art museums are adapting to keep up with changes in society. Do any of these newly developed spaces indicate a fundamental shift in the ways we engage with art at the beginning of the twenty-first century? The answer is a qualified Yes and also, it must be said, No. A clear sense of this can be gained by considering the 2003 redevelopment of the National Gallery of Victoria (NGV) in Melbourne, Australia's second largest city, in the light of the aspirations embodied in the original building that served as its template.</p>
+
+                    <p>The first building was considered a thoroughly modern museum when it opened to the public in 1968. We should not forget that it was also bold, entrepreneurial and innovative in ways that have done great credit to the vision and foresight of the architect, Roy Grounds. For one thing, the 1968 building signalled a strong sense of engagement with Asian and Pacific cultures, both in its architecture and through the layout of its collections. Its entrance lobby was designed to facilitate the rapid and efficient circulation of visitors. It also contained a series of greatly expanded temporary exhibition galleries and a vast Great Hall, which represented an unprecedented emphasis on the ancillary roles of corporate functions and public performances in the contemporary museum.</p>
+
+                    <p>This last feature might have seemed excessive to some, yet how wise it has proven over the years as museums have come to place increasing emphasis on corporate sponsorship, and on the need to generate additional funds via room hire. Furthermore, the Great Hall has for forty years provided an area for children to roam at large before being escorted through the much less spatially accommodating galleries themselves. As an unintimidating introduction to the lifelong rigours of visiting art museums, its impact on attendance cannot be overestimated.</p>
+
+                    <div class="diagram-box">
+                        
+                    </div>
+
+                    <p>At the same time, other aspects of the 1968 NGV have not withstood the test of time so well. Foremost among these are the huge expanse of the exterior's windowless wall and the surrounding moat, which creates a rather unwelcoming expression of the museum as a temple of culture set apart from the everyday world. Over time, this idea has been questioned, and has been superseded by the growing impetus towards the alternative model of the museum as a more open-ended and visitor-friendly forum that engages the public more effectively.</p>
+
+                    <p>With these considerations in mind, Mario Bellini's redeveloped NGV opened in 2003 and his design reflects what the new, improved, twenty-first century global museum feels it should be emphasising to its visitors. Here the institution's energies are focused, not so much on the technical subtleties of how to design the galleries themselves, as on presenting to the public a spectacular image of the museum itself as a welcoming yet efficient facilitator of social interaction, popular entertainment and public knowledge.</p>
+
+                    <p>All of this is certainly impressive, but where has the art gone? We are not allowed to see the exhibitions until we have completed the necessary inductions. We are greeted by a hugely expanded cloakroom screening off our vision to the right, followed by a large visitor information office leading to the ticket booths. Above us is the cafe and to our left we cannot escape the NGV shop set alongside the exit.</p>
+                    
+                    <div class="diagram-box">
+                        
+                    </div>
+
+                    <p>And what of the redesigned galleries themselves? In fact, they represent a wonderfully elegant reframing of the permanent collections in ways that should offer first-time visitors and seasoned members alike many new avenues for engagement in the years to come. But herein lies the conundrum posed by the NGV renovation and by the global sweep of new museum projects more generally. The mainstay elements of a permanent collection can become all too easily lost in the increased prominence that these rebranding exercises tend to place on the more glamorously spectacular aspects of the institution itself. At its most extreme, this results in the construction of new buildings that supplant the artworks inside them to become the major attractions themselves.</p>
+
+                    <p>These challenges are most keenly felt in the area of the temporary exhibition. Entrance to the NGV permanent collection is now free, so the NGV needs something to keep the paying public coming back. The answer lies in the international 'blockbuster' exhibition. The Impressionists, for example, netted a total of 380,000 visitors, making it one of the most popular exhibitions in Australian history. There has also been, it needs to be said, a commendable attempt to leaven the international masterpieces with selected highlights from the permanent collection. Overall, though, the prevalence of these 'rental' blockbusters cannot but help introduce a certain 'off the rack' feeling to the institution's exhibition programme. More importantly perhaps, they clearly narrow the options for other worthy but less glamorous projects, and they take energy away from the curators' potential to do further work on and around the permanent collection itself.</p>
+
+                    <p>Yet the show must go on, and shows can't exist without the public. Even the most adroit organisation, as the NGV assuredly is, needs to be able to juggle numerous, often conflicting priorities: the need to advance scholarship, on the one hand, versus the imperative of access on the other; the need to introduce audiences to new areas, versus the necessity of luring them in with instant brand recognition. Nobody said it was going to be easy, and the effect of too much innovation in museums can be disastrous.</p>
+                </div>
+            </div>
+
+            <div class="divider" id="divider">
+                <div class="divider-handle"></div>
+            </div>
+
+            <div class="questions-container" id="questions-container">
+                
+                <div class="question">
+                    <div class="question-rubric">
+                        <h3>Questions 27-30</h3>
+                        <p>Choose the correct letter, <strong>A, B, C or D</strong>.</p>
+                    </div>
+
+                    <div class="question-content">
+                        <div class="question-item">
+                            <p><strong>27</strong> What is the writer doing in paragraph one?</p>
+                            <ul class="question-options">
+                                <li class="mcq-option">
+                                    <input type="radio" name="q27" id="q27-a" value="A">
+                                    <label for="q27-a">A comparing the old NGV with the new NGV</label>
+                                </li>
+                                <li class="mcq-option">
+                                    <input type="radio" name="q27" id="q27-b" value="B">
+                                    <label for="q27-b">B describing the role of art museums in Australian culture</label>
+                                </li>
+                                <li class="mcq-option">
+                                    <input type="radio" name="q27" id="q27-c" value="C">
+                                    <label for="q27-c">C considering the influence of gallery design on art appreciation</label>
+                                </li>
+                                <li class="mcq-option">
+                                    <input type="radio" name="q27" id="q27-d" value="D">
+                                    <label for="q27-d">D suggesting there has been little recent change in gallery design</label>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="question-item">
+                            <p><strong>28</strong> The writer criticises the old NGV because</p>
+                            <ul class="question-options">
+                                <li class="mcq-option">
+                                    <input type="radio" name="q28" id="q28-a" value="A">
+                                    <label for="q28-a">A the permanent collection was poorly displayed.</label>
+                                </li>
+                                <li class="mcq-option">
+                                    <input type="radio" name="q28" id="q28-b" value="B">
+                                    <label for="q28-b">B the building tended to make art seem remote.</label>
+                                </li>
+                                <li class="mcq-option">
+                                    <input type="radio" name="q28" id="q28-c" value="C">
+                                    <label for="q28-c">C Asian and Pacific art was neglected.</label>
+                                </li>
+                                <li class="mcq-option">
+                                    <input type="radio" name="q28" id="q28-d" value="D">
+                                    <label for="q28-d">D the foyer resembled a shop.</label>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="question-item">
+                            <p><strong>29</strong> What does the writer notice about the new NGV?</p>
+                            <ul class="question-options">
+                                <li class="mcq-option">
+                                    <input type="radio" name="q29" id="q29-a" value="A">
+                                    <label for="q29-a">A He thinks the ticket booths are well positioned.</label>
+                                </li>
+                                <li class="mcq-option">
+                                    <input type="radio" name="q29" id="q29-b" value="B">
+                                    <label for="q29-b">B He is upset that he is made to move so quickly.</label>
+                                </li>
+                                <li class="mcq-option">
+                                    <input type="radio" name="q29" id="q29-c" value="C">
+                                    <label for="q29-c">C He is frustrated because the art is obscured by the entrance.</label>
+                                </li>
+                                <li class="mcq-option">
+                                    <input type="radio" name="q29" id="q29-d" value="D">
+                                    <label for="q29-d">D He thinks the redevelopment fails to keep up with international trends.</label>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="question-item">
+                            <p><strong>30</strong> The writer argues that rental 'blockbuster' exhibitions</p>
+                            <ul class="question-options">
+                                <li class="mcq-option">
+                                    <input type="radio" name="q30" id="q30-a" value="A">
+                                    <label for="q30-a">A should be cheaper.</label>
+                                </li>
+                                <li class="mcq-option">
+                                    <input type="radio" name="q30" id="q30-b" value="B">
+                                    <label for="q30-b">B are a financial necessity.</label>
+                                </li>
+                                <li class="mcq-option">
+                                    <input type="radio" name="q30" id="q30-c" value="C">
+                                    <label for="q30-c">C should be increased in number.</label>
+                                </li>
+                                <li class="mcq-option">
+                                    <input type="radio" name="q30" id="q30-d" value="D">
+                                    <label for="q30-d">D allow the museum to present an original programme.</label>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-rubric">
+                        <h3>Questions 31-35</h3>
+                        <p>Do the following statements agree with the claims of the writer in Reading Passage 3?</p>
+                        <p>Choose <strong>YES</strong>, <strong>NO</strong>, or <strong>NOT GIVEN</strong>.</p>
+                    </div>
+
+                    <div class="question-content">
+                        <div class="question-item">
+                            <p><strong>31</strong> Roy Grounds's design failed to recognise the importance of functions and performances in museums.</p>
+                            <ul class="question-options">
+                                <li class="mcq-option"><input type="radio" name="q31" id="q31-yes" value="YES"><label for="q31-yes">YES</label></li>
+                                <li class="mcq-option"><input type="radio" name="q31" id="q31-no" value="NO"><label for="q31-no">NO</label></li>
+                                <li class="mcq-option"><input type="radio" name="q31" id="q31-ng" value="NOT GIVEN"><label for="q31-ng">NOT GIVEN</label></li>
+                            </ul>
+                        </div>
+                        <div class="question-item">
+                            <p><strong>32</strong> Mario Bellini's new NGV rejects international museum design trends.</p>
+                            <ul class="question-options">
+                                <li class="mcq-option"><input type="radio" name="q32" id="q32-yes" value="YES"><label for="q32-yes">YES</label></li>
+                                <li class="mcq-option"><input type="radio" name="q32" id="q32-no" value="NO"><label for="q32-no">NO</label></li>
+                                <li class="mcq-option"><input type="radio" name="q32" id="q32-ng" value="NOT GIVEN"><label for="q32-ng">NOT GIVEN</label></li>
+                            </ul>
+                        </div>
+                        <div class="question-item">
+                            <p><strong>33</strong> Mario Bellini's work on subsequent museum projects has been less successful than that on the NGV.</p>
+                            <ul class="question-options">
+                                <li class="mcq-option"><input type="radio" name="q33" id="q33-yes" value="YES"><label for="q33-yes">YES</label></li>
+                                <li class="mcq-option"><input type="radio" name="q33" id="q33-no" value="NO"><label for="q33-no">NO</label></li>
+                                <li class="mcq-option"><input type="radio" name="q33" id="q33-ng" value="NOT GIVEN"><label for="q33-ng">NOT GIVEN</label></li>
+                            </ul>
+                        </div>
+                        <div class="question-item">
+                            <p><strong>34</strong> The NGV monitors the number of first-time visitors to permanent collections.</p>
+                            <ul class="question-options">
+                                <li class="mcq-option"><input type="radio" name="q34" id="q34-yes" value="YES"><label for="q34-yes">YES</label></li>
+                                <li class="mcq-option"><input type="radio" name="q34" id="q34-no" value="NO"><label for="q34-no">NO</label></li>
+                                <li class="mcq-option"><input type="radio" name="q34" id="q34-ng" value="NOT GIVEN"><label for="q34-ng">NOT GIVEN</label></li>
+                            </ul>
+                        </div>
+                        <div class="question-item">
+                            <p><strong>35</strong> Too much change may have negative impacts on museums.</p>
+                            <ul class="question-options">
+                                <li class="mcq-option"><input type="radio" name="q35" id="q35-yes" value="YES"><label for="q35-yes">YES</label></li>
+                                <li class="mcq-option"><input type="radio" name="q35" id="q35-no" value="NO"><label for="q35-no">NO</label></li>
+                                <li class="mcq-option"><input type="radio" name="q35" id="q35-ng" value="NOT GIVEN"><label for="q35-ng">NOT GIVEN</label></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-rubric">
+                        <h3>Questions 36-40</h3>
+                        <p>Complete each sentence with the correct ending, <strong>A-G</strong>, below.</p>
+                        <p>Choose the correct letter, <strong>A-G</strong>, from the dropdowns.</p>
+                    </div>
+                    
+                    <div style="padding: 15px; border: 1px solid #ccc; background: #fff; margin-bottom: 20px; border-radius: 6px; font-size: 1.15rem; line-height: 2;">
+                        <strong>A</strong> the museum programme will lose its individuality.<br>
+                        <strong>B</strong> the museum will lose credibility.<br>
+                        <strong>C</strong> the art loses its importance.<br>
+                        <strong>D</strong> it will have to balance opposing demands.<br>
+                        <strong>E</strong> this will encourage museum visitors in the future.<br>
+                        <strong>F</strong> it will have the capability of increasing revenue.<br>
+                        <strong>G</strong> the architect's reputation might suffer.
+                    </div>
+
+                    <div class="question-content">
+                        <div class="question-item matching">
+                            <div><span class="q-num">36</span> If a large space is available in the museum,</div>
+                            <select id="q36" class="matching-select">
+                                <option value="">--</option> <option value="A">A</option> <option value="B">B</option> <option value="C">C</option> <option value="D">D</option> <option value="E">E</option> <option value="F">F</option> <option value="G">G</option>
+                            </select>
+                        </div>
+                        <div class="question-item matching">
+                            <div><span class="q-num">37</span> If children are allowed to move freely in parts of the gallery,</div>
+                            <select id="q37" class="matching-select">
+                                <option value="">--</option> <option value="A">A</option> <option value="B">B</option> <option value="C">C</option> <option value="D">D</option> <option value="E">E</option> <option value="F">F</option> <option value="G">G</option>
+                            </select>
+                        </div>
+                        <div class="question-item matching">
+                            <div><span class="q-num">38</span> If too much emphasis is placed on the museum building itself,</div>
+                            <select id="q38" class="matching-select">
+                                <option value="">--</option> <option value="A">A</option> <option value="B">B</option> <option value="C">C</option> <option value="D">D</option> <option value="E">E</option> <option value="F">F</option> <option value="G">G</option>
+                            </select>
+                        </div>
+                        <div class="question-item matching">
+                            <div><span class="q-num">39</span> If there is an over-reliance on 'blockbuster' exhibitions,</div>
+                            <select id="q39" class="matching-select">
+                                <option value="">--</option> <option value="A">A</option> <option value="B">B</option> <option value="C">C</option> <option value="D">D</option> <option value="E">E</option> <option value="F">F</option> <option value="G">G</option>
+                            </select>
+                        </div>
+                        <div class="question-item matching">
+                            <div><span class="q-num">40</span> If the NGV wants to continue to be successful,</div>
+                            <select id="q40" class="matching-select">
+                                <option value="">--</option> <option value="A">A</option> <option value="B">B</option> <option value="C">C</option> <option value="D">D</option> <option value="E">E</option> <option value="F">F</option> <option value="G">G</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <footer class="footer">
+            <nav class="nav-row perScorableItem" aria-label="Questions">
+                <div class="footer__questionWrapper selected multiple" role="tablist">
+                    <button role="tab" class="footer__questionNo" tabindex="-1">
+                        <span>
+                            <span aria-hidden="true" class="section-prefix">Questions </span>
+                            <span class="sectionNr" aria-hidden="true">27-40</span>
+                        </span>
+                    </button>
+                    <div class="footer__subquestionWrapper">
+                        </div>
+                </div>
+                <button id="deliver-button" aria-label="Review your answers" class="footer__deliverButton">
+                    <i class="fas fa-check"></i> Submit
+                </button>
+            </nav>
+        </footer>
+    </div>
+
+    <div class="submission-modal" id="submissionModal">
+        <div class="submission-content">
+            <h2 id="submissionTitle">Test Results</h2>
+            <div class="score-display">
+                <div>Your Score:</div>
+                <div class="score-number" id="userScore">0</div>
+                <div class="score-total">out of <span id="totalQuestions">14</span></div>
+                <div class="band-score" id="bandScore">Band: 0.0</div>
+                <div class="performance-rating" id="performanceRating">Poor - Needs Improvement</div>
+            </div>
+            <div class="time-spent" id="timeSpent"></div>
+            <p id="submissionMessage">Here are your answers with the correct solutions:</p>
+
+            <div class="answers-section">
+                <h3>Your Answers:</h3>
+                <div id="answersList"></div>
+            </div>
+
+            <div class="submission-buttons">
+                <button class="confirm" id="closeSubmission">Close & Review</button>
+            </div>
+        </div>
+    </div>
+    <div class="answer-comparison" id="answerComparison">
+        <h3>Answer Review</h3>
+        <p>Your correct and incorrect answers have been highlighted in the questions above.</p>
+    </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Global variables
+        let elapsedSeconds = 0;
+        const timerElement = document.getElementById('testTimer');
+        let testSubmitted = false;
+        let warningShown = false;
+        let userAnswers = {};
+        let startTime = new Date();
+        let resultsShown = false;
+        
+        // Correct answers definitions
+        const correctAnswers = {
+            27: "C", 28: "B", 29: "C", 30: "B",
+            31: "NO", 32: "NO", 33: "NOT GIVEN", 34: "NOT GIVEN", 35: "YES",
+            36: "F", 37: "E", 38: "C", 39: "A", 40: "D"
+        };
+        const totalQuestions = 14; 
+
+        // Build Footer Buttons
+        const subQuestionWrapper = document.querySelector('.footer__subquestionWrapper');
+        for (let i = 27; i <= 40; i++) {
+            const button = document.createElement('button');
+            button.className = 'subQuestion';
+            button.dataset.ordernumber = i;
+            button.innerHTML = `<span class="sr-only">Question ${i}</span><span aria-hidden="true">${i}</span>`;
+            subQuestionWrapper.appendChild(button);
+        }
+
+        // SubQuestion Footer Navigation
+        document.querySelectorAll('.subQuestion').forEach(button => {
+            button.addEventListener('click', function() {
+                document.querySelectorAll('.subQuestion.active').forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+
+                const qNum = parseInt(this.dataset.ordernumber);
+                let targetBlock;
+                if (qNum <= 30) targetBlock = 0;
+                else if (qNum <= 35) targetBlock = 1;
+                else targetBlock = 2;
+
+                document.querySelectorAll('.question')[targetBlock].scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
+        // Event listener functions for auto-marking Attempted state
+        document.querySelectorAll('input[type="radio"]').forEach(input => {
+            input.addEventListener('change', function() {
+                const questionNumber = this.name.replace('q', '');
+                const questionButton = document.querySelector(`.subQuestion[data-ordernumber="${questionNumber}"]`);
+                if (questionButton) questionButton.classList.add('attempted');
+            });
+        });
+
+        document.querySelectorAll('.matching-select').forEach(sel => {
+            sel.addEventListener('change', function() {
+                const qNum = this.id.replace('q', '');
+                const qBtn = document.querySelector(`.subQuestion[data-ordernumber="${qNum}"]`);
+                if(this.value !== "") qBtn.classList.add('attempted');
+                else qBtn.classList.remove('attempted');
+            });
+        });
+
+        // Timer
+        function updateTimer() {
+            if (testSubmitted) return;
+            const minutes = Math.floor(elapsedSeconds / 60);
+            const seconds = elapsedSeconds % 60;
+            timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            if (elapsedSeconds >= 1200 && !warningShown) { 
+                timerElement.classList.add('timer-warning'); warningShown = true;
+            }
+            elapsedSeconds++;
+        }
+        const timerInterval = setInterval(updateTimer, 1000);
+
+        // Highlight text logic
+        const highlightToolbar = document.getElementById('highlightToolbar');
+        function handleTextSelection(e) {
+            if (testSubmitted) return;
+            if (highlightToolbar.contains(e.target)) return;
+            const selection = window.getSelection();
+            const selectedText = selection.toString().trim();
+
+            if (selectedText.length > 0) {
+                const range = selection.getRangeAt(0);
+                const contentAreas = document.querySelectorAll('#passageContent, .question-content');
+                if (!Array.from(contentAreas).some(area => area.contains(range.commonAncestorContainer))) {
+                    highlightToolbar.style.display = 'none'; return;
+                }
+                const rangeRect = range.getBoundingClientRect();
+                highlightToolbar.style.display = 'flex';
+                highlightToolbar.style.top = `${rangeRect.top + window.scrollY - 40}px`;
+                highlightToolbar.style.left = `${rangeRect.left + window.scrollX + (rangeRect.width / 2)}px`;
+            } else { highlightToolbar.style.display = 'none'; }
+        }
+        document.addEventListener('mouseup', handleTextSelection);
+        document.addEventListener('mousedown', (e) => {
+            if (!highlightToolbar.contains(e.target) && window.getSelection().toString().length === 0) {
+                 highlightToolbar.style.display = 'none';
+            }
+        });
+
+        document.querySelectorAll('.highlight-color').forEach(button => {
+            button.addEventListener('click', () => applyHighlight(button.dataset.color));
+        });
+        document.querySelector('.highlight-toolbar .remove').addEventListener('click', () => removeHighlight());
+        
+        function applyHighlight(color) {
+            const selection = window.getSelection();
+            if (selection.rangeCount > 0) {
+                const range = selection.getRangeAt(0);
+                const span = document.createElement('span');
+                span.className = `highlight ${color}`;
+                try { range.surroundContents(span); } catch (e) { console.error("Highlighting error:", e); }
+                selection.removeAllRanges();
+                highlightToolbar.style.display = 'none';
+            }
+        }
+        function removeHighlight() {
+             const selection = window.getSelection();
+            if (selection.rangeCount > 0) {
+                const range = selection.getRangeAt(0);
+                const container = range.commonAncestorContainer;
+                if (container.nodeType === Node.ELEMENT_NODE && container.classList.contains('highlight')) {
+                    const parent = container.parentNode;
+                    while (container.firstChild) parent.insertBefore(container.firstChild, container);
+                    parent.removeChild(container);
+                }
+                selection.removeAllRanges(); highlightToolbar.style.display = 'none';
+            }
+        }
+
+        // Resizer Logic
+        const divider = document.getElementById('divider');
+        const passageContainer = document.getElementById('passage-container');
+        let isDragging = false;
+        divider.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            document.body.style.cursor = 'col-resize';
+            const startX = e.clientX;
+            const startPassageWidth = passageContainer.offsetWidth;
+
+            function onMouseMove(e) {
+                if (!isDragging) return;
+                const newWidth = startPassageWidth + e.clientX - startX;
+                const containerWidth = document.querySelector('.test-container').offsetWidth;
+                if (newWidth > containerWidth * 0.2 && newWidth < containerWidth * 0.8) {
+                    passageContainer.style.width = `${newWidth}px`;
+                }
+            }
+            function onMouseUp() {
+                isDragging = false;
+                document.body.style.cursor = '';
+                document.removeEventListener('mousemove', onMouseMove);
+                document.removeEventListener('mouseup', onMouseUp);
+            }
+            document.addEventListener('mousemove', onMouseMove);
+            document.addEventListener('mouseup', onMouseUp);
+        });
+
+        // Submission Logic
+        function disableAllInputs() {
+            document.querySelectorAll('input, select').forEach(input => input.disabled = true);
+            document.getElementById('deliver-button').disabled = true;
+            document.removeEventListener('mouseup', handleTextSelection);
+        }
+
+        function evaluateAndShowModal() {
+            const modal = document.getElementById('submissionModal');
+            
+            const endTime = new Date();
+            const timeDiff = endTime - startTime;
+            const minutes = Math.floor(timeDiff / 60000);
+            const seconds = Math.floor((timeDiff % 60000) / 1000);
+            document.getElementById('timeSpent').textContent = `Time spent: ${minutes}m ${seconds}s`;
+
+            const answersList = document.getElementById('answersList');
+            answersList.innerHTML = '';
+
+            let score = 0;
+            userAnswers = {};
+
+            // Grading Loop 
+            for (let i = 27; i <= 40; i++) {
+                let userAnswerText = 'Not answered';
+                let isCorrect = false;
+                let correctAnswerText = correctAnswers[i];
+
+                if (i >= 27 && i <= 35) { // MCQ and YES/NO/NG
+                    const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                    userAnswerText = selected ? selected.value : 'Not answered';
+                    isCorrect = (userAnswerText === correctAnswerText);
+                } 
+                else if (i >= 36 && i <= 40) { // Select dropdowns
+                    userAnswerText = document.getElementById('q'+i).value || 'Not answered';
+                    isCorrect = (userAnswerText === correctAnswerText);
+                }
+
+                userAnswers[i] = { text: userAnswerText, isCorrect: isCorrect };
+                if (isCorrect) score++;
+
+                // Build HTML for modal
+                const answerItem = document.createElement('div');
+                answerItem.className = `answer-item ${isCorrect ? 'correct' : 'incorrect'}`;
+                answerItem.innerHTML = `
+                    <div class="answer-text">Question ${i}: ${userAnswerText || "Not answered"}</div>
+                    <span class="${isCorrect ? 'correct-answer' : 'incorrect-answer'}">(Correct: ${correctAnswerText})</span>
+                    <span class="answer-status ${isCorrect ? 'correct-status' : 'incorrect-status'}">${isCorrect ? '✓' : '✗'}</span>
+                `;
+                answersList.appendChild(answerItem);
+            }
+
+            // Calculations
+            document.getElementById('userScore').textContent = score;
+            
+            let bandScore = 4.0;
+            if (score >= 14) bandScore = 9.0;
+            else if (score >= 13) bandScore = 8.5;
+            else if (score >= 12) bandScore = 8.0;
+            else if (score >= 11) bandScore = 7.5;
+            else if (score >= 10) bandScore = 7.0;
+            else if (score >= 9) bandScore = 6.5;
+            else if (score >= 8) bandScore = 6.0;
+            else if (score >= 7) bandScore = 5.5;
+            else if (score >= 6) bandScore = 5.0;
+            else if (score >= 5) bandScore = 4.5;
+            
+            document.getElementById('bandScore').textContent = `Band: ${bandScore.toFixed(1)}`;
+
+            let rating, ratingClass;
+            if (score >= 13) { rating = "Excellent!"; ratingClass = "excellent"; }
+            else if (score >= 10) { rating = "Very Good"; ratingClass = "very-good"; }
+            else if (score >= 8) { rating = "Good"; ratingClass = "good"; }
+            else if (score >= 6) { rating = "Fair"; ratingClass = "fair"; }
+            else { rating = "Poor - Needs Improvement"; ratingClass = "poor"; }
+
+            const ratingElement = document.getElementById('performanceRating');
+            ratingElement.textContent = rating;
+            ratingElement.className = `performance-rating ${ratingClass}`;
+
+            modal.style.display = 'flex';
+            resultsShown = true;
+
+            const submitButton = document.getElementById('deliver-button');
+            submitButton.innerHTML = '<i class="fas fa-eye"></i> Show My Results';
+            submitButton.disabled = false;
+        }
+
+        function highlightAnswersInDom() {
+            // Radio Buttons
+            for(let i=27; i<=35; i++) {
+                const userAnswer = userAnswers[i].text;
+                const correctAnswer = correctAnswers[i];
+
+                const userOptionEl = document.querySelector(`input[name="q${i}"][value="${userAnswer}"]`);
+                if (userOptionEl && userAnswer !== correctAnswer) {
+                    userOptionEl.closest('li').classList.add('incorrect-highlight');
+                }
+
+                const correctOptionEl = document.querySelector(`input[name="q${i}"][value="${correctAnswer}"]`);
+                if (correctOptionEl) {
+                    correctOptionEl.closest('li').classList.add('correct-highlight');
+                }
+            }
+            
+            // Dropdowns
+            for(let i=36; i<=40; i++) {
+                let el = document.getElementById('q'+i);
+                if(userAnswers[i].isCorrect) {
+                    el.style.borderColor = '#28a745'; el.style.backgroundColor = '#e9f7ef';
+                } else {
+                    el.style.borderColor = '#dc3545'; el.style.backgroundColor = '#f8d7da';
+                    let corr = document.createElement('span');
+                    corr.className = 'summary-feedback incorrect';
+                    corr.innerHTML = `<strong>✗ Correct: ${correctAnswers[i]}</strong>`;
+                    el.parentNode.appendChild(corr);
+                }
+            }
+
+            document.getElementById('answerComparison').style.display = 'block';
+        }
+
+        document.getElementById('deliver-button').addEventListener('click', function() {
+            if (resultsShown) {
+                document.getElementById('submissionModal').style.display = 'flex'; return;
+            }
+            if (confirm('Are you sure you want to submit your test?')) {
+                clearInterval(timerInterval);
+                testSubmitted = true;
+                disableAllInputs();
+                evaluateAndShowModal();
+            }
+        });
+
+        document.getElementById('closeSubmission').addEventListener('click', function() {
+            document.getElementById('submissionModal').style.display = 'none';
+            highlightAnswersInDom();
+        });
+
+        // Settings actions
+        const settingsButton = document.getElementById('settingsButton');
+        const settingsModal = document.getElementById('settingsModal');
+        const settingsClose = document.getElementById('settingsClose');
+        settingsButton.addEventListener('click', () => settingsModal.style.display = 'flex');
+        settingsClose.addEventListener('click', () => settingsModal.style.display = 'none');
+    });
+</script>
+
+</body>
+</html>

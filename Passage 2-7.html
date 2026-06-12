@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IELTS Reading Test - Born to Trade</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; overflow: hidden; background-color: #f4f9fd; color: #333; }
+        .test-wrapper { display: flex; flex-direction: column; height: 100vh; }
+        .test-container { display: flex; flex: 1; overflow: hidden; }
+        
+        /* Header */
+        .header { background-color: #ffffff; border-bottom: 1px solid #e0e0e0; padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05); }
+        .header__logo a { text-decoration: none; color: #007bff; font-weight: bold; display: inline-flex; align-items: center; gap: 8px; font-size: 1.2rem; }
+        .header__timer { font-size: 1.3rem; font-weight: bold; color: #007bff; background-color: #e9f5ff; padding: 8px 20px; border-radius: 25px; border: 1px solid #d0eaff; }
+        
+        .sectionRubric { margin: 1em 1.5em; border-radius: 8px; padding: 1em 1.5em; background: white; border: 1px solid #d0eaff; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); }
+        .sectionRubric h2 { font-size: 1.3rem; margin: 0 0 0.5em 0; color: #007bff; }
+        .sectionRubric p { margin: 0; font-size: 1.05rem; }
+        
+        /* Passage & Questions Areas */
+        .passage-container { width: 50%; height: 100%; overflow-y: auto; padding: 30px; box-sizing: border-box; background-color: #fcfdfe; position: relative; line-height: 1.8; font-size: 1.1rem;}
+        .passage-container p { margin-bottom: 20px; }
+        .passage-section-letter { font-weight: bold; font-size: 1.2rem; color: #007bff; margin-right: 8px; }
+        
+        .questions-container { flex: 1; height: 100%; overflow-y: auto; padding: 25px; box-sizing: border-box; background-color: #f4f9fd; position: relative; }
+        
+        /* Divider */
+        .divider { width: 10px; background: #e0e0e0; cursor: col-resize; position: relative; transition: background 0.3s; z-index: 10;}
+        .divider:hover { background: #c0c0c0; }
+        .divider-handle { width: 4px; height: 40px; background: #888; border-radius: 2px; position: absolute; top: 50%; left: 3px; transform: translateY(-50%); }
+        
+        /* Question Styles */
+        .question-block { margin-bottom: 35px; background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+        .question-rubric { margin-bottom: 20px; font-weight: bold; border-bottom: 2px solid #f0f0f0; padding-bottom: 12px; font-size: 1.1rem;}
+        .question-item { margin-bottom: 20px; }
+        .q-text { font-size: 1.05rem; margin-bottom: 10px; display: block; font-weight: 500;}
+        .q-num { font-weight: bold; color: #007bff; background: #e9f5ff; padding: 3px 10px; border-radius: 12px; font-size: 0.95em; margin-right: 8px; }
+        
+        /* Headings List */
+        .headings-box { background: #fdfdfd; border: 1px solid #ddd; border-radius: 8px; padding: 20px; margin-bottom: 25px; }
+        .headings-box h4 { margin-top: 0; color: #333; }
+        .headings-list { list-style-type: none; padding: 0; margin: 0; }
+        .headings-list li { margin-bottom: 10px; font-size: 1.05rem; }
+        .headings-list strong { display: inline-block; width: 30px; color: #007bff; }
+
+        /* Draggable heading items */
+        .heading-drag-item { display: inline-flex; align-items: center; padding: 8px 16px; background: #fff; border: 1px solid #b8daff; border-radius: 22px; cursor: grab; font-size: 0.95rem; font-weight: 500; box-shadow: 0 2px 5px rgba(0,0,0,0.06); user-select: none; transition: all 0.25s; margin-bottom: 8px; }
+        .heading-drag-item:active { cursor: grabbing; transform: scale(0.96); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .heading-drag-item:hover { background: #e9f5ff; border-color: #007bff; }
+        .heading-drag-item.used { opacity: 0.35; pointer-events: none; border-style: dashed; background: #f0f0f0; }
+        .heading-drag-item strong { color: #007bff; margin-right: 8px; font-size: 1em; }
+
+        /* Heading drop zones in passage */
+        .heading-dropzone { min-height: 38px; border: 2px dashed #b8daff; border-radius: 8px; margin-bottom: 8px; padding: 6px 14px; background: #f0f7ff; display: flex; align-items: center; gap: 10px; transition: all 0.25s; font-size: 0.95rem; color: #888; }
+        .heading-dropzone.dragover { background: #d6ecff; border-color: #007bff; border-style: solid; transform: scale(1.01); }
+        .heading-dropzone.filled { background: #007bff; border-style: solid; border-color: #007bff; color: #fff; font-weight: 600; cursor: pointer; }
+        .heading-dropzone.filled:hover { background: #0062cc; }
+        .heading-dropzone .hdz-label { font-weight: bold; background: rgba(255,255,255,0.25); padding: 2px 10px; border-radius: 12px; font-size: 0.85rem; flex-shrink: 0; }
+        .heading-dropzone:not(.filled) .hdz-label { background: #e0edff; color: #007bff; }
+        .heading-dropzone .hdz-text { flex: 1; }
+        .heading-dropzone .hdz-remove { margin-left: auto; background: rgba(255,255,255,0.3); border: none; color: #fff; border-radius: 50%; width: 24px; height: 24px; font-size: 0.8rem; cursor: pointer; display: none; align-items: center; justify-content: center; transition: background 0.2s; }
+        .heading-dropzone.filled .hdz-remove { display: inline-flex; }
+        .heading-dropzone .hdz-remove:hover { background: rgba(255,255,255,0.5); }
+
+        /* Radio Options */
+        .options-list { list-style-type: none; padding: 0; margin: 0; }
+        .option-item { display: flex; align-items: center; margin: 8px 0; padding: 10px 15px; border-radius: 6px; background: #f8f9fa; transition: background 0.2s; border: 1px solid transparent;}
+        .option-item:hover { background: #e9f5ff; border-color: #b8daff;}
+        .option-item input[type="radio"] { margin-right: 12px; transform: scale(1.3); cursor: pointer; }
+        .option-item label { cursor: pointer; font-size: 1.05rem; width: 100%; display: block;}
+        
+        /* Drag and Drop Styles */
+        .summary-text { line-height: 2.2; font-size: 1.1rem; }
+        .dropzone { display: inline-block; width: 45px; height: 32px; border: 2px dashed #007bff; border-radius: 4px; vertical-align: middle; text-align: center; line-height: 32px; font-weight: bold; color: #007bff; background: #e9f5ff; margin: 0 5px; transition: all 0.3s; cursor: pointer;}
+        .dropzone.dragover { background: #cce5ff; border-style: solid; transform: scale(1.05);}
+        .dropzone.filled { background: #007bff; color: white; border-style: solid;}
+        .options-bank { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 25px; padding: 20px; background: #f8f9fa; border: 1px solid #ddd; border-radius: 8px;}
+        .drag-item { padding: 8px 15px; background: white; border: 1px solid #ccc; border-radius: 20px; cursor: grab; font-weight: 500; font-size: 1rem; box-shadow: 0 2px 4px rgba(0,0,0,0.05); user-select: none; transition: transform 0.2s;}
+        .drag-item:active { cursor: grabbing; transform: scale(0.95);}
+        .drag-item strong { color: #007bff; margin-right: 5px;}
+        
+        /* Footer */
+        .footer { background: #f8f9fa; border-top: 1px solid #e0e0e0; padding: 15px 25px; display: flex; justify-content: flex-end; }
+        .btn-submit { background: #007bff; color: white; border: none; padding: 12px 30px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 1.1rem; transition: background-color 0.3s; }
+        .btn-submit:hover { background-color: #0056b3; }
+        
+        /* Modal */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0,0,0,0.8); z-index: 2000; justify-content: center; align-items: center; }
+        .modal-content { background-color: white; width: 90%; max-width: 800px; border-radius: 12px; padding: 40px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); max-height: 85vh; overflow-y: auto; }
+        .modal-header { color: #007bff; border-bottom: 2px solid #eee; padding-bottom: 15px; margin-bottom: 25px; margin-top: 0;}
+        .score-box { text-align: center; margin-bottom: 30px; padding: 20px; background: #f8f9fa; border-radius: 8px;}
+        .score-text { font-size: 3rem; font-weight: bold; color: #007bff; margin: 10px 0; }
+        .answer-row { display: flex; padding: 12px; margin-bottom: 8px; border-radius: 6px; border-left: 5px solid #ddd; background: #f9f9f9; align-items: center;}
+        .answer-row.correct { border-left-color: #28a745; background-color: #e9f7ef; }
+        .answer-row.incorrect { border-left-color: #dc3545; background-color: #f8d7da; }
+        .ans-num { font-weight: bold; width: 120px; }
+        .ans-user { flex: 1; }
+        .ans-correct { flex: 1; color: #28a745; }
+        .ans-icon { width: 30px; text-align: center; font-size: 1.2rem;}
+        .answer-row.correct .ans-icon { color: #28a745; }
+        .answer-row.incorrect .ans-icon { color: #dc3545; }
+        .btn-close { background: #6c757d; color: white; border: none; padding: 10px 25px; border-radius: 6px; cursor: pointer; font-weight: bold; float: right; margin-top: 20px;}
+        .btn-close:hover { background: #5a6268; }
+
+        /* Highlight Feature */
+        .highlight { background-color: #fff176; border-radius: 2px; cursor: pointer; transition: background-color 0.2s; }
+        .highlight:hover { background-color: #ffee58; }
+        .highlight-btn { display: none; position: absolute; z-index: 1000; background: #007bff; color: #fff; border: none; padding: 6px 14px; border-radius: 20px; font-size: 0.9rem; cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,0.25); white-space: nowrap; }
+        .highlight-btn:hover { background: #0056b3; }
+    </style>
+</head>
+<body>
+
+<div class="test-wrapper">
+    <header class="header">
+        <div class="header__logo">
+            <a href="https://t.me/Elovate_hub" target="_blank"><i class="fab fa-telegram"></i> ELEVATE</a>
+        </div>
+        <div class="header__timer" id="testTimer">00:00</div>
+    </header>
+    
+    <div class="sectionRubric">
+        <h2>Reading Passage 2</h2>
+        <p>You should spend about 20 minutes on Questions 14-26, which are based on Reading Passage 2 below.</p>
+    </div>
+
+    <div class="test-container">
+        <div class="passage-container" id="passage-container">
+            <button class="highlight-btn" data-for="passage-container"><i class="fas fa-highlighter"></i> Highlight</button>
+            <h2 style="text-align: center; color: #2c3e50; font-size: 2rem; margin-bottom: 5px;">Born to Trade</h2>
+            <h4 style="text-align: center; color: #7f8c8d; font-style: italic; margin-bottom: 30px; margin-top: 0;">Long before our ancestors had any trappings of civilization, they had a taste for material goods. Kate Douglas discovers where this ancient obsession has led us.</h4>
+            
+            <div class="heading-dropzone" data-section="A" data-q="14">
+                <span class="hdz-label">14</span>
+                <span class="hdz-text">Drop heading for Section A here</span>
+                <button class="hdz-remove" title="Remove heading"><i class="fas fa-times"></i></button>
+            </div>
+            <p><span class="passage-section-letter">A</span> Humans are born to trade, and we don't need shops or money to do it—the heart of commerce is an instinctive ability for what anthropologists call reciprocity. This is an ability to exchange goods of equal worth, and it evolved as the brains of our ancient ancestors and societies became more complex, allowing individuals to keep a running tally of their interactions with others. Evidence from modern hunter-gatherers leaves little doubt that the exchange of food and flavors is innate, as is the ability to keep track of the credits and debits that accrue as a result. Combine this skill for mental bookkeeping with even the most basic material culture, and trade inevitably follows.</p>
+            
+            <div class="heading-dropzone" data-section="B" data-q="15">
+                <span class="hdz-label">15</span>
+                <span class="hdz-text">Drop heading for Section B here</span>
+                <button class="hdz-remove" title="Remove heading"><i class="fas fa-times"></i></button>
+            </div>
+            <p><span class="passage-section-letter">B</span> Once trade gets off the ground, the economic benefits quickly make it irresistible. But exchanging tools, food, and other essentials of life in a barter economy is a far cry from the shopping mall. Modern consumerism sways beyond subsistence and utilitarianism to encompass everything from Gucci handbags and BMW convertibles to valuable paintings. Clearly, the worth of such goods is not inherent but resides in certain intangible qualities that we invest in them. When did humans start holding these goods in such high esteem?</p>
+            
+            <div class="heading-dropzone" data-section="C" data-q="16">
+                <span class="hdz-label">16</span>
+                <span class="hdz-text">Drop heading for Section C here</span>
+                <button class="hdz-remove" title="Remove heading"><i class="fas fa-times"></i></button>
+            </div>
+            <p><span class="passage-section-letter">C</span> All the archaeological evidence for the flowering of consumer culture has, up to now, pointed to a date of around 40,000 years ago. That’s when early modern humans started making increasingly intricate bone and stone tools, carving patterns into rocks, and creating representational art such as carved figurines, jewelry, and cave paintings. However, discoveries in Africa are pushing the origins of consumerism much further back into human prehistory.</p>
+            
+            <p>A few years ago, reports began to emerge of discoveries made at the Blombos cave, a site of ancient human habitation in South Africa. Christopher Henshilwood and colleagues from the University of Bergen in Norway dated thousands of pieces of ochre from the cave, and many of them proved to be more than 100,000 years old—before the time that early humans moved out of Africa. Ochre, a colored clay that comes in various shades from red to black, does not occur naturally around Blombos and must have been imported from quarries at least 30 kilometers away, either directly by Blombos residents or through trade. Although ochre can be used to dry and preserve (or "cure") animal hides, the researchers are convinced the Blombos ochre had a symbolic purpose. For a start, it is predominantly red—any of the other colors available would have sufficed for curing—and the surfaces of the clay had been scraped in a way that indicates they were used to yield pigment for dyes.</p>
+            
+            <div class="heading-dropzone" data-section="D" data-q="17">
+                <span class="hdz-label">17</span>
+                <span class="hdz-text">Drop heading for Section D here</span>
+                <button class="hdz-remove" title="Remove heading"><i class="fas fa-times"></i></button>
+            </div>
+            <p><span class="passage-section-letter">D</span> An even more intriguing discovery from Blombos was of 41 beads dating from 76,000 years ago, found in clusters and made from the shells of a tiny mollusk. These cannot be natural deposits, argue the researchers, as each cluster contains shells of a similar size and color with consistently placed holes. What’s more, all the beads display a pattern of wear suggesting friction from rubbing against thread, clothes, or other beads.</p>
+            
+            <p>The previous oldest find of beads in Africa dates back to just 45,000 years ago. And it seems the Blombos people's taste for beautiful items was not an isolated phenomenon. Jessica Thompson of Arizona State University in Tempe has described finding shell fragments from a site in Tanzania that she believes may represent debris from bead manufacture. They are at least 45,000—and possibly 280,000—years old. Although there is no evidence of how the ancient beads were used, their modern counterparts are often traded. So it looks as though our taste for jewelry and art is much older than we thought.</p>
+
+            <div class="heading-dropzone" data-section="E" data-q="18">
+                <span class="hdz-label">18</span>
+                <span class="hdz-text">Drop heading for Section E here</span>
+                <button class="hdz-remove" title="Remove heading"><i class="fas fa-times"></i></button>
+            </div>
+            <p><span class="passage-section-letter">E</span> But why did we come to value these objects in the first place? In many animal species, individuals signal their genetic fitness by showing off with attention-grabbing adornment. Some researchers think that in humans, consumer products play a similar role. Archaeologist Aimee Plourde, from the University of California, also argues that even in egalitarian societies, some people are more successful than others. Among our ancestors, superior skills in areas such as hunting, crafts, environmental knowledge, and contact with neighboring groups would have brought respect—in other words, prestige.</p>
+            
+            <p>And because prestige brings social benefits, people would want to show off their talents. The best way to do this would be through demonstrating possession of material items that are hard to fake. "A good hunter, for instance, could advertise his skills by wearing the tooth of an animal that is elusive or dangerous," says Plourde. The benefits of prestige would also lead to competition to acquire it. As a result, the value and variety of prestige goods would spiral, and there would be a parallel increase in the ranking of social systems.</p>
+            
+            <p>If Plourde is correct, prestige goods form a direct link between our innate drive for trade and the development of structured, hierarchical societies. They are arguably the first step on the road to modern civilization, paving the way for agriculture and urbanization. We may not be impressed by beads anymore, but their modern equivalents have the same fascination. Nobody believes the guy who spends €670,000 on a Bugatti Veyron car does so because he needs to travel at 250 mph. We all know in today's consumer society he’s buying an exclusive status symbol.</p>
+        </div>
+
+        <div class="divider" id="divider"><div class="divider-handle"></div></div>
+
+        <div class="questions-container" id="questions-container">
+            <button class="highlight-btn" data-for="questions-container"><i class="fas fa-highlighter"></i> Highlight</button>
+            
+            <div class="question-block">
+                <div class="question-rubric">
+                    Questions 14 - 18<br>
+                    <span style="font-weight: normal; font-size: 0.95em;">Reading Passage 2 has five sections, A–E.<br>Choose the correct heading for each section from the list of headings below.</span>
+                </div>
+                
+                <div class="headings-box" id="headings-bank">
+                    <h4><i class="fas fa-grip-vertical" style="color:#007bff;margin-right:6px;"></i> List of Headings <span style="font-weight:normal;font-size:0.85em;color:#888;">— drag to a section in the passage</span></h4>
+                    <div class="heading-drag-item" draggable="true" data-heading="i"><strong>i</strong> The desire to make expensive jewellery</div>
+                    <div class="heading-drag-item" draggable="true" data-heading="ii"><strong>ii</strong> The clues that indicate ancient items were decorative</div>
+                    <div class="heading-drag-item" draggable="true" data-heading="iii"><strong>iii</strong> Querying the changes in the value of traded items</div>
+                    <div class="heading-drag-item" draggable="true" data-heading="iv"><strong>iv</strong> A natural human talent</div>
+                    <div class="heading-drag-item" draggable="true" data-heading="v"><strong>v</strong> How status can be gained from ownership of goods</div>
+                    <div class="heading-drag-item" draggable="true" data-heading="vi"><strong>vi</strong> Recent finds alter theories about when consumerism started</div>
+                    <div class="heading-drag-item" draggable="true" data-heading="vii"><strong>vii</strong> Changes in research methods</div>
+                </div>
+
+                <div style="background:#f0f7ff;border:1px solid #d0eaff;border-radius:8px;padding:14px 18px;margin-bottom:10px;font-size:0.95rem;color:#555;">
+                    <i class="fas fa-info-circle" style="color:#007bff;margin-right:6px;"></i>
+                    Drag each heading above onto the matching section drop zone <strong>in the passage</strong> on the left. Click the <strong>✕</strong> button on a placed heading to return it.
+                </div>
+            </div>
+
+            <div class="question-block">
+                <div class="question-rubric">
+                    Questions 19 - 21<br>
+                    <span style="font-weight: normal; font-size: 0.95em;">Choose the correct letter, <strong>A, B, C or D</strong>.</span>
+                </div>
+
+                <div class="question-item">
+                    <span class="q-text"><span class="q-num">19</span> In section A, ‘reciprocity’ refers to our ancestors’ ability to:</span>
+                    <ul class="options-list">
+                        <li class="option-item"><input type="radio" name="q19" id="q19-a" value="A"><label for="q19-a">A. keep written records of different goods traded</label></li>
+                        <li class="option-item"><input type="radio" name="q19" id="q19-b" value="B"><label for="q19-b">B. monitor the balance between goods given and received</label></li>
+                        <li class="option-item"><input type="radio" name="q19" id="q19-c" value="C"><label for="q19-c">C. produce more materials for trading purposes</label></li>
+                        <li class="option-item"><input type="radio" name="q19" id="q19-d" value="D"><label for="q19-d">D. make money from trading goods and services</label></li>
+                    </ul>
+                </div>
+                
+                <div class="question-item">
+                    <span class="q-text"><span class="q-num">20</span> What is said about the ochre found around Blombos?</span>
+                    <ul class="options-list">
+                        <li class="option-item"><input type="radio" name="q20" id="q20-a" value="A"><label for="q20-a">A. It is of a type only found in this particular area.</label></li>
+                        <li class="option-item"><input type="radio" name="q20" id="q20-b" value="B"><label for="q20-b">B. It has all been dyed to give the same shade of red.</label></li>
+                        <li class="option-item"><input type="radio" name="q20" id="q20-c" value="C"><label for="q20-c">C. It has been perfectly preserved despite its age.</label></li>
+                        <li class="option-item"><input type="radio" name="q20" id="q20-d" value="D"><label for="q20-d">D. It appears it was selected for its color.</label></li>
+                    </ul>
+                </div>
+
+                <div class="question-item">
+                    <span class="q-text"><span class="q-num">21</span> What made the researchers realize the purpose of the beads found at the Blombos caves?</span>
+                    <ul class="options-list">
+                        <li class="option-item"><input type="radio" name="q21" id="q21-a" value="A"><label for="q21-a">A. They are a great variety of shapes and sizes.</label></li>
+                        <li class="option-item"><input type="radio" name="q21" id="q21-b" value="B"><label for="q21-b">B. They were found in large numbers, all grouped around each other.</label></li>
+                        <li class="option-item"><input type="radio" name="q21" id="q21-c" value="C"><label for="q21-c">C. They have patterns in many different colors.</label></li>
+                        <li class="option-item"><input type="radio" name="q21" id="q21-d" value="D"><label for="q21-d">D. They have holes and markings suggesting they were joined together.</label></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="question-block">
+                <div class="question-rubric">
+                    Questions 22 - 26<br>
+                    <span style="font-weight: normal; font-size: 0.95em;">Complete the summary below.<br><strong>Drag and drop</strong> the correct letter into each box. You can click a filled box to remove the answer.</span>
+                </div>
+                
+                <div class="summary-text" style="background: #fdfdfd; padding: 20px; border: 1px solid #eee; border-radius: 8px;">
+                    <h4 style="margin-top:0; color:#007bff; text-align:center;">Why certain objects are valued?</h4>
+                    Some researchers argue that we may use ownership of desirable goods to demonstrate our strength and fitness as other <span class="q-num">22</span><div class="dropzone" data-q="22" ondrop="drop(event)" ondragover="allowDrop(event)" onclick="clearDrop(event)"></div> use their attractive physical features. Showing off one’s superiority is not a new phenomenon, and even in ancient times, successful people would have gained <span class="q-num">23</span><div class="dropzone" data-q="23" ondrop="drop(event)" ondragover="allowDrop(event)" onclick="clearDrop(event)"></div> from this. A desire for status could have led to an increase in the worth of prestige goods and to <span class="q-num">24</span><div class="dropzone" data-q="24" ondrop="drop(event)" ondragover="allowDrop(event)" onclick="clearDrop(event)"></div> among people wishing to achieve this status.
+                    <br><br>
+                    It is thought that our natural desire to trade provided a basis for organized farming and <span class="q-num">25</span><div class="dropzone" data-q="25" ondrop="drop(event)" ondragover="allowDrop(event)" onclick="clearDrop(event)"></div> development and finally resulted in the complex societies which can be seen today. Whilst we do not value things such as beads nowadays, other items hold the same appeal for us and bring the same status as owning beads did for our <span class="q-num">26</span><div class="dropzone" data-q="26" ondrop="drop(event)" ondragover="allowDrop(event)" onclick="clearDrop(event)"></div>.
+                </div>
+                
+                <div class="options-bank">
+                    <div class="drag-item" draggable="true" ondragstart="drag(event)" data-val="A"><strong>A</strong> competitiveness</div>
+                    <div class="drag-item" draggable="true" ondragstart="drag(event)" data-val="B"><strong>B</strong> respect</div>
+                    <div class="drag-item" draggable="true" ondragstart="drag(event)" data-val="C"><strong>C</strong> ancestors</div>
+                    <div class="drag-item" draggable="true" ondragstart="drag(event)" data-val="D"><strong>D</strong> species</div>
+                    <div class="drag-item" draggable="true" ondragstart="drag(event)" data-val="E"><strong>E</strong> city</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    
+    <footer class="footer">
+        <button class="btn-submit" onclick="submitTest()"><i class="fas fa-check-circle"></i> Submit Answers</button>
+    </footer>
+</div>
+
+<div class="modal-overlay" id="resultsModal">
+    <div class="modal-content">
+        <h2 class="modal-header">Test Results</h2>
+        <div class="score-box">
+            <div>Your Score</div>
+            <div class="score-text"><span id="userScore">0</span> / 13</div>
+        </div>
+        <h3>Answer Review</h3>
+        <div id="answersList"></div>
+        <button class="btn-close" onclick="document.getElementById('resultsModal').style.display='none'">Close Review</button>
+    </div>
+</div>
+
+<script>
+    // Resizer Logic
+    const divider = document.getElementById('divider');
+    const passageContainer = document.getElementById('passage-container');
+    let isDragging = false;
+    
+    divider.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        document.body.style.cursor = 'col-resize';
+        const startX = e.clientX;
+        const startPassageWidth = passageContainer.offsetWidth;
+        
+        function onMouseMove(e) {
+            if (!isDragging) return;
+            const newWidth = startPassageWidth + e.clientX - startX;
+            const containerWidth = document.querySelector('.test-container').offsetWidth;
+            if (newWidth > containerWidth * 0.2 && newWidth < containerWidth * 0.8) {
+                passageContainer.style.width = `${newWidth}px`;
+            }
+        }
+        
+        function onMouseUp() {
+            isDragging = false;
+            document.body.style.cursor = '';
+            document.removeEventListener('mousemove', onMouseMove);
+            document.removeEventListener('mouseup', onMouseUp);
+        }
+        
+        document.addEventListener('mousemove', onMouseMove);
+        document.addEventListener('mouseup', onMouseUp);
+    });
+
+    // Drag and Drop Logic
+    function drag(ev) {
+        ev.dataTransfer.setData("text", ev.target.dataset.val);
+    }
+    function allowDrop(ev) {
+        ev.preventDefault();
+        ev.target.classList.add('dragover');
+    }
+    function drop(ev) {
+        ev.preventDefault();
+        ev.target.classList.remove('dragover');
+        var data = ev.dataTransfer.getData("text");
+        if(data && ev.target.classList.contains('dropzone')) {
+            ev.target.textContent = data;
+            ev.target.dataset.ans = data;
+            ev.target.classList.add('filled');
+        }
+    }
+    function clearDrop(ev) {
+        if(ev.target.classList.contains('dropzone') && ev.target.dataset.ans) {
+            ev.target.textContent = '';
+            ev.target.dataset.ans = '';
+            ev.target.classList.remove('filled');
+            ev.target.classList.remove('dragover');
+        }
+    }
+    
+    document.querySelectorAll('.dropzone').forEach(zone => {
+        zone.addEventListener('dragleave', function(e) {
+            this.classList.remove('dragover');
+        });
+    });
+
+    // Stopwatch Logic
+    let elapsedTime = 0;
+    const timerEl = document.getElementById('testTimer');
+    setInterval(() => {
+        elapsedTime++;
+        const m = Math.floor(elapsedTime / 60).toString().padStart(2, '0');
+        const s = (elapsedTime % 60).toString().padStart(2, '0');
+        timerEl.textContent = `${m}:${s}`;
+    }, 1000);
+
+    // Grading Logic
+    const correctAnswers = {
+        14: "iv", 15: "iii", 16: "vi", 17: "ii", 18: "v",
+        19: "B", 20: "D", 21: "D",
+        22: "D", 23: "B", 24: "A", 25: "E", 26: "C"
+    };
+
+    function submitTest() {
+        if(!confirm("Are you sure you want to submit your test?")) return;
+        
+        let score = 0;
+        const answersList = document.getElementById('answersList');
+        answersList.innerHTML = '';
+        
+        for (let i = 14; i <= 26; i++) {
+            let userAnswer = 'Not answered';
+            let isCorrect = false;
+            
+            // Headings (Drag and Drop on passage)
+            if (i >= 14 && i <= 18) {
+                const hdz = document.querySelector(`.heading-dropzone[data-q="${i}"]`);
+                if (hdz && hdz.dataset.ans) {
+                    userAnswer = hdz.dataset.ans;
+                }
+            } 
+            // Multiple Choice (Radio options)
+            else if (i >= 19 && i <= 21) {
+                const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                if (selected) userAnswer = selected.value;
+            } 
+            // Drag and Drop (Summary)
+            else if (i >= 22 && i <= 26) {
+                const dropzone = document.querySelector(`.dropzone[data-q="${i}"]`);
+                if (dropzone && dropzone.dataset.ans) userAnswer = dropzone.dataset.ans;
+            }
+
+            if (userAnswer === correctAnswers[i]) {
+                isCorrect = true;
+                score++;
+            }
+
+            const row = document.createElement('div');
+            row.className = `answer-row ${isCorrect ? 'correct' : 'incorrect'}`;
+            row.innerHTML = `
+                <div class="ans-num">Question ${i}</div>
+                <div class="ans-user">Your Answer: <strong>${userAnswer}</strong></div>
+                <div class="ans-correct">${!isCorrect ? 'Correct: <strong>' + correctAnswers[i] + '</strong>' : ''}</div>
+                <div class="ans-icon"><i class="fas ${isCorrect ? 'fa-check-circle' : 'fa-times-circle'}"></i></div>
+            `;
+            answersList.appendChild(row);
+        }
+        
+        document.getElementById('userScore').textContent = score;
+        document.getElementById('resultsModal').style.display = 'flex';
+    }
+
+    // Heading Drag and Drop Logic
+    (function() {
+        const headingTexts = {
+            'i': 'The desire to make expensive jewellery',
+            'ii': 'The clues that indicate ancient items were decorative',
+            'iii': 'Querying the changes in the value of traded items',
+            'iv': 'A natural human talent',
+            'v': 'How status can be gained from ownership of goods',
+            'vi': 'Recent finds alter theories about when consumerism started',
+            'vii': 'Changes in research methods'
+        };
+
+        const headingItems = document.querySelectorAll('.heading-drag-item');
+        const headingDropzones = document.querySelectorAll('.heading-dropzone');
+
+        // Drag start
+        headingItems.forEach(item => {
+            item.addEventListener('dragstart', function(e) {
+                e.dataTransfer.setData('heading-val', this.dataset.heading);
+                e.dataTransfer.effectAllowed = 'move';
+                this.style.opacity = '0.5';
+            });
+            item.addEventListener('dragend', function() {
+                this.style.opacity = '';
+            });
+        });
+
+        // Drop zones in passage
+        headingDropzones.forEach(zone => {
+            zone.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
+                this.classList.add('dragover');
+            });
+            zone.addEventListener('dragleave', function() {
+                this.classList.remove('dragover');
+            });
+            zone.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.classList.remove('dragover');
+                const val = e.dataTransfer.getData('heading-val');
+                if (!val) return;
+
+                // If this zone already has an answer, free the old heading first
+                if (this.dataset.ans) {
+                    markHeadingUsed(this.dataset.ans, false);
+                }
+
+                // If this heading was placed elsewhere, free that zone
+                headingDropzones.forEach(z => {
+                    if (z !== this && z.dataset.ans === val) {
+                        clearHeadingZone(z);
+                    }
+                });
+
+                // Place heading
+                const qNum = this.dataset.q;
+                this.dataset.ans = val;
+                this.querySelector('.hdz-label').textContent = qNum;
+                this.querySelector('.hdz-text').textContent = val + '. ' + headingTexts[val];
+                this.classList.add('filled');
+                markHeadingUsed(val, true);
+            });
+
+            // Remove button
+            zone.querySelector('.hdz-remove').addEventListener('click', function(e) {
+                e.stopPropagation();
+                clearHeadingZone(zone);
+            });
+        });
+
+        function clearHeadingZone(zone) {
+            const val = zone.dataset.ans;
+            if (val) markHeadingUsed(val, false);
+            const section = zone.dataset.section;
+            zone.dataset.ans = '';
+            zone.querySelector('.hdz-label').textContent = zone.dataset.q;
+            zone.querySelector('.hdz-text').textContent = 'Drop heading for Section ' + section + ' here';
+            zone.classList.remove('filled');
+        }
+
+        function markHeadingUsed(val, used) {
+            const item = document.querySelector(`.heading-drag-item[data-heading="${val}"]`);
+            if (item) {
+                if (used) item.classList.add('used');
+                else item.classList.remove('used');
+            }
+        }
+    })();
+
+    // Highlight Logic (works in both passage and questions)
+    (function() {
+        const containers = [
+            document.getElementById('passage-container'),
+            document.getElementById('questions-container')
+        ];
+        const allBtns = document.querySelectorAll('.highlight-btn');
+
+        function getBtnForContainer(container) {
+            return container.querySelector('.highlight-btn');
+        }
+
+        function hideAllBtns() {
+            allBtns.forEach(b => b.style.display = 'none');
+        }
+
+        containers.forEach(container => {
+            const btn = getBtnForContainer(container);
+            if (!btn) return;
+
+            container.addEventListener('mouseup', function(e) {
+                if (e.target.closest('.highlight-btn')) return;
+                const selection = window.getSelection();
+                const text = selection.toString().trim();
+                if (text.length === 0) { btn.style.display = 'none'; return; }
+
+                if (!selection.rangeCount) return;
+                const range = selection.getRangeAt(0);
+                if (!container.contains(range.commonAncestorContainer)) { btn.style.display = 'none'; return; }
+
+                const rect = range.getBoundingClientRect();
+                const containerRect = container.getBoundingClientRect();
+                btn.style.left = Math.max(5, rect.left - containerRect.left + rect.width / 2 - 50) + 'px';
+                btn.style.top = (rect.top - containerRect.top + container.scrollTop - 38) + 'px';
+                btn.style.display = 'block';
+            });
+
+            btn.addEventListener('mousedown', function(e) {
+                e.preventDefault(); // keep selection alive
+            });
+
+            btn.addEventListener('click', function() {
+                const selection = window.getSelection();
+                if (!selection.rangeCount || selection.toString().trim().length === 0) return;
+                const range = selection.getRangeAt(0);
+
+                const mark = document.createElement('span');
+                mark.className = 'highlight';
+                mark.title = 'Click to remove highlight';
+                try {
+                    range.surroundContents(mark);
+                } catch(err) {
+                    const fragment = range.extractContents();
+                    mark.appendChild(fragment);
+                    range.insertNode(mark);
+                }
+                selection.removeAllRanges();
+                btn.style.display = 'none';
+            });
+
+            // Remove highlight on click
+            container.addEventListener('click', function(e) {
+                if (e.target.classList.contains('highlight')) {
+                    const parent = e.target.parentNode;
+                    while (e.target.firstChild) {
+                        parent.insertBefore(e.target.firstChild, e.target);
+                    }
+                    parent.removeChild(e.target);
+                    parent.normalize();
+                }
+            });
+        });
+
+        // Hide all buttons when clicking elsewhere
+        document.addEventListener('mousedown', function(e) {
+            if (!e.target.closest('.highlight-btn')) {
+                hideAllBtns();
+            }
+        });
+    })();
+</script>
+</body>
+</html>

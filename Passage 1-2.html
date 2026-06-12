@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IELTS Reading Practice — Passage 1: The Pyramid of Cestius</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --border: #d4d4d8;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --accent: #3b82f6;
+      --ok: #22c55e;
+      --bad: #ef4444;
+      --bg: #f9fafb;
+      --highlight: #fef08a;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      font-size: 16px;
+    }
+    .header {
+      position: sticky; top: 0; z-index: 10;
+      background: #fff; border-bottom: 1px solid var(--border);
+      height: 64px; display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 24px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    .brand { font-weight: 700; font-size: 1.25rem; color: var(--accent); }
+    .test-info { display: flex; align-items: center; gap: 20px; }
+    .timer { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink); }
+    .timer-controls { display: flex; align-items: center; gap: 10px; }
+    .iconbtn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border); background: #f9fafb; cursor: pointer; display: grid; place-items: center; transition: background 0.2s; }
+    .iconbtn:hover { background: #e5e7eb; }
+    .main { height: calc(100vh - 64px); display: flex; }
+    .panel { padding: 24px 28px 120px; overflow: auto; flex: 1; background: #fff; }
+    .resizer {
+      width: 12px;
+      background: #f3f4f6;
+      cursor: col-resize;
+      position: relative;
+      flex-shrink: 0;
+      border-left: 1px solid #d1d5db;
+      border-right: 1px solid #d1d5db;
+      transition: background 0.2s;
+    }
+    .resizer:hover { background: #e5e7eb; }
+    .resizer::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="40" viewBox="0 0 10 40"><g fill="%236b7280"><rect x="4" y="10" width="2" height="4"/><rect x="4" y="18" width="2" height="4"/><rect x="4" y="26" width="2" height="4"/></g></svg>') center/8px 32px no-repeat;
+    }
+    .reading-passage h4 { font-size: 24px; margin: 8px 0 16px; text-align: center; font-weight: 700; }
+    .reading-passage .kicker { text-align: center; color: var(--muted); margin-bottom: 12px; font-style: italic; }
+    .reading-passage p { margin: 0 0 1.2rem 0; text-align: justify; }
+    .questions .qgroup { margin-bottom: 40px; }
+    .question { margin: 16px 0 24px; padding: 14px; border: 1px solid transparent; border-radius: 8px; transition: background 0.2s; }
+    .question .stem { display: flex; gap: 12px; align-items: flex-start; }
+    .qnum { font-weight: 800; border: 2px solid #9ca3af; border-radius: 6px; padding: 3px 10px; min-width: 40px; text-align: center; background: #f3f4f6; }
+    .options { margin-top: 12px; display: grid; gap: 10px; }
+    .opt label { display: flex; align-items: center; gap: 12px; cursor: pointer; font-size: 15px; }
+    .opt input[type="radio"] { transform: scale(1.2); accent-color: var(--accent); }
+    .gapline { display: inline-block; min-width: 140px; padding: 3px 8px; border: none; border-bottom: 2px solid var(--ink); text-align: center; font-weight: 600; background: #f9fafb; border-radius: 4px 4px 0 0; }
+    .question.correct { background: #dcfce7; border-color: var(--ok); }
+    .question.incorrect { background: #fee2e2; border-color: var(--bad); }
+    .footer {
+      position: fixed; inset: auto 0 0 0; height: 88px; background: #fff; border-top: 1px solid var(--border);
+      display: flex; align-items: center; gap: 20px; padding: 12px 24px; z-index: 10; box-shadow: 0 -2px 4px rgba(0,0,0,0.05);
+    }
+    .pager { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .chip { width: 36px; height: 36px; border-radius: 6px; border: 1px solid #d1d5db; background: #fff; font-weight: 600; cursor: pointer; display: grid; place-items: center; transition: all 0.2s; }
+    .chip.answered { background: #eff6ff; border-color: #bfdbfe; }
+    .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .deliver { margin-left: auto; min-width: 200px; padding: 12px 20px; border-radius: 8px; border: 1px solid #d1d5db; background: #f3f4f6; font-weight: 700; cursor: pointer; transition: background 0.2s; }
+    .deliver:hover { background: #e5e7eb; }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none; align-items: center; justify-content: center; z-index: 50; }
+    .modal.show { display: flex; }
+    .card { background: #fff; border-radius: 12px; width: min(760px, 94vw); max-height: 86vh; overflow: auto; padding: 24px; box-shadow: 0 24px 64px rgba(0,0,0,.2); }
+    .summary { background: #f9fafb; border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin: 12px 0 20px; }
+    .result-row { display: grid; grid-template-columns: 72px 1fr auto; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; }
+    .result-row.ok { background: #dcfce7; }
+    .result-row.ng { background: #fee2e2; }
+    .result-row .rnum { font-weight: 800; }
+    .close { margin-top: 12px; padding: 12px 20px; border: 0; background: var(--accent); color: #fff; border-radius: 8px; cursor: pointer; transition: background 0.2s; }
+    .close:hover { background: #2563eb; }
+    .highlight-toolbar {
+      position: fixed;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+      padding: 8px;
+      display: none;
+      gap: 8px;
+      z-index: 1000;
+      user-select: none;
+      pointer-events: auto;
+    }
+    .highlight-toolbar button {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 0;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      white-space: nowrap;
+      user-select: none;
+      transition: background 0.2s;
+    }
+    .highlight-toolbar .highlight-btn { background: var(--accent); color: #fff; }
+    .highlight-toolbar .highlight-btn:hover { background: #2563eb; }
+    .highlight-toolbar .remove-btn { background: var(--bad); color: #fff; }
+    .highlight-toolbar .remove-btn:hover { background: #dc2626; }
+    .highlight-toolbar .clear-all-btn { background: #f97316; color: #fff; }
+    .highlight-toolbar .clear-all-btn:hover { background: #ea580c; }
+    .highlight {
+      background: var(--highlight);
+      cursor: pointer;
+      padding: 1px 2px;
+      border-radius: 2px;
+      user-select: text;
+      transition: background 0.2s;
+    }
+    .highlight:hover {
+      background: #fde047;
+    }
+    .meta { color: var(--muted); font-size: 14px; text-align: center; margin-bottom: 14px; }
+    .goto { display: flex; align-items: center; gap: 8px; }
+    .goto input { width: 90px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+    a.tg { color: var(--accent); font-weight: 700; text-decoration: none; transition: text-decoration 0.2s; }
+    a.tg:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="brand"></div>
+    <div class="test-info">
+      <div class="timer" id="timer">20:00</div>
+      <div class="timer-controls">
+        <button class="iconbtn" id="pause-btn" title="Pause/Resume">❚❚</button>
+        <button class="iconbtn" id="reset-btn" title="Reset timer">↺</button>
+      </div>
+      <div class="goto">
+        <span>Go to Q:</span>
+        <input type="number" id="goto-input" min="1" max="13" placeholder="1" />
+        <button class="iconbtn" id="goto-btn" title="Go">→</button>
+      </div>
+      <a class="tg" href="https://t.me/Elovate_hub" target="_blank" rel="noopener">ELEVATE</a>
+    </div>
+  </header>
+  <div class="main" id="main">
+    <section class="panel reading-passage" id="passage">
+      <div class="meta">READING PASSAGE 1 • You should spend about 20 minutes on Questions 1–13.</div>
+      <h4>The Pyramid of Cestius</h4>
+      <p class="kicker" style="font-style: italic;">A 2000-year-old pyramid in the city of Rome has been restored by archaeologists</p>
+      <p>Though Rome draws tourists from around the world to its many impressive sites, one notable monument there has never attracted nearly as much interest: The Pyramid of Cestius. But why would there be a pyramid in Italy? After the Roman conquest of Egypt in 30 B.C., Egyptian architectural style became the fashion in Rome.</p>
+      <p>Though obelisks and other monuments inspired by Egypt’s great pyramids sprung up around the city, only two actual pyramids are known to have been built. The only one left standing, the Pyramid of Cestius, was designed as the burial pyramid for a Roman politician named Caius Cestius, who ordered that the building work be completed within a period of 330 days.</p>
+      <p>Construction took place at some point between 18 B.C. and 12 B.C. Cestius pyramid had a layer of white Carrara marble on the outside, and was constructed from brick held together by a basic kind of cement on the inside. One of the things that strikes you when you look at the pyramid is how steep it is, so that the shape of Cestius' pyramid is quite unlike that of typical Egyptian ones. This is a difference that could have been the result of inaccurate information sent back to Rome by soldiers who saw the pyramids in person in Egypt. Alternatively, Roman builders could have drawn inspiration from the pyramids in Nubia, a region located in what is today northern Sudan and southern Egypt.</p>
+      <p>At the time of its construction, since there was a strict Roman law prohibiting the placement of tombs within the city itself, the Pyramid of Cestius would have stood in countryside. Rome grew enormously during the next two centuries, and, by the 3rd century A.D., the pyramid would have been surrounded by buildings. We also know that in the 3rd century A.D., the Pyramid of Cestius was hidden behind a high wall on the orders of Emperor Aurelian; this probably helped it survive throughout the centuries to come, even as other ancient monuments disappeared.</p>
+      <p>By the Middle Ages, the pyramid was covered in vegetation and thick dirt, and popular myth had developed that it might be a tomb for one of the twin brothers Romulus and Remus, who were regarded as the men who had established the city of Rome. Cestius actual tomb within the pyramid and the inscription identifying the pyramid as his, weren't rediscovered until the 1660s when the pyramid underwent restoration. During excavations, when trees and plants were cleared away, two marble bases were found in front of the pyramid, as well as fragments of bronze statues that had once stood on them on either side of the pyramid. The people employed to excavate the pyramid did not find the urn that would have contained Cestius’s remains, but they did come across a tunnel. It was quite possible, therefore, that robbers had at some earlier time removed the contents of the tomb. But while some of the features of Cestius's tomb no longer exist, at least the pyramid itself has survived.</p>
+      <p>Today, the foundations of Cestius pyramid rest below street level near an intersection with heavy traffic, so that passing tourists and residents could easily fail to notice its full height of 119 feet. Across the intersection is the Pirámide station, located on Line B of the Rome Metro. In 2011, the Japanese clothing company entrepreneur Yuzo Yagi, president of Yagi Tsusho Ltd, announced his intention to help the Italian government pay for an ambitious renovation of the Pyramid of Cestius. ‘It's an act of gratitude,’ he later told journalists. ‘Our company has grown thanks to Italy.’ Work began at the site shortly after Yagi signed an official agreement with the Special Superintendency for the Archaeological Heritage of Rome, and was completed ahead of schedule thanks to his 2-million-euro contribution.</p>
+      <p>As archaeologist Leonardo Guarnieri explained to journalists, officials are now conducting tours of the newly renovated pyramid twice a month by reservation. Visitors who take advantage of the tour can make their way through a narrow corridor in order to enter the burial chamber itself. It is within these walls that they can admire the frescoes: watercolour paintings typical of the time. In the chamber, it is possible to make out four frescoes of the winged Roman goddess of war, Victoria, a figure from Roman legend, as well as of a series of vases, the type that would have been used for special rituals and purification purposes. We know from the writings of earlier visitors that there used to be more here, but the majority have disappeared over time.</p>
+      <p>Only one problem remains now that the restoration is complete. The white exterior of the Pyramid of Cestius will have to be cleaned every few months to remove the layer of urban pollution. A team of free-climbers will be employed to do the job, in order to avoid placing builder's scaffolding around the newly welcoming monument.</p>
+      <div class="highlight-toolbar" id="highlight-toolbar">
+        <button class="highlight-btn" id="highlight-btn">Highlight</button>
+        <button class="remove-btn" id="remove-highlight-btn" style="display: none;">Remove This</button>
+        <button class="clear-all-btn" id="clear-all-btn">Clear All</button>
+      </div>
+    </section>
+    <div class="resizer" id="resizer" role="separator" aria-orientation="vertical" aria-label="Resize panels"></div>
+    <section class="panel questions" id="questions">
+      <div class="qgroup" id="tf-block">
+        <p><strong>Questions 1–7</strong></p>
+        <p>Do the following statements agree with the information given in Reading Passage 1?</p>
+        <p>In boxes 1–7 on your answer sheet, write</p>
+        <p><strong>TRUE</strong> if the statement agrees with the information<br />
+           <strong>FALSE</strong> if the statement contradicts the information<br />
+           <strong>NOT GIVEN</strong> if there is no information on this</p>
+        <div class="question" id="qwrap-1">
+          <div class="stem"><span class="qnum">1</span><span>The Pyramid of Cestius has always been one of Rome's most popular tourist attractions.</span></div>
+          <div class="options">
+            <div class="opt"><label><input type="radio" name="q1" value="TRUE" /> TRUE</label></div>
+            <div class="opt"><label><input type="radio" name="q1" value="FALSE" /> FALSE</label></div>
+            <div class="opt"><label><input type="radio" name="q1" value="NOT GIVEN" /> NOT GIVEN</label></div>
+          </div>
+        </div>
+        <div class="question" id="qwrap-2">
+          <div class="stem"><span class="qnum">2</span><span>The construction of the Pyramid was completed before Cestius' death.</span></div>
+          <div class="options">
+            <div class="opt"><label><input type="radio" name="q2" value="TRUE" /> TRUE</label></div>
+            <div class="opt"><label><input type="radio" name="q2" value="FALSE" /> FALSE</label></div>
+            <div class="opt"><label><input type="radio" name="q2" value="NOT GIVEN" /> NOT GIVEN</label></div>
+          </div>
+        </div>
+        <div class="question" id="qwrap-3">
+          <div class="stem"><span class="qnum">3</span><span>In the Middle Ages, people thought an original founder of Rome was buried in the Pyramid of Cestius.</span></div>
+          <div class="options">
+            <div class="opt"><label><input type="radio" name="q3" value="TRUE" /> TRUE</label></div>
+            <div class="opt"><label><input type="radio" name="q3" value="FALSE" /> FALSE</label></div>
+            <div class="opt"><label><input type="radio" name="q3" value="NOT GIVEN" /> NOT GIVEN</label></div>
+          </div>
+        </div>
+        <div class="question" id="qwrap-4">
+          <div class="stem"><span class="qnum">4</span><span>Today the height of the Pyramid is something that tourists and residents immediately notice.</span></div>
+          <div class="options">
+            <div class="opt"><label><input type="radio" name="q4" value="TRUE" /> TRUE</label></div>
+            <div class="opt"><label><input type="radio" name="q4" value="FALSE" /> FALSE</label></div>
+            <div class="opt"><label><input type="radio" name="q4" value="NOT GIVEN" /> NOT GIVEN</label></div>
+          </div>
+        </div>
+        <div class="question" id="qwrap-5">
+          <div class="stem"><span class="qnum">5</span><span>Japanese businessman Yuzo Yagi was an admirer of both Italian and Egyptian architecture.</span></div>
+          <div class="options">
+            <div class="opt"><label><input type="radio" name="q5" value="TRUE" /> TRUE</label></div>
+            <div class="opt"><label><input type="radio" name="q5" value="FALSE" /> FALSE</label></div>
+            <div class="opt"><label><input type="radio" name="q5" value="NOT GIVEN" /> NOT GIVEN</label></div>
+          </div>
+        </div>
+        <div class="question" id="qwrap-6">
+          <div class="stem"><span class="qnum">6</span><span>The restoration of the Pyramid of Cestius, which was funded by Yuzo Yagi, finished earlier than expected.</span></div>
+          <div class="options">
+            <div class="opt"><label><input type="radio" name="q6" value="TRUE" /> TRUE</label></div>
+            <div class="opt"><label><input type="radio" name="q6" value="FALSE" /> FALSE</label></div>
+            <div class="opt"><label><input type="radio" name="q6" value="NOT GIVEN" /> NOT GIVEN</label></div>
+          </div>
+        </div>
+        <div class="question" id="qwrap-7">
+          <div class="stem"><span class="qnum">7</span><span>Most of the original frescoes inside Cestius’ tomb have survived to this day.</span></div>
+          <div class="options">
+            <div class="opt"><label><input type="radio" name="q7" value="TRUE" /> TRUE</label></div>
+            <div class="opt"><label><input type="radio" name="q7" value="FALSE" /> FALSE</label></div>
+            <div class="opt"><label><input type="radio" name="q7" value="NOT GIVEN" /> NOT GIVEN</label></div>
+          </div>
+        </div>
+      </div>
+      <div class="qgroup" id="gap-block">
+        <p><strong>Questions 8–13</strong></p>
+        <p>Complete the notes below.</p>
+        <p>Choose <strong>ONE WORD ONLY</strong> from the passage for each answer.</p>
+        <p>Write your answers in boxes 8–13 on your answer sheet.</p>
+        <br />
+        <p style="text-align: center;"><strong>History of the Pyramid of Cestius</strong></p>
+        <p><em>Construction of Cestius' pyramid</em></p>
+        <ul style="list-style: disc; margin-left: 22px;">
+          <li>it was made from <input class="gapline" id="q8" placeholder="8" /> marble and cement</li>
+          <li>its <input class="gapline" id="q9" placeholder="9" /> is different to the pyramids found in Egypt</li>
+          <li>it was originally built in the <input class="gapline" id="q10" placeholder="10" /> as building tombs in the city was forbidden</li>
+          <li>Emperor Aurelian ordered that a wall had to be built around it</li>
+        </ul>
+        <p style="margin-top: 10px;"><em>Restoration of Cestius' pyramid in the 1660s</em></p>
+        <ul style="list-style: disc; margin-left: 22px;">
+          <li>in the 1660s. some broken <input class="gapline" id="q11" placeholder="11" /> were found next to it</li>
+          <li>the <input class="gapline" id="q12" placeholder="12" /> inside the tomb suggests that robbers had been there</li>
+          <li>the frescoes show mythological scenes, and images of vases</li>
+        </ul>
+        <p style="margin-top: 10px;"><em>Restoration of Cestius' pyramid today</em></p>
+        <ul style="list-style: disc; margin-left: 22px;">
+          <li>a Japanese businessman paid for its restoration</li>
+          <li>climbers are helping to get rid of signs of <input class="gapline" id="q13" placeholder="13" /></li>
+        </ul>
+      </div>
+    </section>
+  </div>
+  <footer class="footer">
+    <div class="pager" id="pager"></div>
+    <div class="goto">
+      <span class="attempt" id="attempted">(0/13)</span>
+    </div>
+    <button class="deliver" id="submit-btn">Submit Test</button>
+  </footer>
+  <div class="modal" id="results-modal" aria-modal="true" role="dialog" aria-labelledby="res-title">
+    <div class="card">
+      <h2 id="res-title">Test Results</h2>
+      <div class="summary">
+        <p>Score: <strong><span id="final-score">0</span>/13</strong></p>
+        <p>Percentage: <strong><span id="final-percentage">0</span>%</strong></p>
+      </div>
+      <div id="results-details"></div>
+      <button class="close" id="close-modal">Close</button>
+    </div>
+  </div>
+  <script>
+    // ===== Config =====
+    const TOTAL_QUESTIONS = 13;
+    const correctAnswers = {
+      1: 'FALSE',
+      2: 'NOT GIVEN',
+      3: 'TRUE',
+      4: 'FALSE',
+      5: 'NOT GIVEN',
+      6: 'TRUE',
+      7: 'FALSE',
+      8: 'Carrara',
+      9: 'shape',
+      10: 'countryside',
+      11: 'statues',
+      12: 'tunnel',
+      13: 'pollution'
+    };
+    // ===== State =====
+    let isTimerRunning = true;
+    let timeRemaining = 19 * 59 + 59; // 19:59; 
+    let current = 1;
+    const $ = (sel, ctx = document) => ctx.querySelector(sel);
+    const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
+    // ===== Timer =====
+    function renderTimer() {
+      const m = Math.floor(timeRemaining / 60).toString().padStart(2, '0');
+      const s = (timeRemaining % 60).toString().padStart(2, '0');
+      $('#timer').textContent = `${m}:${s}`;
+    }
+    function tick() {
+      if (isTimerRunning && timeRemaining > 0) {
+        timeRemaining--; renderTimer();
+        if (timeRemaining === 0) submit();
+      }
+    }
+    setInterval(tick, 1000);
+    // ===== Pager =====
+    function buildPager() {
+      const pager = $('#pager');
+      pager.innerHTML = '';
+      for (let i = 1; i <= TOTAL_QUESTIONS; i++) {
+        const b = document.createElement('button');
+        b.className = 'chip';
+        b.textContent = i;
+        b.dataset.q = i;
+        b.addEventListener('click', () => goTo(i));
+        pager.appendChild(b);
+      }
+      syncPager();
+    }
+    function syncPager() {
+      $$('#pager .chip').forEach(btn => {
+        const q = Number(btn.dataset.q);
+        btn.classList.toggle('active', q === current);
+        const answered = isAnswered(q);
+        btn.classList.toggle('answered', answered);
+      });
+      $('#attempted').textContent = `(${countAnswered()}/${TOTAL_QUESTIONS})`;
+    }
+    function goTo(n) {
+      current = Math.min(Math.max(1, n), TOTAL_QUESTIONS);
+      const anchor = document.getElementById((current <= 13 ? `qwrap-${current}` : `q${current}`));
+      if (anchor) anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      syncPager();
+    }
+    // ===== Answers / storage =====
+    const KEY = 'ielts_pyramid_cestius_v1';
+    function save() {
+      const data = {};
+      for (let i = 1; i <= 7; i++) {
+        const sel = $(`input[name="q${i}"]:checked`);
+        data[i] = sel ? sel.value : '';
+      }
+      for (let i = 8; i <= 13; i++) {
+        data[i] = $(`#q${i}`)?.value || '';
+      }
+      localStorage.setItem(KEY, JSON.stringify(data));
+    }
+    function load() {
+      try {
+        const data = JSON.parse(localStorage.getItem(KEY) || '{}');
+        for (let i = 1; i <= 7; i++) {
+          if (data[i]) {
+            const r = $(`input[name="q${i}"][value="${data[i]}"]`);
+            if (r) r.checked = true;
+          }
+        }
+        for (let i = 8; i <= 13; i++) {
+          const input = $(`#q${i}`);
+          if (data[i]) {
+            input.value = data[i];
+          }
+          updatePlaceholder(input);
+        }
+      } catch {}
+      syncPager();
+    }
+    function isAnswered(i) {
+      if (i <= 7) return !!$(`input[name="q${i}"]:checked`);
+      const v = $(`#q${i}`)?.value || '';
+      return v.trim() !== '';
+    }
+    function countAnswered() {
+      let c = 0; for (let i = 1; i <= TOTAL_QUESTIONS; i++) if (isAnswered(i)) c++; return c;
+    }
+    // ===== Submit / scoring =====
+    function norm(s) { return (s || '').trim().toLowerCase(); }
+    function submit() {
+      let score = 0; const rows = [];
+      $$('.question').forEach(q => q.classList.remove('correct','incorrect'));
+      for (let i = 1; i <= 7; i++) {
+        const picked = $(`input[name="q${i}"]:checked`);
+        const ans = picked ? picked.value : '';
+        const ok = ans === correctAnswers[i];
+        if (ok) score++;
+        const wrap = document.getElementById(`qwrap-${i}`);
+        wrap.classList.add(ok ? 'correct' : 'incorrect');
+        rows.push({ n: i, user: ans || 'Not answered', corr: correctAnswers[i], ok });
+      }
+      for (let i = 8; i <= 13; i++) {
+        const user = $(`#q${i}`).value || '';
+        const ok = norm(user) === norm(correctAnswers[i]);
+        if (ok) score++;
+        rows.push({ n: i, user: user || 'Not answered', corr: correctAnswers[i], ok });
+      }
+      $('#final-score').textContent = score;
+      $('#final-percentage').textContent = Math.round((score / TOTAL_QUESTIONS) * 100);
+      const details = rows.sort((a, b) => a.n - b.n).map(r => `
+        <div class="result-row ${r.ok ? 'ok' : 'ng'}">
+          <div class="rnum">Q${r.n}</div>
+          <div>Your answer: <strong>"${r.user}"</strong></div>
+          <div>Correct: <strong>${r.corr}</strong></div>
+        </div>`).join('');
+      $('#results-details').innerHTML = details;
+      $('#results-modal').classList.add('show');
+      save();
+      syncPager();
+    }
+    // ===== Highlighting System =====
+    let currentSelection = null;
+    let selectedHighlight = null;
+    let selectionTimeout = null;
+    const toolbar = document.getElementById('highlight-toolbar');
+    const highlightBtn = document.getElementById('highlight-btn');
+    const removeBtn = document.getElementById('remove-highlight-btn');
+    const clearAllBtn = document.getElementById('clear-all-btn');
+    toolbar.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+    });
+    document.addEventListener('mousedown', (e) => {
+      if (toolbar.contains(e.target) || e.target.classList.contains('highlight')) {
+        return;
+      }
+      const passageArea = document.getElementById('passage');
+      const questionsArea = document.getElementById('questions');
+      if (!passageArea.contains(e.target) && !questionsArea.contains(e.target)) {
+        hideToolbar();
+      }
+    });
+    document.addEventListener('mouseup', (e) => {
+      if (selectionTimeout) {
+        clearTimeout(selectionTimeout);
+      }
+      if (e.target.classList.contains('highlight')) {
+        selectedHighlight = e.target;
+        showToolbarForHighlight(e);
+        return;
+      }
+      selectionTimeout = setTimeout(() => {
+        checkSelection(e);
+      }, 100);
+    });
+    function checkSelection(event) {
+      const selection = window.getSelection();
+      if (selection.rangeCount === 0 || selection.toString().trim().length === 0) {
+        hideToolbar();
+        return;
+      }
+      const range = selection.getRangeAt(0);
+      const container = range.commonAncestorContainer;
+      const passageArea = document.getElementById('passage');
+      const questionsArea = document.getElementById('questions');
+      if (passageArea.contains(container) || questionsArea.contains(container)) {
+        currentSelection = range.cloneRange();
+        showToolbarForSelection(selection);
+      } else {
+        hideToolbar();
+      }
+    }
+    function showToolbarForSelection(selection) {
+      const range = selection.getRangeAt(0);
+      const rect = range.getBoundingClientRect();
+      toolbar.style.display = 'flex';
+      toolbar.style.position = 'fixed';
+      toolbar.style.top = (rect.top - 50) + 'px';
+      toolbar.style.left = (rect.left + rect.width / 2 - 75) + 'px';
+      highlightBtn.style.display = 'inline-block';
+      removeBtn.style.display = 'none';
+    }
+    function showToolbarForHighlight(event) {
+      const rect = event.target.getBoundingClientRect();
+      toolbar.style.display = 'flex';
+      toolbar.style.position = 'fixed';
+      toolbar.style.top = (rect.top - 50) + 'px';
+      toolbar.style.left = (rect.left + rect.width / 2 - 75) + 'px';
+      highlightBtn.style.display = 'none';
+      removeBtn.style.display = 'inline-block';
+    }
+    function hideToolbar() {
+      toolbar.style.display = 'none';
+      currentSelection = null;
+      selectedHighlight = null;
+      if (selectionTimeout) {
+        clearTimeout(selectionTimeout);
+        selectionTimeout = null;
+      }
+    }
+    highlightBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!currentSelection) return;
+      try {
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(currentSelection);
+        const span = document.createElement('span');
+        span.className = 'highlight';
+        span.title = 'Click to remove highlight';
+        span.addEventListener('click', (clickEvent) => {
+          clickEvent.stopPropagation();
+          selectedHighlight = span;
+          showToolbarForHighlight(clickEvent);
+        });
+        const contents = currentSelection.extractContents();
+        span.appendChild(contents);
+        currentSelection.insertNode(span);
+        hideToolbar();
+        selection.removeAllRanges();
+      } catch (error) {
+        console.error('Error creating highlight:', error);
+        hideToolbar();
+      }
+    });
+    removeBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!selectedHighlight) return;
+      const parent = selectedHighlight.parentNode;
+      while (selectedHighlight.firstChild) {
+        parent.insertBefore(selectedHighlight.firstChild, selectedHighlight);
+      }
+      parent.removeChild(selectedHighlight);
+      parent.normalize();
+      hideToolbar();
+    });
+    clearAllBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const highlights = document.querySelectorAll('.highlight');
+      highlights.forEach(highlight => {
+        const parent = highlight.parentNode;
+        while (highlight.firstChild) {
+          parent.insertBefore(highlight.firstChild, highlight);
+        }
+        parent.removeChild(highlight);
+        parent.normalize();
+      });
+      hideToolbar();
+    });
+    // ===== Resizer =====
+    (function initResizer() {
+      const resizer = document.getElementById('resizer');
+      const leftPanel = document.getElementById('passage');
+      const rightPanel = document.getElementById('questions');
+      const main = document.getElementById('main');
+      let isResizing = false;
+      resizer.addEventListener('mousedown', (e) => {
+        isResizing = true;
+        document.body.style.userSelect = 'none';
+        document.body.style.cursor = 'col-resize';
+        e.preventDefault();
+      });
+      document.addEventListener('mousemove', (e) => {
+        if (!isResizing) return;
+        const mainRect = main.getBoundingClientRect();
+        const resizerWidth = 12;
+        const totalWidth = mainRect.width - resizerWidth;
+        const mouseX = e.clientX - mainRect.left;
+        let leftPercent = (mouseX / totalWidth) * 100;
+        let rightPercent = 100 - leftPercent;
+        if (leftPercent < 25) {
+          leftPercent = 25;
+          rightPercent = 75;
+        } else if (rightPercent < 25) {
+          rightPercent = 25;
+          leftPercent = 75;
+        }
+        leftPanel.style.flex = `0 0 ${leftPercent}%`;
+        rightPanel.style.flex = `0 0 ${rightPercent}%`;
+      });
+      document.addEventListener('mouseup', () => {
+        if (isResizing) {
+          isResizing = false;
+          document.body.style.userSelect = '';
+          document.body.style.cursor = '';
+        }
+      });
+      leftPanel.style.flex = '0 0 50%';
+      rightPanel.style.flex = '0 0 50%';
+    })();
+    // ===== Events =====
+    $('#pause-btn').addEventListener('click', () => { isTimerRunning = !isTimerRunning; });
+    $('#reset-btn').addEventListener('click', () => {
+      if (confirm('Reset the 20:00 timer?')) { timeRemaining = 20 * 20; isTimerRunning = true; renderTimer(); }
+    });
+    $('#goto-btn').addEventListener('click', () => { const n = Number($('#goto-input').value); if (n) goTo(n); });
+    $('#goto-input').addEventListener('keypress', (e) => { if (e.key === 'Enter') { const n = Number(e.target.value); if (n) goTo(n); } });
+    $$('input[type="radio"]').forEach(r => r.addEventListener('change', () => { save(); syncPager(); }));
+    $$('#gap-block input.gapline').forEach(inp => {
+      inp.addEventListener('input', () => {
+        save();
+        syncPager();
+        updatePlaceholder(inp);
+      });
+      inp.addEventListener('focus', () => updatePlaceholder(inp));
+      inp.addEventListener('blur', () => updatePlaceholder(inp));
+      updatePlaceholder(inp);
+    });
+    function updatePlaceholder(input) {
+      const questionNum = input.id.replace('q', '');
+      if (input.value.trim() === '') {
+        input.placeholder = questionNum;
+      } else {
+        input.placeholder = '';
+      }
+    }
+    $('#submit-btn').addEventListener('click', submit);
+    $('#close-modal').addEventListener('click', () => $('#results-modal').classList.remove('show'));
+    // Boot
+    renderTimer(); buildPager(); load(); goTo(1);
+  </script>
+</body>
+</html>

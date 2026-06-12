@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IELTS Reading Test - Neanderthal Technology</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Main styles */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #e0f7fa, #bbdefb);
+            overflow: hidden;
+            color: #333;
+        }
+        .test-wrapper {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+        .test-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        /* Header styles */
+        .header {
+            background-color: #fff;
+            border-bottom: 1px solid #b0bec5;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .header__logo img {
+            height: 45px;
+            transition: transform 0.3s ease;
+        }
+        .header__logo img:hover {
+            transform: scale(1.1);
+        }
+        .header__timer {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #1e88e5;
+            background-color: #e3f2fd;
+            padding: 8px 20px;
+            border-radius: 25px;
+            border: 1px solid #90caf9;
+            transition: all 0.3s ease;
+        }
+        .header__icons {
+            display: flex;
+            gap: 20px;
+        }
+        .header__icon {
+            font-size: 1.3rem;
+            color: #546e7a;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        .header__icon:hover {
+            color: #1e88e5;
+        }
+        /* Settings Modal */
+        .settings-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0,0,0,0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .settings-content {
+            background-color: #fff;
+            width: 90%;
+            max-width: 500px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .settings-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
+            background: linear-gradient(to right, #42a5f5, #1e88e5);
+            color: #fff;
+        }
+        .settings-header h2 {
+            margin: 0;
+            font-size: 1.3rem;
+        }
+        .settings-close {
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #fff;
+            transition: color 0.3s ease;
+        }
+        .settings-close:hover {
+            color: #ffca28;
+        }
+        .settings-body {
+            padding: 25px;
+            background: #fafafa;
+        }
+        .settings-option {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #eceff1;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+        .settings-option:hover {
+            background: #e3f2fd;
+        }
+        .settings-option:last-child {
+            border-bottom: none;
+        }
+        .settings-option i {
+            margin-right: 15px;
+            width: 20px;
+            text-align: center;
+            color: #1e88e5;
+        }
+        .settings-option span {
+            flex: 1;
+            font-size: 1.1rem;
+        }
+        .sectionRubric {
+            margin: 1.5em;
+            width: calc(100% - 3em);
+            border-radius: 8px;
+            padding: 1em;
+            background: #fff;
+            border: 1px solid #b0bec5;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        .sectionRubric h2, .sectionRubric p {
+            margin: 0;
+        }
+        .sectionRubric h2 {
+            font-size: 1.2rem;
+            color: #1e88e5;
+            margin-bottom: 0.5em;
+        }
+        /* Passage container */
+        .passage-container {
+            width: 45%;
+            height: 100%;
+            overflow-y: auto;
+            padding: 25px;
+            box-sizing: border-box;
+            background-color: #d1f2fa;
+            border-right: 1px solid #b0bec5;
+            position: relative;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        /* Questions container */
+        .questions-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 25px;
+            box-sizing: border-box;
+            background-color: #d1f2fa;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        /* Highlight styles */
+        .highlight {
+            position: relative;
+            border-radius: 3px;
+            padding: 0 2px;
+            margin: 0 -2px;
+        }
+        .highlight.yellow { background-color: rgba(255, 235, 59, 0.4); }
+        .highlight.green { background-color: rgba(102, 187, 106, 0.4); }
+        .highlight.pink { background-color: rgba(236, 64, 122, 0.4); }
+        .highlight.blue { background-color: rgba(66, 165, 245, 0.4); }
+        .highlight-toolbar {
+            position: fixed;
+            background: #fff;
+            border: 1px solid #b0bec5;
+            border-radius: 6px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 1000;
+            padding: 8px;
+            transform: translate(-50%, -100%);
+            margin-top: -8px;
+        }
+        .highlight-toolbar button {
+            background: none;
+            border: none;
+            width: 28px;
+            height: 28px;
+            cursor: pointer;
+            margin: 0 3px;
+            border-radius: 4px;
+            transition: background 0.2s ease;
+        }
+        .highlight-toolbar button:hover {
+            background: #e0f7fa;
+        }
+        .highlight-toolbar button.remove {
+            color: #ef5350;
+        }
+        /* Divider styling */
+        .divider {
+            width: 12px;
+            background: #eceff1;
+            cursor: col-resize;
+            position: relative;
+        }
+        .divider-handle {
+            width: 5px;
+            height: 50px;
+            background: #78909c;
+            border-radius: 3px;
+            position: absolute;
+            top: 50%;
+            left: 3.5px;
+            transform: translateY(-50%);
+        }
+        /* Question styling */
+        .question {
+            margin-bottom: 35px;
+            background: #fafafa;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .question-rubric {
+            margin-bottom: 20px;
+            font-weight: 600;
+            color: #37474f;
+        }
+        .question-options {
+            list-style-type: none;
+            padding: 0;
+        }
+        .question-options li {
+            margin: 12px 0;
+            display: flex;
+            align-items: center;
+        }
+        .question-options li input[type="radio"] {
+            margin-right: 12px;
+        }
+        /* Matching questions */
+        .matching-option {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+        }
+        .matching-option select {
+            min-width: 60px;
+            padding: 8px;
+            border: 1px solid #b0bec5;
+            border-radius: 6px;
+            margin-left: 12px;
+            font-size: 1rem;
+            background: #fff;
+        }
+        /* Summary completion styles */
+        .summary-completion-container {
+            margin-top: 25px;
+        }
+        .summary-text p {
+            line-height: 2.8;
+            font-size: 1rem;
+        }
+        .summary-input {
+            width: 120px;
+            padding: 8px;
+            border: 2px dashed #78909c;
+            border-radius: 6px;
+            margin: 0 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            background-color: #e0f7fa;
+        }
+        .summary-input.correct {
+            border-color: #4caf50;
+            background-color: #e8f5e9;
+            border-style: solid;
+        }
+        .summary-input.incorrect {
+            border-color: #ef5350;
+            background-color: #ffebee;
+            border-style: solid;
+        }
+        .summary-feedback {
+            display: inline-block;
+            margin-left: 12px;
+            font-size: 0.9rem;
+        }
+        .summary-feedback.correct {
+            color: #4caf50;
+        }
+        .summary-feedback.incorrect {
+            color: #ef5350;
+        }
+        /* Footer styles */
+        .footer {
+            background: #fff;
+            border-top: 1px solid #b0bec5;
+            padding: 15px;
+            box-shadow: 0 -2px 5px rgba(0,0,0,0.1);
+        }
+        .nav-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .footer__questionWrapper {
+            display: flex;
+            align-items: center;
+        }
+        .footer__questionNo {
+            background: none;
+            border: none;
+            padding: 8px 15px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #1e88e5;
+        }
+        .footer__subquestionWrapper {
+            display: flex;
+            flex-wrap: wrap;
+            margin-left: 15px;
+        }
+        .subQuestion {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            border: 1px solid #b0bec5;
+            background: #eceff1;
+            margin: 3px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #546e7a;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .subQuestion.active {
+            background: #1e88e5;
+            color: #fff;
+            border-color: #1e88e5;
+        }
+        .subQuestion.attempted {
+            background: #42a5f5;
+            color: #fff;
+        }
+        .footer__deliverButton {
+            background: #1e88e5;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s ease;
+        }
+        .footer__deliverButton:hover {
+            background: #1565c0;
+        }
+        .footer__deliverButton:disabled {
+            background: #b0bec5;
+            cursor: not-allowed;
+        }
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+        /* Highlight color buttons */
+        .highlight-color {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: inline-block;
+            margin: 0 3px;
+            cursor: pointer;
+            border: 1px solid #b0bec5;
+            transition: transform 0.2s ease;
+        }
+        .highlight-color:hover {
+            transform: scale(1.2);
+        }
+        .highlight-color.yellow { background-color: #ffeb3b; }
+        .highlight-color.green { background-color: #66bb6a; }
+        .highlight-color.pink { background-color: #ec407a; }
+        .highlight-color.blue { background-color: #42a5f5; }
+        /* Time warning styles */
+        .timer-warning {
+            color: #ef5350;
+            animation: blink 1s infinite;
+        }
+        @keyframes blink {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        /* Submission modal styles */
+        .submission-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0,0,0,0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .submission-content {
+            background-color: #fff;
+            width: 85%;
+            max-width: 900px;
+            border-radius: 12px;
+            padding: 35px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+            max-height: 85vh;
+            overflow-y: auto;
+            animation: slideIn 0.3s ease-out;
+        }
+        .submission-content h2 {
+            margin-top: 0;
+            color: #1e88e5;
+            border-bottom: 2px solid #1e88e5;
+            padding-bottom: 12px;
+            font-size: 1.8rem;
+        }
+        .submission-content p {
+            margin-bottom: 25px;
+            color: #37474f;
+            font-size: 1.1rem;
+        }
+        .answers-section {
+            margin-top: 25px;
+        }
+        .answers-section h3 {
+            color: #1e88e5;
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+        }
+        .answer-item {
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            border-left: 5px solid #b0bec5;
+            background-color: #f5f5f5;
+        }
+        .answer-item.correct {
+            border-left-color: #4caf50;
+            background-color: #e8f5e9;
+        }
+        .answer-item.incorrect {
+            border-left-color: #ef5350;
+            background-color: #ffebee;
+        }
+        .answer-text {
+            font-weight: 600;
+        }
+        .correct-answer {
+            color: #4caf50;
+            margin-left: 12px;
+        }
+        .incorrect-answer {
+            color: #ef5350;
+            margin-left: 12px;
+        }
+        .answer-status {
+            float: right;
+            margin-left: 15px;
+        }
+        .correct-status {
+            color: #4caf50;
+        }
+        .incorrect-status {
+            color: #ef5350;
+        }
+        .submission-buttons {
+            margin-top: 30px;
+            text-align: right;
+            clear: both;
+        }
+        .submission-buttons button {
+            padding: 10px 20px;
+            margin-left: 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s ease;
+        }
+        .submission-buttons .confirm {
+            background: #1e88e5;
+            color: #fff;
+            border: none;
+        }
+        .submission-buttons .confirm:hover {
+            background: #1565c0;
+        }
+        /* Disabled state */
+        input:disabled, select:disabled {
+            background-color: #eceff1;
+            cursor: not-allowed;
+        }
+        /* Score display styles */
+        .score-display {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #e0f7fa;
+            border-radius: 8px;
+        }
+        .score-number {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: #1e88e5;
+            margin: 15px 0;
+        }
+        .score-total {
+            font-size: 1.6rem;
+            color: #546e7a;
+        }
+        .performance-rating {
+            font-size: 1.6rem;
+            font-weight: bold;
+            margin: 20px 0;
+            padding: 12px;
+            border-radius: 6px;
+        }
+        .excellent {
+            color: #2e7d32;
+            background-color: #e8f5e9;
+        }
+        .very-good {
+            color: #388e3c;
+            background-color: #e8f5e9;
+        }
+        .good {
+            color: #689f38;
+            background-color: #f1f8e9;
+        }
+        .fair {
+            color: #f57c00;
+            background-color: #fff3e0;
+        }
+        .poor {
+            color: #d32f2f;
+            background-color: #ffebee;
+        }
+        /* IELTS Band Score */
+        .band-score {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: #1e88e5;
+            margin: 15px 0;
+        }
+        /* Correct/incorrect highlight */
+        .correct-highlight {
+            background-color: rgba(76, 175, 80, 0.3);
+            padding: 3px;
+            border-radius: 3px;
+        }
+        .incorrect-highlight {
+            background-color: rgba(239, 83, 80, 0.3);
+            padding: 3px;
+            border-radius: 3px;
+        }
+        /* Answer comparison section */
+        .answer-comparison {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #f5f5f5;
+            border-radius: 8px;
+            display: none;
+        }
+        .answer-comparison h3 {
+            margin-top: 0;
+            color: #1e88e5;
+        }
+        /* Time spent indicator */
+        .time-spent {
+            font-size: 1.1rem;
+            color: #546e7a;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        /* Dropdown answer display */
+        .dropdown-answer {
+            display: inline-block;
+            margin-left: 12px;
+            font-weight: normal;
+        }
+        .dropdown-answer.correct {
+            color: #4caf50;
+        }
+        .dropdown-answer.incorrect {
+            color: #ef5350;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-wrapper">
+        <!-- Header with Timer -->
+        <header class="header">
+            <div class="header__logo">
+                <img src="https://d2snzxottmona5.cloudfront.net/releases/3.46.0/images/logo/ielts.svg" alt="IELTS Logo">
+                <a href="https://t.me/Elovate_hub" target="_blank" style="text-decoration: none; color: #1e88e5; font-weight: bold; margin-left: 15px; display: inline-flex; align-items: center; gap: 5px;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 0 0-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-.38.24-1.07.7-.96.66-1.89 1.28-1.89 1.28s-.17.11-.49.03c-.32-.08-.72-.26-1.１6 -.47 -.54 -.２6 -１．１７ -.53 -１．１７ -．５３ｓ -．８７ -．５５ ＋６２ -１．１４ｃ．３２ -．１３ ＋１．９６ -．８４ ＋２．９９ -１．２ ＋１．０５ -．３７ ＋２．８６ -１．０１ ＋２．８６ -１．０１ｓ ＋１．０２ -．４ ＋１．０２ ＋０ｚ" fill="#1e88e5"/>
+                    </svg>
+                    ELEVATE
+                </a>
+            </div>
+            <div class="header__timer" id="testTimer">00:00</div>
+            <div class="header__icons">
+                <i class="fas fa-wifi header__icon"></i>
+                <i class="fas fa-bell header__icon"></i>
+                <i class="fas fa-cog header__icon" id="settingsButton"></i>
+            </div>
+        </header>
+        <!-- Settings Modal -->
+        <div class="settings-modal" id="settingsModal">
+            <div class="settings-content">
+                <div class="settings-header">
+                    <h2>Options</h2>
+                    <button class="settings-close" id="settingsClose">&times;</button>
+                </div>
+                <div class="settings-body">
+                    <div class="settings-option">
+                        <i class="fas fa-paper-plane"></i>
+                        <span>Go to submission page</span>
+                    </div>
+                    <div class="settings-option" id="contrastOption">
+                        <i class="fas fa-adjust"></i>
+                        <span>Contrast</span>
+                    </div>
+                    <div class="settings-option" id="textSizeOption">
+                        <i class="fas fa-search-plus"></i>
+                        <span>Text size</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="test-container">
+            <!-- Passage Section -->
+            <div class="passage-container" id="passage-container">
+                <!-- Section Rubric -->
+                <div class="sectionRubric" id="sectionRubric">
+                    <h2>Part 3</h2>
+                    <p>You should spend about 20 minutes on Questions 27-40, which are based on Reading Passage 3.</p>
+                </div>
+                <div class="highlight-toolbar" id="highlightToolbar">
+                    <button class="highlight-color yellow" data-color="yellow" title="Yellow highlight"></button>
+                    <button class="highlight-color green" data-color="green" title="Green highlight"></button>
+                    <button class="highlight-color pink" data-color="pink" title="Pink highlight"></button>
+                    <button class="highlight-color blue" data-color="blue" title="Blue highlight"></button>
+                    <button class="remove" title="Remove highlight"><i class="fas fa-times"></i></button>
+                </div>
+                <div id="passageContent">
+                    <h2 style="text-align: center;">Neanderthal Technology</h2>
+                    <p style="text-align: center; font-style: italic;">Innovations of Prehistoric Dwellings</p>
+                    <p><strong>A</strong> We think of our prehistoric ancestors as people of the ice and snow, living in caves, and for many of the west European Neanderthalers that is a just picture of their life. But where there were no caves, further to the east on the Russian steppe, for example, open-air sites with some sort of constructed shelter were the only option. We now know much more about the cave sites than the open-air ones because, historically, it was the cave sites of Western Europe that were first explored by archaeologists and also because open-air sites are harder to find – many of them have disappeared under deep mud deposits or under the rising postglacial seas. Caves, moreover, aid the survival of archaeological material and can preserve the records of remote millennia.</p>
+                    <p><strong>B</strong> In south-west France, the limestone caves of the Périgord region made ideal homes for the Neanderthal people. There were good supplies of flint to hand for axes and the like, and the caves were often sited in small river valleys that offered protection against the worst of the weather. The Neanderthalers liked south-facing caves, for obvious reasons of sunshine and wind avoidance, and caves at some height above the valley floor offered refuge from floods and good game-watching vantage points. The Périgord region during the last ice age was, in fact, an exceptionally benign habitat for humans. It enjoyed a rather maritime climate with cooler summers that permitted the extension of tundra and steppe over its higher plateaux, and its year-round high levels of sunshine favoured the growth of the ground plants needed by reindeer, bison and horse. Winters were mildish for the ice age, animals never needed to migrate far from summer to winter, and men never needed to travel far from home to find abundant supplies of meat.</p>
+                    <p><strong>C</strong> In Central and Eastern Europe, where caves were unavailable, such open-air sites as have been discovered were mostly located near water – both because this was a good area to be for people and animals, and also because the sedimentation potential of lakes and stream courses has aided archaeological preservation – whereas erosion has presumably blown away sites which were out in the open. Some of the open-air sites in Germany, Central Europe and Russia have provided valuable information about Neanderthal man and his way of life. From Moldova, for example, comes evidence that has been interpreted as the remains of wind-break structures, or even a large tent: a ring, up to about 8 x 5m in size, of mainly mammoth bones enclosing a dense concentration of stone tools, animal bones and ash.</p>
+                    <p><strong>D</strong> From the west European caves more evidence of built structures is available, and some of it goes back a long way in time. In the Grotte du Lazaret, near Nice, at a date during the last ice age but one, claims for some sort of skin tent within the cave have been advanced, on the basis of arrangements of large stones out from the cave wall that might have supported timber struts for a covering of skins up to the rock face above. At Lazaret, what might be openings in the hypothesised tents seem to point away from the cave mouth, and finds of wolf and fox foot bones, without the rest of the skeletons, inside these ‘tents’ have been thought to indicate the use of animal pelts as bed coverings. The two patches of ash at Lazaret that mark ancient fires, with stone tools around them evidently made and used on the spot, are edged with small marine mollusc shells, prompting the excavator to suggest that seaweed had been used as bedding around the fires. The cave of Baume-Bonne in the Basses-Alpes region of France, another early site, boasts ten square metres of cobbles brought up from the local river and laid down, as though to take care of a puddle area in the cave, with the smoothest and roundest surfaces of the stones uppermost, and there are other similar cases.</p>
+                    <p><strong>E</strong> The ash encountered in concentrations at some sites testifies to the Neanderthal people’s use of fire: not surprising, since use of fire was, by Neanderthal times, an already ancient accomplishment of evolving humanity, and survival in the sub-arctic conditions faced by the Neanderthalers is inconceivable without control of fire. Fire gave warmth, light, heat for cooking and defence against predatory animals. A charred piece of birch from Krapina in Croatia, is thought to be the remains of a fire-making twirl stick. But Neanderthal hearths, in the sense of specially constructed places for fire, are fewer and harder to identify with certainty than the mere ash piles that are a regular feature of their sites. They seem often to have just lit a small fire (40-50cm across) on the existing ground surface of the cave, without preparation. Judging from the shallow penetration of heat effects under the ash, this fire was only of a short duration. Sometimes the fires were larger in size, up to one metre across, and quite irregular in shape. It is not always easy to to decide how much additional structure some fires possessed: claims of stone circles to contain the fire run up against the fact that stones tend to litter the cave floors everywhere and those around a fire can quite accidentally look as though they were arranged in a circle.</p>
+                </div>
+            </div>
+            <!-- Draggable Divider -->
+            <div class="divider" id="divider">
+                <div class="divider-handle"></div>
+            </div>
+            <!-- Questions Section -->
+            <div class="questions-container" id="questions-container">
+                <!-- Questions 27-31 - Matching Headings -->
+                <div class="question">
+                    <div class="question-rubric">
+                        <h3>Questions 27-31</h3>
+                        <p>Reading Passage 3 has five sections, <strong>A-E</strong>.</p>
+                        <p>Choose the correct heading for each section from the list of headings below.</p>
+                        <p>Write the correct number, <strong>i-vi</strong>, in boxes <strong>27-31</strong> on your answer sheet.</p>
+                        <p><strong>List of Headings</strong></p>
+                        <p>i Evidence of outdoor dwellings</p>
+                        <p>ii Learning to make fire</p>
+                        <p>iii A perfect place to live</p>
+                        <p>iv Examining the cave contents</p>
+                        <p>v Contrasting two types of home</p>
+                        <p>vi A vital source of power</p>
+                    </div>
+                    <div class="question-content">
+                        <div class="question-item">
+                            <p><span class="question-number">27</span> Section A</p>
+                            <div class="matching-option">
+                                <select name="q27" id="q27">
+                                    <option value="">--</option>
+                                    <option value="i">i</option>
+                                    <option value="ii">ii</option>
+                                    <option value="iii">iii</option>
+                                    <option value="iv">iv</option>
+                                    <option value="v">v</option>
+                                    <option value="vi">vi</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="question-item">
+                            <p><span class="question-number">28</span> Section B</p>
+                            <div class="matching-option">
+                                <select name="q28" id="q28">
+                                    <option value="">--</option>
+                                    <option value="i">i</option>
+                                    <option value="ii">ii</option>
+                                    <option value="iii">iii</option>
+                                    <option value="iv">iv</option>
+                                    <option value="v">v</option>
+                                    <option value="vi">vi</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="question-item">
+                            <p><span class="question-number">29</span> Section C</p>
+                            <div class="matching-option">
+                                <select name="q29" id="q29">
+                                    <option value="">--</option>
+                                    <option value="i">i</option>
+                                    <option value="ii">ii</option>
+                                    <option value="iii">iii</option>
+                                    <option value="iv">iv</option>
+                                    <option value="v">v</option>
+                                    <option value="vi">vi</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="question-item">
+                            <p><span class="question-number">30</span> Section D</p>
+                            <div class="matching-option">
+                                <select name="q30" id="q30">
+                                    <option value="">--</option>
+                                    <option value="i">i</option>
+                                    <option value="ii">ii</option>
+                                    <option value="iii">iii</option>
+                                    <option value="iv">iv</option>
+                                    <option value="v">v</option>
+                                    <option value="vi">vi</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="question-item">
+                            <p><span class="question-number">31</span> Section E</p>
+                            <div class="matching-option">
+                                <select name="q31" id="q31">
+                                    <option value="">--</option>
+                                    <option value="i">i</option>
+                                    <option value="ii">ii</option>
+                                    <option value="iii">iii</option>
+                                    <option value="iv">iv</option>
+                                    <option value="v">v</option>
+                                    <option value="vi">vi</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Questions 32-36 - Matching Information -->
+                <div class="question">
+                    <div class="question-rubric">
+                        <h3>Questions 32-36</h3>
+                        <p>Look at the following findings (Questions 32-36) and the list of places below.</p>
+                        <p>Match each finding with the correct place A-E.</p>
+                        <p>Write the correct letter, <strong>A-E</strong>, in boxes <strong>32-36</strong> on your answer sheet.</p>
+                        <p><strong>NB</strong> You may use any letter more than once.</p>
+                        <p><strong>List of Places</strong></p>
+                        <p>A The Périgord region</p>
+                        <p>B Moldova</p>
+                        <p>C The Grotte du Lazaret</p>
+                        <p>D The cave of Baume-Bonne</p>
+                        <p>E Krapina</p>
+                    </div>
+                    <div class="question-content">
+                        <div class="question-item">
+                            <p><span class="question-number">32</span> a burnt piece of wood</p>
+                            <div class="matching-option">
+                                <select name="q32" id="q32">
+                                    <option value="">--</option>
+                                    <option value="A">A</option>
+                                    <option value="B">B</option>
+                                    <option value="C">C</option>
+                                    <option value="D">D</option>
+                                    <option value="E">E</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="question-item">
+                            <p><span class="question-number">33</span> evidence of efforts to prevent pools of water forming</p>
+                            <div class="matching-option">
+                                <select name="q33" id="q33">
+                                    <option value="">--</option>
+                                    <option value="A">A</option>
+                                    <option value="B">B</option>
+                                    <option value="C">C</option>
+                                    <option value="D">D</option>
+                                    <option value="E">E</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="question-item">
+                            <p><span class="question-number">34</span> the remains of sea creatures</p>
+                            <div class="matching-option">
+                                <select name="q34" id="q34">
+                                    <option value="">--</option>
+                                    <option value="A">A</option>
+                                    <option value="B">B</option>
+                                    <option value="C">C</option>
+                                    <option value="D">D</option>
+                                    <option value="E">E</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="question-item">
+                            <p><span class="question-number">35</span> a circular arrangement of animal bones</p>
+                            <div class="matching-option">
+                                <select name="q35" id="q35">
+                                    <option value="">--</option>
+                                    <option value="A">A</option>
+                                    <option value="B">B</option>
+                                    <option value="C">C</option>
+                                    <option value="D">D</option>
+                                    <option value="E">E</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="question-item">
+                            <p><span class="question-number">36</span> evidence suggesting the use of animal fur for warmth</p>
+                            <div class="matching-option">
+                                <select name="q36" id="q36">
+                                    <option value="">--</option>
+                                    <option value="A">A</option>
+                                    <option value="B">B</option>
+                                    <option value="C">C</option>
+                                    <option value="D">D</option>
+                                    <option value="E">E</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Questions 37-39 - Summary Completion -->
+                <div class="question">
+                    <div class="question-rubric">
+                        <h3>Questions 37-39</h3>
+                        <p>Complete the summary below.</p>
+                        <p>Choose <strong>NO MORE THAN TWO WORDS</strong> from the passage for each answer.</p>
+                        <p>Write your answers in boxes <strong>37-39</strong> on your answer sheet.</p>
+                    </div>
+                    <div class="question-content">
+                        <div class="summary-completion-container">
+                            <div class="summary-text">
+                                <p><span class="question-number">37</span> Neanderthalers could not have survived without fire because the conditions they lived in were <input type="text" class="summary-input" id="q37" name="q37">.</p>
+                                <p><span class="question-number">38</span> Most evidence of purpose-built fires takes the form of ash piles, features of which suggest that the fires lasted a <input type="text" class="summary-input" id="q38" name="q38"> time.</p>
+                                <p><span class="question-number">39</span> It is hard to be certain about the size and structure of the fires, though they were certainly needed to protect the occupants from dangerous <input type="text" class="summary-input" id="q39" name="q39">, among other things.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Question 40 - Multiple Choice -->
+                <div class="question">
+                    <div class="question-rubric">
+                        <h3>Question 40</h3>
+                        <p>Choose the correct letter, <strong>A, B, C</strong> or <strong>D</strong>.</p>
+                        <p>Write the correct letter in box <strong>40</strong> on your answer sheet.</p>
+                        <p>The purpose of the writer of this article is to</p>
+                    </div>
+                    <div class="question-content">
+                        <ul class="question-options">
+                            <li>
+                                <input type="radio" name="q40" id="q40_A" value="A">
+                                <label for="q40_A">A argue that Neanderthal homes were bigger than originally thought.</label>
+                            </li>
+                            <li>
+                                <input type="radio" name="q40" id="q40_B" value="B">
+                                <label for="q40_B">B explain why Neanderthal people migrated to Western Europe.</label>
+                            </li>
+                            <li>
+                                <input type="radio" name="q40" id="q40_C" value="C">
+                                <label for="q40_C">C discuss what is known about Neanderthal settlements.</label>
+                            </li>
+                            <li>
+                                <input type="radio" name="q40" id="q40_D" value="D">
+                                <label for="q40_D">D track the progress of early Neanderthal development.</label>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Footer -->
+        <footer class="footer">
+            <nav class="nav-row perScorableItem" aria-label="Questions">
+                <div class="footer__questionWrapper selected multiple" role="tablist">
+                    <button role="tab" class="footer__questionNo" data-sectionid="128121930" tabindex="-1">
+                        <span>
+                            <span aria-hidden="true" class="section-prefix">Part </span>
+                            <span class="sectionNr" aria-hidden="true">3</span>
+                        </span>
+                    </button>
+                    <div class="footer__subquestionWrapper">
+                        <button class="subQuestion" data-contentrevisionid="128121896" data-ordernumber="27" data-sectionid="128121930" tabindex="0">
+                            <span class="sr-only">Question 27</span>
+                            <span aria-hidden="true">27</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                        <button class="subQuestion" data-contentrevisionid="128121896" data-ordernumber="28" data-sectionid="128121930" tabindex="0">
+                            <span class="sr-only">Question 28</span>
+                            <span aria-hidden="true">28</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                        <button class="subQuestion" data-contentrevisionid="128121896" data-ordernumber="29" data-sectionid="128121930" tabindex="0">
+                            <span class="sr-only">Question 29</span>
+                            <span aria-hidden="true">29</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                        <button class="subQuestion" data-contentrevisionid="128121896" data-ordernumber="30" data-sectionid="128121930" tabindex="0">
+                            <span class="sr-only">Question 30</span>
+                            <span aria-hidden="true">30</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                        <button class="subQuestion" data-contentrevisionid="128121896" data-ordernumber="31" data-sectionid="128121930" tabindex="0">
+                            <span class="sr-only">Question 31</span>
+                            <span aria-hidden="true">31</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                        <button class="subQuestion" data-contentrevisionid="128121896" data-ordernumber="32" data-sectionid="128121930" tabindex="0">
+                            <span class="sr-only">Question 32</span>
+                            <span aria-hidden="true">32</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                        <button class="subQuestion" data-contentrevisionid="128121896" data-ordernumber="33" data-sectionid="128121930" tabindex="0">
+                            <span class="sr-only">Question 33</span>
+                            <span aria-hidden="true">33</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                        <button class="subQuestion" data-contentrevisionid="128121896" data-ordernumber="34" data-sectionid="128121930" tabindex="0">
+                            <span class="sr-only">Question 34</span>
+                            <span aria-hidden="true">34</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                        <button class="subQuestion" data-contentrevisionid="128121896" data-ordernumber="35" data-sectionid="128121930" tabindex="0">
+                            <span class="sr-only">Question 35</span>
+                            <span aria-hidden="true">35</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                        <button class="subQuestion" data-contentrevisionid="128121896" data-ordernumber="36" data-sectionid="128121930" tabindex="0">
+                            <span class="sr-only">Question 36</span>
+                            <span aria-hidden="true">36</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                        <button class="subQuestion" data-contentrevisionid="128121896" data-ordernumber="37" data-sectionid="128121930" tabindex="0">
+                            <span class="sr-only">Question 37</span>
+                            <span aria-hidden="true">37</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                        <button class="subQuestion" data-contentrevisionid="128121896" data-ordernumber="38" data-sectionid="128121930" tabindex="0">
+                            <span class="sr-only">Question 38</span>
+                            <span aria-hidden="true">38</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                        <button class="subQuestion" data-contentrevisionid="128121896" data-ordernumber="39" data-sectionid="128121930" tabindex="0">
+                            <span class="sr-only">Question 39</span>
+                            <span aria-hidden="true">39</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                        <button class="subQuestion" data-contentrevisionid="128121896" data-ordernumber="40" data-sectionid="128121930" tabindex="0">
+                            <span class="sr-only">Question 40</span>
+                            <span aria-hidden="true">40</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                    </div>
+                </div>
+                <button id="deliver-button" aria-label="Review your answers" class="footer__deliverButton">
+                    <i class="fas fa-check"></i> Submit
+                </button>
+            </nav>
+        </footer>
+    </div>
+    <!-- Submission Modal -->
+    <div class="submission-modal" id="submissionModal">
+        <div class="submission-content">
+            <h2 id="submissionTitle">Test Results</h2>
+            <div class="score-display">
+                <div>Your Score:</div>
+                <div class="score-number" id="userScore">0</div>
+                <div class="score-total">out of <span id="totalQuestions">14</span></div>
+                <div class="band-score" id="bandScore">Band: 0.0</div>
+                <div class="performance-rating" id="performanceRating">Poor - Needs Improvement</div>
+            </div>
+            <div class="time-spent" id="timeSpent"></div>
+            <p id="submissionMessage">Here are your answers with the correct solutions:</p>
+            <div class="answers-section">
+                <h3>Your Answers:</h3>
+                <div id="answersList"></div>
+            </div>
+            <div class="submission-buttons">
+                <button class="confirm" id="closeSubmission">Close</button>
+            </div>
+        </div>
+    </div>
+    <!-- Answer Comparison Section -->
+    <div class="answer-comparison" id="answerComparison">
+        <h3>Answer Comparison</h3>
+        <p>Your answers are highlighted below. Correct answers are marked in <span class="correct-highlight">green</span>, incorrect answers in <span class="incorrect-highlight">red</span>.</p>
+    </div>
+    <script>
+        // Correct answers
+        const correctAnswers = {
+            27: "v",    // Contrasting two types of home
+            28: "iii",  // A perfect place to live
+            29: "i",    // Evidence of outdoor dwellings
+            30: "iv",   // Examining the cave contents
+            31: "vi",   // A vital source of power
+            32: "E",    // a burnt piece of wood - Krapina
+            33: "D",    // evidence of efforts to prevent pools of water forming - Baume-Bonne
+            34: "C",    // the remains of sea creatures - Grotte du Lazaret
+            35: "B",    // a circular arrangement of animal bones - Moldova
+            36: "C",    // evidence suggesting the use of animal fur for warmth - Grotte du Lazaret
+            37: "sub-arctic",
+            38: "short duration",
+            39: "predatory animals",
+            40: "C"     // discuss what is known about Neanderthal settlements
+        };
+
+        // Timer functionality - stopwatch (count up from zero)
+        let totalSeconds = 0;
+        const timerElement = document.getElementById('testTimer');
+        let testSubmitted = false;
+        let userAnswers = {};
+        let startTime = new Date();
+        let resultsShown = false;
+
+        function updateTimer() {
+            if (testSubmitted) return;
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+            const formattedTime = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            timerElement.textContent = formattedTime;
+            totalSeconds++;
+        }
+
+        function disableAllInputs() {
+            document.querySelectorAll('input[type="text"], input[type="radio"], select').forEach(input => {
+                input.disabled = true;
+            });
+            document.getElementById('deliver-button').disabled = true;
+            document.removeEventListener('mouseup', handleTextSelection);
+        }
+
+        function showSubmissionModal(title, message) {
+            const modal = document.getElementById('submissionModal');
+            document.getElementById('submissionTitle').textContent = title;
+            document.getElementById('submissionMessage').textContent = message;
+
+            // Calculate time spent
+            const endTime = new Date();
+            const timeDiff = endTime - startTime;
+            const minutes = Math.floor(timeDiff / 60000);
+            const seconds = Math.floor((timeDiff % 60000) / 1000);
+            document.getElementById('timeSpent').textContent = `Time spent: ${minutes}m ${seconds}s`;
+
+            const answersList = document.getElementById('answersList');
+            answersList.innerHTML = '';
+            let score = 0;
+            userAnswers = {};
+
+            // Process Matching Headings questions (27-31)
+            for (let i = 27; i <= 31; i++) {
+                const select = document.querySelector(`select[name="q${i}"]`);
+                const userAnswer = select.value || 'Not answered';
+                userAnswers[i] = userAnswer;
+                const correctAnswer = correctAnswers[i];
+                const isCorrect = userAnswer === correctAnswer;
+                if (isCorrect) score++;
+                const answerItem = document.createElement('div');
+                answerItem.className = `answer-item ${isCorrect ? 'correct' : 'incorrect'}`;
+                answerItem.innerHTML = `
+                    <div class="answer-text">Question ${i}: ${userAnswer}</div>
+                    <span class="${isCorrect ? 'correct-answer' : 'incorrect-answer'}">(Correct answer: ${correctAnswer})</span>
+                    <span class="answer-status ${isCorrect ? 'correct-status' : 'incorrect-status'}">
+                        ${isCorrect ? '✓' : '✗'}
+                    </span>
+                `;
+                answersList.appendChild(answerItem);
+            }
+
+            // Process Matching Information questions (32-36)
+            for (let i = 32; i <= 36; i++) {
+                const select = document.querySelector(`select[name="q${i}"]`);
+                const userAnswer = select.value || 'Not answered';
+                userAnswers[i] = userAnswer;
+                const correctAnswer = correctAnswers[i];
+                const isCorrect = userAnswer === correctAnswer;
+                if (isCorrect) score++;
+                const answerItem = document.createElement('div');
+                answerItem.className = `answer-item ${isCorrect ? 'correct' : 'incorrect'}`;
+                answerItem.innerHTML = `
+                    <div class="answer-text">Question ${i}: ${userAnswer}</div>
+                    <span class="${isCorrect ? 'correct-answer' : 'incorrect-answer'}">(Correct answer: ${correctAnswer})</span>
+                    <span class="answer-status ${isCorrect ? 'correct-status' : 'incorrect-status'}">
+                        ${isCorrect ? '✓' : '✗'}
+                    </span>
+                `;
+                answersList.appendChild(answerItem);
+            }
+
+            // Process Summary Completion questions (37-39)
+            for (let i = 37; i <= 39; i++) {
+                const input = document.querySelector(`input[name="q${i}"]`);
+                const userAnswer = input.value.trim().toLowerCase() || 'Not answered';
+                userAnswers[i] = userAnswer;
+                const correctAnswer = correctAnswers[i];
+                const isCorrect = userAnswer === correctAnswer.toLowerCase();
+                if (isCorrect) score++;
+                const answerItem = document.createElement('div');
+                answerItem.className = `answer-item ${isCorrect ? 'correct' : 'incorrect'}`;
+                answerItem.innerHTML = `
+                    <div class="answer-text">Question ${i}: ${userAnswer}</div>
+                    <span class="${isCorrect ? 'correct-answer' : 'incorrect-answer'}">(Correct answer: ${correctAnswer})</span>
+                    <span class="answer-status ${isCorrect ? 'correct-status' : 'incorrect-status'}">
+                        ${isCorrect ? '✓' : '✗'}
+                    </span>
+                `;
+                answersList.appendChild(answerItem);
+            }
+
+            // Process Multiple Choice question (40)
+            const selectedOption = document.querySelector('input[name="q40"]:checked')?.value || 'Not answered';
+            userAnswers[40] = selectedOption;
+            const correctOption = correctAnswers[40];
+            const isCorrect = selectedOption === correctOption;
+            if (isCorrect) score++;
+            const mcAnswerItem = document.createElement('div');
+            mcAnswerItem.className = `answer-item ${isCorrect ? 'correct' : 'incorrect'}`;
+            mcAnswerItem.innerHTML = `
+                <div class="answer-text">Question 40: ${selectedOption}</div>
+                <span class="${isCorrect ? 'correct-answer' : 'incorrect-answer'}">(Correct answer: ${correctOption})</span>
+                <span class="answer-status ${isCorrect ? 'correct-status' : 'incorrect-status'}">
+                    ${isCorrect ? '✓' : '✗'}
+                </span>
+            `;
+            answersList.appendChild(mcAnswerItem);
+
+            // Update score display
+            document.getElementById('userScore').textContent = score;
+            document.getElementById('totalQuestions').textContent = "14";
+
+            // Calculate IELTS band score
+            const bandScore = calculateBandScore(score);
+            document.getElementById('bandScore').textContent = `Band: ${bandScore.toFixed(1)}`;
+
+            // Calculate performance rating
+            const percentage = (score / 14) * 100;
+            let rating, ratingClass;
+            if (score >= 13) {
+                rating = "Excellent!";
+                ratingClass = "excellent";
+            } else if (score >= 11) {
+                rating = "Very Good";
+                ratingClass = "very-good";
+            } else if (score >= 9) {
+                rating = "Good";
+                ratingClass = "good";
+            } else if (score >= 7) {
+                rating = "Fair";
+                ratingClass = "fair";
+            } else {
+                rating = "Poor - Needs Improvement";
+                ratingClass = "poor";
+            }
+            const ratingElement = document.getElementById('performanceRating');
+            ratingElement.textContent = rating;
+            ratingElement.className = `performance-rating ${ratingClass}`;
+
+            // Highlight answers if submitted
+            if (testSubmitted) {
+                highlightAnswers(correctAnswers);
+            }
+
+            modal.style.display = 'flex';
+            resultsShown = true;
+            const submitButton = document.getElementById('deliver-button');
+            submitButton.innerHTML = '<i class="fas fa-eye"></i> Show My Results';
+            submitButton.disabled = false;
+        }
+
+        function calculateBandScore(score) {
+            if (score >= 13) return 9.0;
+            if (score >= 12) return 8.5;
+            if (score >= 11) return 8.0;
+            if (score >= 10) return 7.5;
+            if (score >= 9) return 7.0;
+            if (score >= 8) return 6.5;
+            if (score >= 7) return 6.0;
+            if (score >= 6) return 5.5;
+            if (score >= 5) return 5.0;
+            return 0.0;
+        }
+
+        function highlightAnswers(correctAnswers) {
+            // Highlight Matching Headings and Information questions (27-36)
+            for (let i = 27; i <= 36; i++) {
+                const select = document.querySelector(`select[name="q${i}"]`);
+                const userAnswer = userAnswers[i];
+                const correctAnswer = correctAnswers[i];
+                select.classList.remove('correct', 'incorrect');
+                if (userAnswer && userAnswer !== 'Not answered') {
+                    select.classList.add(userAnswer === correctAnswer ? 'correct' : 'incorrect');
+                    const feedback = document.createElement('span');
+                    feedback.className = `dropdown-answer ${userAnswer === correctAnswer ? 'correct' : 'incorrect'}`;
+                    feedback.textContent = userAnswer === correctAnswer ? '✓ Correct' : `✗ Correct: ${correctAnswer}`;
+                    if (!select.nextElementSibling || !select.nextElementSibling.classList.contains('dropdown-answer')) {
+                        select.parentNode.appendChild(feedback);
+                    }
+                }
+            }
+
+            // Highlight Summary Completion questions (37-39)
+            for (let i = 37; i <= 39; i++) {
+                const input = document.querySelector(`input[name="q${i}"]`);
+                const userAnswer = userAnswers[i];
+                const correctAnswer = correctAnswers[i];
+                input.classList.remove('correct', 'incorrect');
+                if (userAnswer && userAnswer !== 'Not answered') {
+                    input.classList.add(userAnswer === correctAnswer.toLowerCase() ? 'correct' : 'incorrect');
+                    const feedback = document.createElement('span');
+                    feedback.className = `summary-feedback ${userAnswer === correctAnswer.toLowerCase() ? 'correct' : 'incorrect'}`;
+                    feedback.textContent = userAnswer === correctAnswer.toLowerCase() ? '✓ Correct' : `✗ Correct: ${correctAnswer}`;
+                    if (!input.nextElementSibling || !input.nextElementSibling.classList.contains('summary-feedback')) {
+                        input.parentNode.insertBefore(feedback, input.nextSibling);
+                    }
+                }
+            }
+
+            // Highlight Multiple Choice question (40)
+            const selectedOption = userAnswers[40];
+            const correctOption = correctAnswers[40];
+            document.querySelectorAll('input[name="q40"]').forEach(radio => {
+                radio.classList.remove('correct', 'incorrect');
+                if (radio.checked) {
+                    radio.classList.add(selectedOption === correctOption ? 'correct' : 'incorrect');
+                }
+                const label = radio.nextElementSibling;
+                const feedback = document.createElement('span');
+                feedback.className = `dropdown-answer ${radio.value === correctOption ? 'correct' : 'incorrect'}`;
+                feedback.textContent = radio.value === correctOption ? '✓ Correct' : `✗`;
+                if (!label.nextElementSibling || !label.nextElementSibling.classList.contains('dropdown-answer')) {
+                    label.parentNode.appendChild(feedback);
+                }
+            });
+
+            document.getElementById('answerComparison').style.display = 'block';
+        }
+
+        // Handle manual submission
+        document.getElementById('deliver-button').addEventListener('click', function() {
+            if (resultsShown) {
+                document.getElementById('submissionModal').style.display = 'flex';
+                return;
+            }
+            if (testSubmitted) return;
+            if (confirm('Are you sure you want to submit your test? You won\'t be able to make changes after submission.')) {
+                clearInterval(timerInterval);
+                testSubmitted = true;
+                disableAllInputs();
+                showSubmissionModal('Test Submitted', 'Thank you for completing the test.');
+            }
+        });
+
+        // Close submission modal and show answer comparison
+        document.getElementById('closeSubmission').addEventListener('click', function() {
+            document.getElementById('submissionModal').style.display = 'none';
+            highlightAnswers(correctAnswers);
+        });
+
+        // Start the timer
+        const timerInterval = setInterval(updateTimer, 1000);
+
+        // Settings Modal functionality
+        const settingsButton = document.getElementById('settingsButton');
+        const settingsModal = document.getElementById('settingsModal');
+        const settingsClose = document.getElementById('settingsClose');
+
+        settingsButton.addEventListener('click', function() {
+            settingsModal.style.display = 'flex';
+        });
+
+        settingsClose.addEventListener('click', function() {
+            settingsModal.style.display = 'none';
+        });
+
+        window.addEventListener('click', function(event) {
+            if (event.target === settingsModal) {
+                settingsModal.style.display = 'none';
+            }
+            if (event.target === document.getElementById('submissionModal')) {
+                document.getElementById('submissionModal').style.display = 'none';
+            }
+        });
+
+        // Draggable Divider Functionality
+        const divider = document.getElementById('divider');
+        const passageContainer = document.getElementById('passage-container');
+        const questionsContainer = document.getElementById('questions-container');
+        let isDragging = false;
+        let startX, startPassageWidth;
+
+        divider.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            startX = e.clientX;
+            startPassageWidth = parseInt(document.defaultView.getComputedStyle(passageContainer).width, 10);
+            document.body.style.cursor = 'col-resize';
+            document.addEventListener('mousemove', onMouseMove);
+            document.addEventListener('mouseup', onMouseUp);
+            e.preventDefault();
+        });
+
+        function onMouseMove(e) {
+            if (!isDragging) return;
+            const containerWidth = document.querySelector('.test-container').offsetWidth;
+            const newPassageWidth = startPassageWidth + e.clientX - startX;
+            const minWidth = containerWidth * 0.3;
+            const maxWidth = containerWidth * 0.7;
+            if (newPassageWidth >= minWidth && newPassageWidth <= maxWidth) {
+                passageContainer.style.width = `${newPassageWidth}px`;
+            }
+        }
+
+        function onMouseUp() {
+            isDragging = false;
+            document.body.style.cursor = '';
+            document.removeEventListener('mousemove', onMouseMove);
+            document.removeEventListener('mouseup', onMouseUp);
+        }
+
+        divider.addEventListener('selectstart', (e) => {
+            if (isDragging) e.preventDefault();
+        });
+
+        // Question navigation functionality
+        document.querySelectorAll('.subQuestion').forEach(button => {
+            button.addEventListener('click', function() {
+                document.querySelectorAll('.subQuestion').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                this.classList.add('active');
+                const questionNumber = parseInt(this.textContent.trim());
+                if (questionNumber >= 27 && questionNumber <= 31) {
+                    document.querySelector('.question:nth-of-type(1)').scrollIntoView({ behavior: 'smooth' });
+                } else if (questionNumber >= 32 && questionNumber <= 36) {
+                    document.querySelector('.question:nth-of-type(2)').scrollIntoView({ behavior: 'smooth' });
+                } else if (questionNumber >= 37 && questionNumber <= 39) {
+                    document.querySelector('.question:nth-of-type(3)').scrollIntoView({ behavior: 'smooth' });
+                } else if (questionNumber === 40) {
+                    document.querySelector('.question:nth-of-type(4)').scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+        // Enhanced Highlighting functionality
+        const highlightToolbar = document.getElementById('highlightToolbar');
+        let selectedText = '';
+        let selectedRange = null;
+        let currentHighlightColor = null;
+
+        document.querySelectorAll('#passageContent, .questions-container').forEach(element => {
+            element.style.userSelect = 'text';
+            element.style.webkitUserSelect = 'text';
+        });
+
+        function handleTextSelection() {
+            const selection = window.getSelection();
+            selectedText = selection.toString().trim();
+            if (selectedText.length > 0 && isTextInContent(selection)) {
+                selectedRange = selection.getRangeAt(0);
+                const rangeRect = selectedRange.getBoundingClientRect();
+                highlightToolbar.style.display = 'block';
+                highlightToolbar.style.top = `${rangeRect.top + window.scrollY - 35}px`;
+                highlightToolbar.style.left = `${rangeRect.left + window.scrollX + (rangeRect.width / 2)}px`;
+            } else {
+                highlightToolbar.style.display = 'none';
+            }
+        }
+
+        function isTextInContent(selection) {
+            if (!selection.rangeCount) return false;
+            const range = selection.getRangeAt(0);
+            const contentAreas = document.querySelectorAll('#passageContent, .question-content');
+            return Array.from(contentAreas).some(area => area.contains(range.commonAncestorContainer));
+        }
+
+        document.addEventListener('mouseup', handleTextSelection);
+
+        document.addEventListener('mousedown', function(e) {
+            if (!highlightToolbar.contains(e.target)) {
+                highlightToolbar.style.display = 'none';
+            }
+        });
+
+        document.querySelectorAll('.highlight-color').forEach(button => {
+            button.addEventListener('click', function() {
+                currentHighlightColor = this.dataset.color;
+                applyHighlight();
+            });
+        });
+
+        function applyHighlight() {
+            if (selectedText.length > 0 && selectedRange) {
+                const hasHighlights = checkForHighlightsInRange(selectedRange);
+                if (hasHighlights) {
+                    removeHighlightsInRange(selectedRange);
+                } else if (currentHighlightColor) {
+                    const span = document.createElement('span');
+                    span.className = `highlight ${currentHighlightColor}`;
+                    selectedRange.surroundContents(span);
+                }
+                window.getSelection().removeAllRanges();
+                highlightToolbar.style.display = 'none';
+            }
+        }
+
+        function checkForHighlightsInRange(range) {
+            const documentFragment = range.cloneContents();
+            const tempDiv = document.createElement('div');
+            tempDiv.appendChild(documentFragment);
+            return tempDiv.querySelector('.highlight') !== null;
+        }
+
+        function removeHighlightsInRange(range) {
+            const documentFragment = range.cloneContents();
+            const tempDiv = document.createElement('div');
+            tempDiv.appendChild(documentFragment);
+            const highlights = tempDiv.querySelectorAll('.highlight');
+            if (highlights.length > 0) {
+                const newRange = range.cloneRange();
+                const fragment = newRange.extractContents();
+                const textFragment = document.createDocumentFragment();
+                extractTextNodes(fragment, textFragment);
+                newRange.insertNode(textFragment);
+            }
+        }
+
+        function extractTextNodes(source, destination) {
+            const walker = document.createTreeWalker(
+                source,
+                NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT,
+                null,
+                false
+            );
+            let node;
+            while (node = walker.nextNode()) {
+                if (node.nodeType === Node.TEXT_NODE) {
+                    destination.appendChild(document.createTextNode(node.nodeValue));
+                } else if (!node.classList.contains('highlight')) {
+                    const container = node.cloneNode(false);
+                    extractTextNodes(node, container);
+                    destination.appendChild(container);
+                }
+            }
+        }
+
+        document.querySelector('.highlight-toolbar .remove').addEventListener('click', function() {
+            if (selectedText.length > 0 && selectedRange) {
+                removeHighlightsInRange(selectedRange);
+                window.getSelection().removeAllRanges();
+                highlightToolbar.style.display = 'none';
+            }
+        });
+
+        // Mark questions as attempted when answered
+        document.querySelectorAll('select, input[type="text"], input[type="radio"]').forEach(input => {
+            input.addEventListener('change', function() {
+                const questionNumber = this.name.startsWith('q') ? parseInt(this.name.replace('q', '')) : 40;
+                const questionButton = document.querySelector(`.subQuestion[data-ordernumber="${questionNumber}"]`);
+                if (questionButton && (this.value || this.value.trim() || this.checked)) {
+                    questionButton.classList.add('attempted');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

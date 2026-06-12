@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ELEVATE - volume 9 - test 3 reading</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#f5f0e8;--parchment:#ece5d8;--ink:#18130e;--ink-mid:#3a2e24;--ink-light:#7a6a5a;
+  --gold:#c49a2a;--gold-light:#e0b830;--gold-pale:#faf0d0;
+  --blue:#1b3558;--blue-light:#2a4f7c;
+  --red:#9b1c1c;--red-pale:#fef2f2;
+  --green:#1a5c30;--green-pale:#f0faf4;
+  --shadow:rgba(24,19,14,0.10);--shadow-deep:rgba(24,19,14,0.22);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Lora',Georgia,serif;background:var(--cream);color:var(--ink);min-height:100vh;line-height:1.75;overflow-x:hidden;}
+
+/* HEADER */
+.site-header{position:sticky;top:0;z-index:200;background:var(--blue);border-bottom:3px solid var(--gold);padding:0 28px;display:flex;align-items:center;justify-content:space-between;height:62px;box-shadow:0 4px 24px var(--shadow-deep);}
+.header-brand{display:flex;align-items:center;gap:14px;}
+.brand-badge{background:var(--gold);color:var(--ink);font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;letter-spacing:0.12em;padding:3px 10px;border-radius:3px;text-transform:uppercase;}
+.brand-title{font-family:'Outfit',sans-serif;font-size:17px;font-weight:600;color:#fff;letter-spacing:0.01em;}
+.tg-link{display:flex;align-items:center;gap:8px;text-decoration:none;color:rgba(255,255,255,0.85);font-family:'JetBrains Mono',monospace;font-size:12px;border:1px solid rgba(255,255,255,0.25);border-radius:20px;padding:5px 14px 5px 9px;transition:all 0.2s;white-space:nowrap;}
+.tg-link:hover{background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.5);}
+.tg-icon{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#2aabee,#1e88d4);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.tg-icon svg{width:13px;height:13px;fill:#fff;}
+.header-right{display:flex;align-items:center;gap:14px;}
+.timer-wrap{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.10);border:1px solid rgba(255,255,255,0.22);border-radius:7px;padding:6px 14px;cursor:pointer;}
+#timer-display{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:600;color:#fff;min-width:58px;letter-spacing:0.05em;}
+.timer-btn{background:none;border:none;cursor:pointer;color:rgba(255,255,255,0.6);font-size:14px;padding:0 3px;transition:color 0.2s;}
+.timer-btn:hover{color:#fff;}
+.progress-wrap{display:flex;align-items:center;gap:9px;color:rgba(255,255,255,0.65);font-size:12px;font-family:'JetBrains Mono',monospace;}
+#progress-bar-outer{width:110px;height:5px;background:rgba(255,255,255,0.15);border-radius:10px;overflow:hidden;}
+#progress-bar-inner{height:100%;background:var(--gold);border-radius:10px;transition:width 0.4s;width:0%;}
+.fullscreen-btn{background:rgba(255,255,255,0.10);border:1px solid rgba(255,255,255,0.22);border-radius:7px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(255,255,255,0.7);transition:all 0.2s;}
+.fullscreen-btn:hover{background:rgba(255,255,255,0.2);color:#fff;}
+
+/* LAYOUT */
+.layout{display:grid;grid-template-columns:1fr 1px 1fr;min-height:calc(100vh - 62px - 90px);position:relative;z-index:1;}
+.divider-line{background:linear-gradient(to bottom,transparent,var(--gold) 8%,var(--gold) 92%,transparent);opacity:0.25;}
+.passage-panel,.questions-panel{overflow-y:auto;max-height:calc(100vh - 62px - 90px);position:sticky;top:62px;height:calc(100vh - 62px - 90px);}
+.passage-panel{padding:36px 36px 36px 40px;}
+.questions-panel{padding:36px 40px 36px 36px;}
+.passage-view{display:none;}.passage-view.active{display:block;}
+.passage-eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:22px;}
+.eyebrow-tag{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold);padding:3px 10px;border-radius:2px;}
+.eyebrow-line{flex:1;height:1px;background:linear-gradient(to right,var(--gold),transparent);opacity:0.35;}
+.passage-title{font-family:'Outfit',sans-serif;font-size:24px;font-weight:700;line-height:1.3;color:var(--ink);margin-bottom:4px;}
+.passage-subtitle{font-style:italic;font-size:13px;color:var(--ink-light);margin-bottom:10px;}
+.passage-divider{height:1px;background:linear-gradient(to right,var(--gold),transparent);margin-bottom:22px;opacity:0.35;}
+.passage-body p{font-size:14.5px;line-height:1.88;color:var(--ink-mid);margin-bottom:18px;border-radius:4px;cursor:pointer;transition:background 0.2s,padding-left 0.2s,box-shadow 0.2s;padding:4px 8px;margin-left:-8px;}
+.passage-body p:hover{background:rgba(196,154,42,0.08);padding-left:12px;}
+.passage-body p.hl-para{background:#fff8dc;box-shadow:3px 0 0 var(--gold) inset;padding-left:12px;}
+.passage-body p.para-flash{animation:paraFlash 1.2s ease;}
+@keyframes paraFlash{0%{background:rgba(196,154,42,0.35);}60%{background:rgba(196,154,42,0.2);}100%{background:rgba(196,154,42,0.08);}}
+.para-label{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--gold);letter-spacing:0.14em;text-transform:uppercase;display:inline-block;margin-right:7px;border:1px solid var(--gold);padding:1px 5px;border-radius:2px;vertical-align:middle;}
+.passage-section-title{font-family:'Outfit',sans-serif;font-size:15px;font-weight:700;color:var(--blue);margin:24px 0 12px;border-left:3px solid var(--gold);padding-left:10px;}
+
+/* QUESTIONS */
+.questions-view{display:none;}.questions-view.active{display:block;}
+.q-section-header{display:flex;align-items:center;gap:12px;margin-bottom:20px;}
+.q-section-badge{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;background:var(--blue);color:#fff;padding:4px 11px;border-radius:3px;white-space:nowrap;}
+.q-section-title{font-family:'Outfit',sans-serif;font-size:13px;color:var(--ink-light);font-style:italic;}
+.q-section-gap{margin-top:32px;}
+.instruction-box{background:var(--gold-pale);border-left:3px solid var(--gold);padding:12px 16px;border-radius:0 6px 6px 0;margin-bottom:20px;font-size:13px;color:var(--ink-mid);}
+.instruction-box strong{color:var(--blue);}
+.instruction-box p{margin-bottom:5px;}.instruction-box p:last-child{margin-bottom:0;}
+.tf-legend{display:flex;flex-direction:column;gap:4px;margin-top:7px;font-size:12.5px;}
+.legend-item{display:flex;gap:9px;}
+.legend-key{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:var(--blue);min-width:95px;}
+
+/* TF CARDS */
+.tf-card{background:#fff;border:1.5px solid var(--parchment);border-radius:9px;margin-bottom:14px;overflow:hidden;box-shadow:0 2px 10px var(--shadow);transition:border-color 0.3s,box-shadow 0.3s;}
+.tf-card:hover{box-shadow:0 4px 18px var(--shadow-deep);}
+.tf-card.is-correct{border-color:var(--green);box-shadow:0 2px 10px rgba(26,92,48,0.15);}
+.tf-card.is-incorrect{border-color:var(--red);box-shadow:0 2px 10px rgba(155,28,28,0.15);}
+.tf-card-head{display:flex;align-items:flex-start;gap:10px;padding:13px 16px 11px;border-bottom:1px solid var(--parchment);}
+.q-num-badge{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;background:var(--blue);color:#fff;padding:3px 8px;border-radius:4px;flex-shrink:0;margin-top:1px;}
+.q-text{font-size:14px;line-height:1.55;color:var(--ink);font-family:'Lora',serif;}
+.tf-options{display:flex;}
+.tf-opt-btn{flex:1;border:none;background:none;padding:10px 6px;font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:500;letter-spacing:0.06em;cursor:pointer;color:var(--ink-light);border-top:1px solid var(--parchment);border-right:1px solid var(--parchment);transition:all 0.2s;}
+.tf-opt-btn:last-child{border-right:none;}
+.tf-opt-btn:hover:not([disabled]){background:var(--gold-pale);color:var(--blue);}
+.tf-opt-btn.selected{background:var(--blue);color:#fff;}
+.tf-opt-btn.correct-sel{background:var(--green)!important;color:#fff!important;}
+.tf-opt-btn.incorrect-sel{background:var(--red)!important;color:#fff!important;}
+.tf-opt-btn.show-correct{background:var(--green-pale)!important;color:var(--green)!important;font-weight:700!important;}
+
+/* TABLE Q8-13 */
+.table-block{background:#fff;border:1.5px solid var(--parchment);border-radius:9px;overflow:hidden;box-shadow:0 2px 10px var(--shadow);margin-bottom:14px;}
+.table-block table{width:100%;border-collapse:collapse;}
+.table-block th{background:var(--blue);color:#fff;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;padding:10px 14px;text-align:left;}
+.table-block td{padding:10px 14px;border-bottom:1px solid var(--parchment);font-size:13px;color:var(--ink-mid);vertical-align:top;line-height:1.6;}
+.table-block tr:last-child td{border-bottom:none;}
+.table-block tr:nth-child(even) td{background:rgba(245,240,232,0.5);}
+.inline-input{border:none;border-bottom:2.5px solid var(--gold);background:transparent;font-family:'Lora',serif;font-size:13px;color:var(--ink);padding:1px 6px;width:130px;outline:none;transition:border-color 0.2s;vertical-align:baseline;}
+.inline-input:focus{border-bottom-color:var(--blue);}
+.inline-input.correct{border-bottom-color:var(--green);color:var(--green);}
+.inline-input.incorrect{border-bottom-color:var(--red);}
+.inline-correct-reveal{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--green);background:var(--green-pale);border:1px solid rgba(26,92,48,0.25);padding:1px 7px;border-radius:3px;margin-left:3px;}
+.q-num-inline{font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:600;background:var(--blue);color:#fff;padding:1px 7px;border-radius:3px;margin-right:4px;vertical-align:middle;}
+
+/* MATCHING / SELECT */
+.matching-block{background:#fff;border:1.5px solid var(--parchment);border-radius:9px;overflow:hidden;box-shadow:0 2px 10px var(--shadow);margin-bottom:14px;}
+.matching-row{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--parchment);transition:background 0.15s;}
+.matching-row:last-child{border-bottom:none;}
+.matching-row.is-correct{background:var(--green-pale);}
+.matching-row.is-incorrect{background:var(--red-pale);}
+.match-label{font-size:13.5px;color:var(--ink-mid);flex:1;font-family:'Lora',serif;}
+.q-select{border:1.5px solid #d6cfc6;border-radius:5px;padding:5px 8px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink);background:var(--cream);min-width:60px;outline:none;cursor:pointer;transition:border-color 0.2s;}
+.q-select:focus{border-color:var(--blue);}
+.q-select.correct{border-color:var(--green);background:var(--green-pale);color:var(--green);}
+.q-select.incorrect{border-color:var(--red);background:var(--red-pale);}
+.match-result-icon{font-size:14px;min-width:20px;text-align:center;}
+
+/* SUMMARY BLOCK */
+.summary-block{background:#fff;border:1.5px solid var(--parchment);border-radius:9px;padding:18px 22px;box-shadow:0 2px 10px var(--shadow);font-size:14px;line-height:2.4;color:var(--ink-mid);margin-bottom:14px;}
+
+/* RESEARCHER MATCHING (Q20-23) */
+.researcher-opts{display:flex;gap:8px;flex-wrap:wrap;padding:4px 0;}
+.res-btn{border:1.5px solid var(--parchment);border-radius:5px;padding:5px 14px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;cursor:pointer;background:#fff;color:var(--ink-light);transition:all 0.2s;}
+.res-btn:hover:not([disabled]){background:var(--gold-pale);border-color:var(--gold);color:var(--ink);}
+.res-btn.selected{background:var(--blue);color:#fff;border-color:var(--blue);}
+.res-btn.correct-sel{background:var(--green)!important;color:#fff!important;border-color:var(--green)!important;}
+.res-btn.incorrect-sel{background:var(--red)!important;color:#fff!important;border-color:var(--red)!important;}
+.res-btn.show-correct{background:var(--green-pale)!important;color:var(--green)!important;border-color:var(--green)!important;font-weight:700!important;}
+.res-card{background:#fff;border:1.5px solid var(--parchment);border-radius:9px;margin-bottom:14px;overflow:hidden;box-shadow:0 2px 10px var(--shadow);transition:border-color 0.3s;}
+.res-card.is-correct{border-color:var(--green);}
+.res-card.is-incorrect{border-color:var(--red);}
+.res-card-head{display:flex;align-items:flex-start;gap:10px;padding:13px 16px 10px;}
+.res-card-body{padding:8px 16px 14px;}
+.res-correct-hint{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--green);background:var(--green-pale);border:1px solid rgba(26,92,48,0.25);padding:2px 9px;border-radius:3px;margin-top:7px;display:none;}
+
+/* WORD-BANK PARA MATCHING (Q27-31, Q32-35) */
+.para-match-block{background:#fff;border:1.5px solid var(--parchment);border-radius:9px;overflow:hidden;box-shadow:0 2px 10px var(--shadow);margin-bottom:14px;}
+.para-match-row{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--parchment);transition:background 0.15s;}
+.para-match-row:last-child{border-bottom:none;}
+.para-match-row.is-correct{background:var(--green-pale);}
+.para-match-row.is-incorrect{background:var(--red-pale);}
+.para-select{border:1.5px solid #d6cfc6;border-radius:5px;padding:5px 8px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink);background:var(--cream);min-width:55px;outline:none;cursor:pointer;}
+.para-select.correct{border-color:var(--green);background:var(--green-pale);color:var(--green);}
+.para-select.incorrect{border-color:var(--red);background:var(--red-pale);}
+
+/* FOOTER */
+.site-footer{position:sticky;bottom:0;z-index:200;background:var(--ink);border-top:2px solid var(--gold);height:90px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;}
+.footer-left{display:flex;flex-direction:column;gap:7px;}
+.part-tabs{display:flex;gap:5px;}
+.part-tab{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;letter-spacing:0.07em;padding:5px 15px;border-radius:5px;border:1px solid rgba(255,255,255,0.2);background:none;color:rgba(255,255,255,0.5);cursor:pointer;transition:all 0.2s;}
+.part-tab:hover{background:rgba(255,255,255,0.1);color:#fff;}
+.part-tab.active{background:var(--gold);color:var(--ink);border-color:var(--gold);font-weight:700;}
+.q-pills{display:flex;gap:4px;flex-wrap:wrap;}
+.q-pill{width:27px;height:27px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;cursor:pointer;background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.4);border:1px solid rgba(255,255,255,0.12);transition:all 0.2s;}
+.q-pill:hover{background:rgba(255,255,255,0.2);color:#fff;}
+.q-pill.answered{background:rgba(255,255,255,0.18);color:#fff;border-color:rgba(255,255,255,0.35);}
+.q-pill.correct{background:var(--green);color:#fff;border-color:var(--green);}
+.q-pill.incorrect{background:var(--red);color:#fff;border-color:var(--red);}
+.submit-btn{background:var(--gold);color:var(--ink);border:none;font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;padding:12px 30px;border-radius:6px;cursor:pointer;transition:all 0.25s;white-space:nowrap;letter-spacing:0.02em;}
+.submit-btn:hover{background:var(--gold-light);}
+.submit-btn.result-mode{background:var(--green);color:#fff;}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(24,19,14,0.65);backdrop-filter:blur(5px);z-index:999;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.3s;}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal-box{background:#fff;border-radius:14px;width:640px;max-width:94vw;max-height:85vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 70px rgba(0,0,0,0.45);transform:translateY(24px);transition:transform 0.38s cubic-bezier(0.34,1.56,0.64,1);}
+.modal-overlay.open .modal-box{transform:translateY(0);}
+.modal-header{background:var(--blue);padding:24px 28px;color:#fff;position:relative;}
+.modal-close{position:absolute;top:15px;right:19px;background:rgba(255,255,255,0.12);border:none;color:#fff;width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer;transition:background 0.2s;}
+.modal-close:hover{background:rgba(255,255,255,0.25);}
+.score-row{display:flex;align-items:flex-end;gap:7px;margin-top:8px;}
+.score-big{font-family:'Outfit',sans-serif;font-size:54px;font-weight:700;line-height:1;color:var(--gold-light);}
+.score-denom{font-family:'JetBrains Mono',monospace;font-size:20px;color:rgba(255,255,255,0.4);margin-bottom:8px;}
+.band-badge{font-family:'JetBrains Mono',monospace;font-size:12px;background:var(--gold);color:var(--ink);padding:3px 12px;border-radius:4px;margin-top:9px;display:inline-block;font-weight:600;}
+.modal-tabs{display:flex;border-bottom:2px solid #eee;}
+.modal-tab{flex:1;padding:11px 6px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.07em;text-transform:uppercase;cursor:pointer;border:none;background:none;color:var(--ink-light);border-bottom:2.5px solid transparent;margin-bottom:-2px;transition:all 0.2s;}
+.modal-tab.active{color:var(--blue);border-bottom-color:var(--blue);}
+.modal-body{overflow-y:auto;padding:18px 26px;flex:1;}
+.result-section{display:none;}.result-section.active{display:block;}
+.result-row{display:grid;grid-template-columns:26px 1fr 1fr auto;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid #f0ece6;font-size:12.5px;}
+.result-row:last-child{border-bottom:none;}
+.r-num{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ink-light);text-align:center;}
+.r-user{color:var(--ink-mid);font-size:12px;}
+.r-correct{color:var(--green);font-weight:600;font-size:12px;}
+.r-badge{font-family:'JetBrains Mono',monospace;font-size:10px;padding:2px 8px;border-radius:10px;font-weight:700;}
+.r-badge.ok{background:var(--green-pale);color:var(--green);}
+.r-badge.bad{background:var(--red-pale);color:var(--red);}
+.result-header-row{display:grid;grid-template-columns:26px 1fr 1fr auto;gap:9px;padding:6px 0 10px;border-bottom:2px solid #eee;font-family:'JetBrains Mono',monospace;font-size:9.5px;text-transform:uppercase;letter-spacing:0.09em;color:#aaa;}
+
+/* HIGHLIGHT TOOLBAR */
+.highlight-toolbar{position:fixed;z-index:600;background:#1a130a;border-radius:9px;box-shadow:0 6px 28px rgba(0,0,0,0.45);padding:6px 8px;display:none;align-items:center;gap:4px;}
+.highlight-toolbar.visible{display:flex;}
+.hl-swatch{width:28px;height:28px;border-radius:5px;border:none;cursor:pointer;font-size:13px;transition:transform 0.12s;}
+.hl-swatch:hover{transform:scale(1.2);}
+.hl-swatch.yellow{background:#ffe236;}
+.hl-swatch.green{background:#4fd98a;}
+.hl-swatch.pink{background:#ff7eb3;}
+.hl-swatch.blue{background:#60c4ff;}
+.hl-divider{width:1px;height:20px;background:rgba(255,255,255,0.15);margin:0 3px;}
+.hl-clear-btn,.hl-note-btn{border:none;cursor:pointer;border-radius:5px;background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.7);font-family:'JetBrains Mono',monospace;font-size:10px;padding:5px 10px;transition:background 0.2s;}
+.hl-clear-btn:hover,.hl-note-btn:hover{background:rgba(255,255,255,0.22);}
+mark.hl{border-radius:2px;padding:0 1px;cursor:pointer;}
+mark.hl.yellow{background:#fff176;}
+mark.hl.green{background:#b9f6ca;}
+mark.hl.pink{background:#ffc8dd;}
+mark.hl.blue{background:#b3e5fc;}
+.hl-count-badge{position:fixed;bottom:100px;right:22px;z-index:300;background:var(--blue);color:#fff;border-radius:22px;font-family:'JetBrains Mono',monospace;font-size:11px;padding:5px 13px;display:none;align-items:center;gap:7px;box-shadow:0 3px 12px rgba(0,0,0,0.2);}
+.hl-count-badge.visible{display:flex;}
+.hl-count-badge button{background:rgba(255,255,255,0.18);border:none;color:#fff;cursor:pointer;border-radius:3px;font-size:10px;padding:2px 7px;}
+::-webkit-scrollbar{width:6px;}::-webkit-scrollbar-track{background:var(--cream);}::-webkit-scrollbar-thumb{background:var(--parchment);border-radius:10px;}::-webkit-scrollbar-thumb:hover{background:#c8bfb0;}
+.timer-warn #timer-display{color:#ff9898!important;animation:timerPulse 1s infinite alternate;}
+@keyframes timerPulse{from{opacity:1;}to{opacity:0.6;}}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-brand">
+    <span class="brand-badge">IELTS</span>
+    <span class="brand-title">Academic Reading Test 3</span>
+    <a href="https://t.me/Elovate_hub" target="_blank" class="tg-link">
+      <span class="tg-icon"><svg viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.248l-2.012 9.478c-.148.658-.537.818-1.084.508l-3-2.21-1.447 1.393c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L7.08 14.6l-2.95-.92c-.642-.2-.655-.642.136-.953l11.527-4.447c.535-.194 1.003.13.769.968z"/></svg></span>
+      ELEVATE
+    </a>
+  </div>
+  <div class="header-right">
+    <div class="progress-wrap">
+      <div id="progress-bar-outer"><div id="progress-bar-inner"></div></div>
+      <span id="progress-text">0 / 40</span>
+    </div>
+    <div class="timer-wrap" id="timer-wrap">
+      <span style="color:var(--gold-light);font-size:15px;">⏱</span>
+      <span id="timer-display">60:00</span>
+      <button class="timer-btn" id="timer-toggle">⏸</button>
+      <button class="timer-btn" id="timer-reset">↺</button>
+    </div>
+    <button class="fullscreen-btn" id="fullscreen-btn">
+      <svg id="fs-expand-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+      <svg id="fs-compress-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="10" y1="14" x2="3" y2="21"/><line x1="21" y1="3" x2="14" y2="10"/></svg>
+    </button>
+  </div>
+</header>
+
+<div id="highlight-toolbar" class="highlight-toolbar">
+  <button class="hl-swatch yellow" data-color="yellow">●</button>
+  <button class="hl-swatch green" data-color="green">●</button>
+  <button class="hl-swatch pink" data-color="pink">●</button>
+  <button class="hl-swatch blue" data-color="blue">●</button>
+  <div class="hl-divider"></div>
+  <button class="hl-note-btn" id="hl-note-btn">note</button>
+  <div class="hl-divider"></div>
+  <button class="hl-clear-btn" id="hl-clear-btn">clear</button>
+</div>
+<div class="hl-count-badge" id="hl-count-badge">
+  <span id="hl-count-text">0 highlights</span>
+  <button id="hl-clear-all-btn">clear all</button>
+</div>
+
+<div class="layout">
+  <!-- PASSAGES -->
+  <div class="passage-panel" id="passage-panel">
+
+    <!-- PASSAGE 1 -->
+    <div class="passage-view active" id="pv-1">
+      <div class="passage-eyebrow"><span class="eyebrow-tag">Passage 1 · Q 1–13</span><span class="eyebrow-line"></span></div>
+      <h1 class="passage-title">New Understanding of Giraffes in the Wild</h1>
+      <div class="passage-divider"></div>
+      <div class="passage-body">
+        <p>Even as the tallest animals on Earth, giraffes can be easy to overlook. Despite being a favorite in zoos, until recently almost nobody studied giraffes in the wild. 'When I first became interested in giraffes in 2008 and started looking through the scientific literature, I was really surprised to see how little had been done,' said Megan Strauss, an animal researcher at the University of Minnesota, USA. All that is changing fast, as a growing number of researchers seek to understand the biology and complex behavior of this graceful giant in its native habitat.</p>
+        <p>Giraffes, found throughout sub-Saharan Africa, are currently classified as a single species with up to nine varieties that differ by features like head shape and whether the fur on their legs is plain or patterned. The giraffe is not listed as endangered, but researchers point to evidence that in the past 15 years, the population has fallen some 40 percent.</p>
+        <p>Recent studies have allowed researchers new insights into giraffes' social structures. Groups of female giraffes, for example, have been found to form close friendships that can last for years. 'We're just at the beginnings of trying to understand this kind of behavior,' Dr Strauss said. Female giraffes can live 20 years or more, and it makes sense they might rely on each other for clues to the best feeding grounds, help with taking care of their young, or the reduction of stress, by staying in groups.</p>
+        <p>Mother giraffes have displayed signs of grief after losing their young, known as calves, to lions. Dr Strauss described one case in which a mother spent four days at the place where a lion had eaten her calf, refusing food, and often in the company of two other adult females. Giraffe calves are extremely vulnerable to predators, and though mothers will fight valiantly to keep their young alive — kicking forward and backward — half of all calves are killed in their first year of life.</p>
+        <p>Male giraffes, known as bulls, generally become more important with age, and older bulls display that dominance physically and behaviorally: as their neck muscles grow, the male's posture becomes prouder and more vertical. Recent observations show young bulls, when left on their own, mimicking their elders: head held high and neck puffed out. But should a dominant older bull come into view, the younger males instantly try to make themselves look small and innocent.</p>
+        <p>The younger bulls have reason to fear their elders. Clashes have been witnessed between adults when each bull repeatedly 'necks' the other, using his massive neck to slam his head against his rival. One bull somehow survived with a broken neck.</p>
+        <div class="passage-section-title">Physical features of giraffes: study findings</div>
+        <p>The skin of a giraffe is mostly gray. The coat has dark patches separated by light hair, which serves as camouflage, allowing them to blend in with the light and shade patterns of the acacia trees from which they feed. Grazing giraffes are hard to see even a few meters away.</p>
+        <p>Research indicates that giraffes also have excellent sight, can see in color and over great distances, which helps them to spot lions and keep track of each other. In addition, a giraffe's extraordinary mouth has lips and tongue that can together grasp a branch and then pluck away the leaves while avoiding thorns, almost as humans would grab with their hands. Each day, a giraffe consumes about 30 kilograms of leaves, shoots and vines, all digested in its four-chambered stomach.</p>
+        <p>A giraffe can stand more than six meters tall, with its neck accounting for roughly a third of its height and its legs the same. The giraffe's long neck is due to the length of the vertebrae, not the number of vertebrae. The growth of the neck largely takes place during early childhood, as giraffe mothers would have a difficult time giving birth to young with longer necks. The giraffe's head and neck are held up by large muscles attached to the lower spine.</p>
+        <p>Recent studies show that the greatest challenge to the giraffe's cardiovascular system is how to both pump blood very high and retrieve it from far below. The outside of a giraffe's veins are extremely thick, to prevent blood leaking into surrounding tissue. Other adaptations in the cardiovascular system allow the giraffe to bend over for a drink of water, and then raise its head again quickly without fainting.</p>
+        <p>Researchers were also surprised to find that a giraffe does not have an unusually large heart. It is half a percent of body mass, the same as in a mouse. Moreover, the amount of blood pumped into circulation is modest, proportionally lower than it is in humans. That could help explain why giraffes rarely run for very long: enough oxygen cannot be delivered to their muscles fast enough for them to keep running. Or maybe the giraffes are worried about tripping over their own feet. This is because signals from the nerves travel at about the same speed in giraffes as in rats or other mammals. Given the greater distance they have to travel in the giraffe to reach the brain, it is possible the giraffe faces real challenges in reacting quickly to a rock beneath its hoof or a bite to its ankle.</p>
+        <p>New understanding of this wonderful animal sheds light on both its physiology and its behavior. Researchers hope to use this knowledge to increase their ability to work with preservation, as its habitat is reduced and the giraffe becomes scarcer.</p>
+      </div>
+    </div>
+
+    <!-- PASSAGE 2 -->
+    <div class="passage-view" id="pv-2">
+      <div class="passage-eyebrow"><span class="eyebrow-tag">Passage 2 · Q 14–26</span><span class="eyebrow-line"></span></div>
+      <h1 class="passage-title">Healthy Buildings, Productive People</h1>
+      <div class="passage-divider"></div>
+      <div class="passage-body">
+        <p><span class="para-label">A</span>Have you felt tired at your desk lately? According to new research, some often overlooked environmental factors within buildings — the degree or type of ventilation, airborne contaminants, lighting and noise levels, for example — can play a surprisingly large role in how good or bad you feel, and even how well you think. It is estimated that we spend more than 90 percent of our time inside, but builders in general have paid little attention to the health aspects of indoor spaces, instead focusing on superficial design features and on meeting minimum environmental standards to keep costs down.</p>
+        <p><span class="para-label">B</span>Researchers at Harvard University in the US looked at the effects of indoor air quality on workers' cognitive performance — important both for health and for companies' bottom lines, says Joseph Allen, assistant professor of environmental health and principal investigator of the studies. 'The true cost of running our buildings should take into account the health and productivity of people in those buildings,' Allen says. In fact, an analysis by the team showed that the cost of making alterations that could boost cognitive performance significantly was minuscule compared with the related increase in productivity — about $40 per person, per year, compared with a $6,500 increase in employee productivity.</p>
+        <p><span class="para-label">C</span>The team's first study, published in Environmental Health Perspectives, was conducted at the Syracuse Center of Excellence, a US research organization devoted to studying and developing sustainability. The center houses a laboratory that allows researchers to test a wide range of indoor air quality factors using sophisticated ventilation. Each day, the indoor environment was controlled with a ventilation system which included small amounts of carbon dioxide and volatile organic compounds, or VOCs — the toxic by-products of office supplies commonly found in the workplace. The office workers were blinded to the conditions. For six days over two weeks, 24 office workers with administrative, technical, professional or managerial jobs came to the lab and performed their regular work under minimal supervision, as well as participating in an hour and a half of cognitive testing at the end of the day. The cognitive tasks used in the study had participants respond to online scenarios that mimic real-life situations, such as running a city as a mayor. The findings are remarkable for showing in a well-controlled study, that indoor air quality can significantly lower cognitive performance in buildings that would otherwise meet current building standards, notes environmental psychologist Craig Zimring, director of Georgia Tech University's SimTigrate Design Lab in the US. 'If these findings are replicated in other labs and in real-world work environments,' he says, 'they could lead to designs that provide much more outside air through mechanical ventilation or operable windows, for example' — in turn, promoting better health and performance.</p>
+        <p><span class="para-label">D</span>In a second study, reported in Building and Environment, the Harvard–Syracuse team moved from the lab to the real world. Using the same methodology, they compared test scores of 109 people working in 10 buildings — about 12 people per site — in two buildings in each of five cities. When the team examined the buildings for differences, they found that certified buildings had lower humidity levels and brighter light than the non-certified buildings. That said, the differences in humidity and lighting didn't entirely explain the differing cognitive function scores of people on the job. This has led researchers to believe that other factors, such as how someone feels about their working environment, may also play a part, notes Harvard research fellow Piers MacNaughton, who led the study.</p>
+        <p><span class="para-label">E</span>A recently constructed building on the Washington University campus in St. Louis, US, is providing another opportunity to examine how green building design can affect health and behavior. Hillman Hall was designed with the highest environmental and energy standards available, as well as design elements intended to foster more collaboration and physical activity, says Amy Eyler, associate professor and assistant dean for public health at the Brown School at Washington University. The design includes easy access to stairways, plenty of natural light, generous spaces for collaboration, desks that allow people to sit or stand up, and inviting places to walk. Unlike traditional hallways designed as long corridors with private offices to either side, for example, these hallways include classrooms, offices and spaces to sit, so they are multi-use — 'you have many reasons to walk them,' says Eyler. To test how the building might affect people's behavior, Eyler conducted a pre-test before people moved in, and a post-test one year later. Her team collected data on the three main features the designers were attempting to foster: physical activity, collaboration and sustainable practices. Results showed that people were more likely to take part in spontaneous collaborations in the new space than in the older ones, and to be physically active.</p>
+        <p><span class="para-label">F</span>Like other researchers in this growing field, Eyler sees multidisciplinary collaboration as the key to success. Administrators, public health faculty and architects worked together to create a building that captured the university's vision for a space that fosters collegial work and health for faculty, staff and students — a shared goal evidenced by the fact that the architecture firm that designed the building also funded part of the research. 'Complex projects like this one need teams of people with varied backgrounds and expertise in order to solve them,' Eyler says.</p>
+      </div>
+    </div>
+
+    <!-- PASSAGE 3 -->
+    <div class="passage-view" id="pv-3">
+      <div class="passage-eyebrow"><span class="eyebrow-tag">Passage 3 · Q 27–40</span><span class="eyebrow-line"></span></div>
+      <h1 class="passage-title">Child's Play in Medieval England</h1>
+      <p class="passage-subtitle">Professor Nicholas Orme investigates childhood in the Middle Ages</p>
+      <div class="passage-divider"></div>
+      <div class="passage-body">
+        <p><span class="para-label">A</span>'Play up! Play up! And play the game!' The ringing chorus of Sir Henry Newbolt's celebrated cricket poem Vitai Lampada (1908) sums up views about play in 19th- and early 20th-century Britain. Children's play was important, and adults should regulate and direct it. Games promoted endurance, self-discipline and team spirit — qualities needed for the health of society and government. Newbolt was one in a long line of people who thought in this way. The notion that children's play should be used for educational and social purposes goes back at least to the ancient Greeks and the toys and games of medieval England tell us much about how adults then saw childhood. But they also reveal a good deal about children themselves, and cast light on what has recently become a controversial issue.</p>
+        <p><span class="para-label">B</span>Forty years ago, the French historian Philippe Ariès argued, in Centuries of Childhood, that childhood in the Middle Ages did not exist in its modern sense. Children were regarded by adults with relatively little affection and followed a way of life not very different from that of their elders. More recent historians have disputed this, pointing to plentiful signs of parental affection and arguing that childhood, by its very nature, must always have been much the same.</p>
+        <p><span class="para-label">C</span>In this debate play is crucial. Did adults encourage it? If so, did they see it as recreational (by providing toys, for example) or as educational (making children play in particular ways)? Did children play as their elders told them, or did they invent their own games, away from adults and even against their wishes? These questions can be answered from a rich body of evidence including actual toys of the period, pictures of children's activities in contemporary manuscripts and literary sources such as religious works and dictionaries. We know not only how medieval English children played but what their elders thought on the subject.</p>
+        <p><span class="para-label">D</span>We know, for example, that adults gave children toys from infancy onwards. In 1398 the writer John Trevisa describes babies playing with 'a child's brooch', an object similar in function to the bright plastic toys given to babies today to bite and handle. William Horman, 16th-century author of a Latin textbook, talks of buying a rattle to stop a baby crying. Indeed, by 1300 it appears there was a toy industry in England. Boys' toys often took military forms, such as the two metal soldiers of that date, found in London, and made from a mould. Girls had dolls, known before the 17th century as 'poppets' or puppets, commercially manufactured, imported and, in 1582, taxed at a halfpenny each. Not that children were by any means dependent on things that were bought for them. Gerald of Wales recalls how he and his brothers built towns, palaces, churches and monasteries from sand at Manorbier Castle in about 1150 (perhaps on the nearby beach).</p>
+        <p><span class="para-label">E</span>Active games were universal. In his English-to-Latin dictionary of 1440, a mysterious recluse known as Geoffrey mentions children playing 'tennis' and swinging on what he calls a 'totter' or 'merrytotter'. Children chased each other, swam and played ball games. Boys in the later Middle Ages shot arrows with bows and archery is an example of a sport encouraged by adults, who wanted boys to grow up to play their part in what was, for most men, a warrior society.</p>
+        <p><span class="para-label">F</span>However, by no means all children's military activity was directed by adults. In 1400, six months after King Richard II had been overthrown by Henry IV, the children of London gathered together and chose themselves kings. Adam of Usk tells us they congregated 'in thousands … and made war upon each other … whereby many died'. The new king had to order their parents and masters to stop them.</p>
+        <p><span class="para-label">G</span>This willingness of children to take the initiative in play, not just to wait for adults to direct them, is evident in the way they observed the calendar. Medieval life was regulated by light, weather, crops and the Church's cycle of fasts and festivals. Children shared in the adult round of religious festivals, but had their own observances as well, semi-detached from their elders. In the 1200s, the priest Thomas Docking remarked that in spring a child 'follows the ploughman; in autumn he accompanies the grape-gatherers'. In 1518, the poet Alexander Barclay records children playing with tops in March, looking for fruit in summer and making footballs by filling pigs' bladders with dried peas in autumn.</p>
+        <p><span class="para-label">H</span>It is clear from this evidence that the relationship between adults and children in medieval society was, in major respects, a modern one. Parents took an indulgent interest in their children, providing them with toys and giving them time to play. Children played in a wide variety of ways — imaginatively, skilfully, athletically and violently — developing their minds, bodies and social skills. Adults tried at times to direct play — partly to keep children in order, partly to give them skills for adult life — but children gravitated to one another and formed a culture of their own. We can answer Ariès's thesis, then, with a resounding 'No!'. Childhood has always been much the same.</p>
+      </div>
+    </div>
+
+  </div><!-- /passage-panel -->
+
+  <div class="divider-line"></div>
+
+  <!-- QUESTIONS -->
+  <div class="questions-panel" id="questions-panel">
+
+    <!-- PART 1 -->
+    <div class="questions-view active" id="qv-1">
+      <div class="q-section-header"><span class="q-section-badge">Questions 1–7</span><span class="q-section-title">True / False / Not Given</span></div>
+      <div class="instruction-box"><p>Choose <strong>TRUE</strong> if the statement agrees with the information, <strong>FALSE</strong> if it contradicts, or <strong>NOT GIVEN</strong> if there is no information.</p></div>
+      <div class="tf-card" id="card-1"><div class="tf-card-head"><span class="q-num-badge">1</span><span class="q-text">The amount of research on giraffes in their natural environment has increased lately.</span></div><div class="tf-options"><button class="tf-opt-btn" data-q="1" data-val="TRUE">TRUE</button><button class="tf-opt-btn" data-q="1" data-val="FALSE">FALSE</button><button class="tf-opt-btn" data-q="1" data-val="NOT GIVEN">NOT GIVEN</button></div></div>
+      <div class="tf-card" id="card-2"><div class="tf-card-head"><span class="q-num-badge">2</span><span class="q-text">Megan Strauss disapproves of keeping giraffes in zoos.</span></div><div class="tf-options"><button class="tf-opt-btn" data-q="2" data-val="TRUE">TRUE</button><button class="tf-opt-btn" data-q="2" data-val="FALSE">FALSE</button><button class="tf-opt-btn" data-q="2" data-val="NOT GIVEN">NOT GIVEN</button></div></div>
+      <div class="tf-card" id="card-3"><div class="tf-card-head"><span class="q-num-badge">3</span><span class="q-text">The number of giraffes in Africa has nearly doubled.</span></div><div class="tf-options"><button class="tf-opt-btn" data-q="3" data-val="TRUE">TRUE</button><button class="tf-opt-btn" data-q="3" data-val="FALSE">FALSE</button><button class="tf-opt-btn" data-q="3" data-val="NOT GIVEN">NOT GIVEN</button></div></div>
+      <div class="tf-card" id="card-4"><div class="tf-card-head"><span class="q-num-badge">4</span><span class="q-text">Female giraffes tend to live longer than males.</span></div><div class="tf-options"><button class="tf-opt-btn" data-q="4" data-val="TRUE">TRUE</button><button class="tf-opt-btn" data-q="4" data-val="FALSE">FALSE</button><button class="tf-opt-btn" data-q="4" data-val="NOT GIVEN">NOT GIVEN</button></div></div>
+      <div class="tf-card" id="card-5"><div class="tf-card-head"><span class="q-num-badge">5</span><span class="q-text">Mother giraffes sometimes use their legs to defend their young.</span></div><div class="tf-options"><button class="tf-opt-btn" data-q="5" data-val="TRUE">TRUE</button><button class="tf-opt-btn" data-q="5" data-val="FALSE">FALSE</button><button class="tf-opt-btn" data-q="5" data-val="NOT GIVEN">NOT GIVEN</button></div></div>
+      <div class="tf-card" id="card-6"><div class="tf-card-head"><span class="q-num-badge">6</span><span class="q-text">Younger bulls hold their necks higher in the presence of more powerful males.</span></div><div class="tf-options"><button class="tf-opt-btn" data-q="6" data-val="TRUE">TRUE</button><button class="tf-opt-btn" data-q="6" data-val="FALSE">FALSE</button><button class="tf-opt-btn" data-q="6" data-val="NOT GIVEN">NOT GIVEN</button></div></div>
+      <div class="tf-card" id="card-7"><div class="tf-card-head"><span class="q-num-badge">7</span><span class="q-text">Male giraffes have been observed fighting.</span></div><div class="tf-options"><button class="tf-opt-btn" data-q="7" data-val="TRUE">TRUE</button><button class="tf-opt-btn" data-q="7" data-val="FALSE">FALSE</button><button class="tf-opt-btn" data-q="7" data-val="NOT GIVEN">NOT GIVEN</button></div></div>
+
+      <!-- Q8-13: Table completion -->
+      <div class="q-section-gap">
+        <div class="q-section-header"><span class="q-section-badge">Questions 8–13</span><span class="q-section-title">Complete the table — ONE WORD ONLY</span></div>
+        <div class="instruction-box"><p>Write <strong>ONE WORD ONLY</strong> from the passage for each answer.</p></div>
+      </div>
+      <div class="table-block" id="card-8">
+        <table>
+          <thead><tr><th>Physical feature</th><th>Study finding</th></tr></thead>
+          <tbody>
+            <tr><td>Skin / Coat</td><td>Provides <span class="q-num-inline">8</span><input type="text" class="inline-input" id="q8" placeholder="..." autocomplete="off" spellcheck="false"> when standing near trees</td></tr>
+            <tr><td>Eyes</td><td>Let them look out for lions</td></tr>
+            <tr><td>Mouth</td><td>Can be used like <span class="q-num-inline">9</span><input type="text" class="inline-input" id="q9" placeholder="..." autocomplete="off" spellcheck="false"> to get leaves</td></tr>
+            <tr><td>Neck</td><td>About equal in length to the legs; length develops in childhood to provide an easier <span class="q-num-inline">10</span><input type="text" class="inline-input" id="q10" placeholder="..." autocomplete="off" spellcheck="false"> for mothers</td></tr>
+            <tr><td>Cardiovascular system</td><td>Extra-strong <span class="q-num-inline">11</span><input type="text" class="inline-input" id="q11" placeholder="..." autocomplete="off" spellcheck="false"> keep blood from spilling into other tissue; <span class="q-num-inline">12</span><input type="text" class="inline-input" id="q12" placeholder="..." autocomplete="off" spellcheck="false"> normal size for such a large animal</td></tr>
+            <tr><td>Nerves</td><td>Slower reaction time because <span class="q-num-inline">13</span><input type="text" class="inline-input" id="q13" placeholder="..." autocomplete="off" spellcheck="false"> need to go farther to the brain</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div><!-- /qv-1 -->
+
+    <!-- PART 2 -->
+    <div class="questions-view" id="qv-2">
+      <!-- Q14-19: Paragraph headings -->
+      <div class="q-section-header"><span class="q-section-badge">Questions 14–19</span><span class="q-section-title">Choose the correct heading for each paragraph</span></div>
+      <div class="instruction-box">
+        <p>Choose the correct heading for each paragraph (A–F) from the list below.</p>
+        <div style="margin-top:10px;font-size:12.5px;color:var(--ink-light);line-height:2.1;">
+          <strong>i</strong> The effects of a new environmentally friendly building on the people who work there<br>
+          <strong>ii</strong> The ability of well-designed workplaces to attract the best staff<br>
+          <strong>iii</strong> The assessment of workplaces in several locations<br>
+          <strong>iv</strong> The low priority given to making buildings healthy for users<br>
+          <strong>v</strong> Achieving design efficiency by involving a range of specialists<br>
+          <strong>vi</strong> Workers were assessed outside of their usual workplace<br>
+          <strong>vii</strong> Workplace changes based on worker feedback<br>
+          <strong>viii</strong> The financial benefits of efficient workplaces
+        </div>
+      </div>
+      <div class="matching-block" id="card-14">
+        <div class="matching-row"><span class="q-num-badge">14</span><span class="match-label">Paragraph A</span><select class="q-select" id="q14"><option value="">—</option><option>i</option><option>ii</option><option>iii</option><option>iv</option><option>v</option><option>vi</option><option>vii</option><option>viii</option></select><span class="match-result-icon" id="ri-14"></span></div>
+        <div class="matching-row"><span class="q-num-badge">15</span><span class="match-label">Paragraph B</span><select class="q-select" id="q15"><option value="">—</option><option>i</option><option>ii</option><option>iii</option><option>iv</option><option>v</option><option>vi</option><option>vii</option><option>viii</option></select><span class="match-result-icon" id="ri-15"></span></div>
+        <div class="matching-row"><span class="q-num-badge">16</span><span class="match-label">Paragraph C</span><select class="q-select" id="q16"><option value="">—</option><option>i</option><option>ii</option><option>iii</option><option>iv</option><option>v</option><option>vi</option><option>vii</option><option>viii</option></select><span class="match-result-icon" id="ri-16"></span></div>
+        <div class="matching-row"><span class="q-num-badge">17</span><span class="match-label">Paragraph D</span><select class="q-select" id="q17"><option value="">—</option><option>i</option><option>ii</option><option>iii</option><option>iv</option><option>v</option><option>vi</option><option>vii</option><option>viii</option></select><span class="match-result-icon" id="ri-17"></span></div>
+        <div class="matching-row"><span class="q-num-badge">18</span><span class="match-label">Paragraph E</span><select class="q-select" id="q18"><option value="">—</option><option>i</option><option>ii</option><option>iii</option><option>iv</option><option>v</option><option>vi</option><option>vii</option><option>viii</option></select><span class="match-result-icon" id="ri-18"></span></div>
+        <div class="matching-row"><span class="q-num-badge">19</span><span class="match-label">Paragraph F</span><select class="q-select" id="q19"><option value="">—</option><option>i</option><option>ii</option><option>iii</option><option>iv</option><option>v</option><option>vi</option><option>vii</option><option>viii</option></select><span class="match-result-icon" id="ri-19"></span></div>
+      </div>
+
+      <!-- Q20-23: Researcher matching -->
+      <div class="q-section-gap">
+        <div class="q-section-header"><span class="q-section-badge">Questions 20–23</span><span class="q-section-title">Match statements to researchers</span></div>
+        <div class="instruction-box">
+          <p>Match each statement with the correct researcher. You may use any letter more than once.</p>
+          <p style="margin-top:7px;font-size:12.5px;line-height:2.1;color:var(--ink-light);"><strong>A</strong> Joseph Allen &nbsp; <strong>B</strong> Craig Zimring &nbsp; <strong>C</strong> Piers MacNaughton &nbsp; <strong>D</strong> Amy Eyler</p>
+        </div>
+      </div>
+      <div class="res-card" id="card-20">
+        <div class="res-card-head"><span class="q-num-badge">20</span><span class="q-text">Further investigations will result in improved wellbeing and efficiency.</span></div>
+        <div class="res-card-body"><div class="researcher-opts" data-q="20"><button class="res-btn" data-q="20" data-val="A">A</button><button class="res-btn" data-q="20" data-val="B">B</button><button class="res-btn" data-q="20" data-val="C">C</button><button class="res-btn" data-q="20" data-val="D">D</button></div><div class="res-correct-hint" id="hint-20"></div></div>
+      </div>
+      <div class="res-card" id="card-21">
+        <div class="res-card-head"><span class="q-num-badge">21</span><span class="q-text">A person's opinion of their workspace may influence how well they perform at work.</span></div>
+        <div class="res-card-body"><div class="researcher-opts" data-q="21"><button class="res-btn" data-q="21" data-val="A">A</button><button class="res-btn" data-q="21" data-val="B">B</button><button class="res-btn" data-q="21" data-val="C">C</button><button class="res-btn" data-q="21" data-val="D">D</button></div><div class="res-correct-hint" id="hint-21"></div></div>
+      </div>
+      <div class="res-card" id="card-22">
+        <div class="res-card-head"><span class="q-num-badge">22</span><span class="q-text">The design of a workplace can have an impact on how much staff work with their colleagues.</span></div>
+        <div class="res-card-body"><div class="researcher-opts" data-q="22"><button class="res-btn" data-q="22" data-val="A">A</button><button class="res-btn" data-q="22" data-val="B">B</button><button class="res-btn" data-q="22" data-val="C">C</button><button class="res-btn" data-q="22" data-val="D">D</button></div><div class="res-correct-hint" id="hint-22"></div></div>
+      </div>
+      <div class="res-card" id="card-23">
+        <div class="res-card-head"><span class="q-num-badge">23</span><span class="q-text">A worker's mental capacity may be considerably reduced due to their working environment.</span></div>
+        <div class="res-card-body"><div class="researcher-opts" data-q="23"><button class="res-btn" data-q="23" data-val="A">A</button><button class="res-btn" data-q="23" data-val="B">B</button><button class="res-btn" data-q="23" data-val="C">C</button><button class="res-btn" data-q="23" data-val="D">D</button></div><div class="res-correct-hint" id="hint-23"></div></div>
+      </div>
+
+      <!-- Q24-26: Summary completion -->
+      <div class="q-section-gap">
+        <div class="q-section-header"><span class="q-section-badge">Questions 24–26</span><span class="q-section-title">Complete the summary — ONE WORD ONLY</span></div>
+        <div class="instruction-box"><p>Write <strong>ONE WORD ONLY</strong> from the passage for each answer.</p></div>
+      </div>
+      <div class="summary-block" id="card-24">
+        <p style="font-weight:600;font-family:'Outfit',sans-serif;margin-bottom:10px;color:var(--blue);">Allen's first study</p>
+        <p>Allen's first study was done at the Syracuse Center, which focuses on researching <span class="q-num-inline">24</span><input type="text" class="inline-input" id="q24" placeholder="..." autocomplete="off" spellcheck="false">. In this study, a complex ventilation system was used to control the airflow in the simulated workplace. All staff carried out normal duties during the day without much <span class="q-num-inline">25</span><input type="text" class="inline-input" id="q25" placeholder="..." autocomplete="off" spellcheck="false">. Later in the day participants were assessed as they performed tasks which required them to play a role, for example acting as <span class="q-num-inline">26</span><input type="text" class="inline-input" id="q26" placeholder="..." autocomplete="off" spellcheck="false"> while dealing with practical problems.</p>
+      </div>
+    </div><!-- /qv-2 -->
+
+    <!-- PART 3 -->
+    <div class="questions-view" id="qv-3">
+      <!-- Q27-31: Paragraph identification -->
+      <div class="q-section-header"><span class="q-section-badge">Questions 27–31</span><span class="q-section-title">Identify the paragraph (A–H)</span></div>
+      <div class="instruction-box"><p>Which paragraph contains the following information? Choose the correct letter, <strong>A–H</strong>.</p></div>
+      <div class="para-match-block" id="card-27">
+        <div class="para-match-row"><span class="q-num-badge">27</span><span class="match-label">economic evidence for play in medieval England</span><select class="para-select" id="q27"><option value="">—</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option></select><span class="match-result-icon" id="ri-27"></span></div>
+        <div class="para-match-row"><span class="q-num-badge">28</span><span class="match-label">an example of how children created their own toys</span><select class="para-select" id="q28"><option value="">—</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option></select><span class="match-result-icon" id="ri-28"></span></div>
+        <div class="para-match-row"><span class="q-num-badge">29</span><span class="match-label">an example of warlike play approved by grown-ups</span><select class="para-select" id="q29"><option value="">—</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option></select><span class="match-result-icon" id="ri-29"></span></div>
+        <div class="para-match-row"><span class="q-num-badge">30</span><span class="match-label">a political event mirrored in children's play</span><select class="para-select" id="q30"><option value="">—</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option></select><span class="match-result-icon" id="ri-30"></span></div>
+        <div class="para-match-row"><span class="q-num-badge">31</span><span class="match-label">the origin of an academic debate about medieval life</span><select class="para-select" id="q31"><option value="">—</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option></select><span class="match-result-icon" id="ri-31"></span></div>
+      </div>
+
+      <!-- Q32-35: Match dates to events -->
+      <div class="q-section-gap">
+        <div class="q-section-header"><span class="q-section-badge">Questions 32–35</span><span class="q-section-title">Match dates to events (A–J)</span></div>
+        <div class="instruction-box">
+          <p>Match each date with the correct event.</p>
+          <div style="margin-top:8px;font-size:12px;color:var(--ink-light);line-height:2;">
+            <strong>A</strong> invention of cricket &nbsp; <strong>B</strong> children picking grapes &nbsp; <strong>C</strong> poem about value of games &nbsp; <strong>D</strong> early toy manufacturing in England<br>
+            <strong>E</strong> puppets first imported into England &nbsp; <strong>F</strong> dolls taxed in England &nbsp; <strong>G</strong> death of Adam of Usk &nbsp; <strong>H</strong> children playing tennis<br>
+            <strong>I</strong> children's gang warfare &nbsp; <strong>J</strong> a description of seasonal activities
+          </div>
+        </div>
+      </div>
+      <div class="para-match-block" id="card-32">
+        <div class="para-match-row"><span class="q-num-badge">32</span><span class="match-label">1400</span><select class="para-select" id="q32"><option value="">—</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option><option>I</option><option>J</option></select><span class="match-result-icon" id="ri-32"></span></div>
+        <div class="para-match-row"><span class="q-num-badge">33</span><span class="match-label">1518</span><select class="para-select" id="q33"><option value="">—</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option><option>I</option><option>J</option></select><span class="match-result-icon" id="ri-33"></span></div>
+        <div class="para-match-row"><span class="q-num-badge">34</span><span class="match-label">1582</span><select class="para-select" id="q34"><option value="">—</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option><option>I</option><option>J</option></select><span class="match-result-icon" id="ri-34"></span></div>
+        <div class="para-match-row"><span class="q-num-badge">35</span><span class="match-label">1908</span><select class="para-select" id="q35"><option value="">—</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option><option>I</option><option>J</option></select><span class="match-result-icon" id="ri-35"></span></div>
+      </div>
+
+      <!-- Q36-40: YES/NO/NOT GIVEN -->
+      <div class="q-section-gap">
+        <div class="q-section-header"><span class="q-section-badge">Questions 36–40</span><span class="q-section-title">Yes / No / Not Given</span></div>
+        <div class="instruction-box">
+          <p>Do the following statements agree with the claims of the writer?</p>
+          <div class="tf-legend">
+            <div class="legend-item"><span class="legend-key">YES</span><span>if the statement agrees with the claims of the writer</span></div>
+            <div class="legend-item"><span class="legend-key">NO</span><span>if the statement contradicts the claims</span></div>
+            <div class="legend-item"><span class="legend-key">NOT GIVEN</span><span>if it is impossible to say what the writer thinks</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="tf-card" id="card-36"><div class="tf-card-head"><span class="q-num-badge">36</span><span class="q-text">Little is known about adult attitudes to children's play in the Middle Ages.</span></div><div class="tf-options"><button class="tf-opt-btn" data-q="36" data-val="YES">YES</button><button class="tf-opt-btn" data-q="36" data-val="NO">NO</button><button class="tf-opt-btn" data-q="36" data-val="NOT GIVEN">NOT GIVEN</button></div></div>
+      <div class="tf-card" id="card-37"><div class="tf-card-head"><span class="q-num-badge">37</span><span class="q-text">Most toys were imported into England before 1300.</span></div><div class="tf-options"><button class="tf-opt-btn" data-q="37" data-val="YES">YES</button><button class="tf-opt-btn" data-q="37" data-val="NO">NO</button><button class="tf-opt-btn" data-q="37" data-val="NOT GIVEN">NOT GIVEN</button></div></div>
+      <div class="tf-card" id="card-38"><div class="tf-card-head"><span class="q-num-badge">38</span><span class="q-text">Medieval children celebrated the seasons in their own ways.</span></div><div class="tf-options"><button class="tf-opt-btn" data-q="38" data-val="YES">YES</button><button class="tf-opt-btn" data-q="38" data-val="NO">NO</button><button class="tf-opt-btn" data-q="38" data-val="NOT GIVEN">NOT GIVEN</button></div></div>
+      <div class="tf-card" id="card-39"><div class="tf-card-head"><span class="q-num-badge">39</span><span class="q-text">Medieval children made presents for their parents on special occasions.</span></div><div class="tf-options"><button class="tf-opt-btn" data-q="39" data-val="YES">YES</button><button class="tf-opt-btn" data-q="39" data-val="NO">NO</button><button class="tf-opt-btn" data-q="39" data-val="NOT GIVEN">NOT GIVEN</button></div></div>
+      <div class="tf-card" id="card-40"><div class="tf-card-head"><span class="q-num-badge">40</span><span class="q-text">Parents and children in the Middle Ages behaved much as they do today.</span></div><div class="tf-options"><button class="tf-opt-btn" data-q="40" data-val="YES">YES</button><button class="tf-opt-btn" data-q="40" data-val="NO">NO</button><button class="tf-opt-btn" data-q="40" data-val="NOT GIVEN">NOT GIVEN</button></div></div>
+    </div><!-- /qv-3 -->
+
+  </div><!-- /questions-panel -->
+</div>
+
+<footer class="site-footer">
+  <div class="footer-left">
+    <div class="part-tabs">
+      <button class="part-tab active" id="tab-1" onclick="switchPart(1)">Part 1 <span id="tab1-count" style="opacity:0.6;font-size:10px">0/13</span></button>
+      <button class="part-tab" id="tab-2" onclick="switchPart(2)">Part 2 <span id="tab2-count" style="opacity:0.6;font-size:10px">0/13</span></button>
+      <button class="part-tab" id="tab-3" onclick="switchPart(3)">Part 3 <span id="tab3-count" style="opacity:0.6;font-size:10px">0/14</span></button>
+    </div>
+    <div class="q-pills" id="q-pills"></div>
+  </div>
+  <button class="submit-btn" id="submit-btn">Check All Answers ✓</button>
+</footer>
+
+<!-- RESULTS MODAL -->
+<div class="modal-overlay" id="results-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <button class="modal-close" id="modal-close">✕</button>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.13em;text-transform:uppercase;color:rgba(255,255,255,0.45);margin-bottom:3px;">Your Final Results</div>
+      <div class="score-row"><span class="score-big" id="score-big">0</span><span class="score-denom">/ 40</span></div>
+      <div class="band-badge" id="band-badge">IELTS Band —</div>
+    </div>
+    <div class="modal-tabs">
+      <button class="modal-tab active" onclick="switchModalTab(1)">Passage 1</button>
+      <button class="modal-tab" onclick="switchModalTab(2)">Passage 2</button>
+      <button class="modal-tab" onclick="switchModalTab(3)">Passage 3</button>
+    </div>
+    <div class="modal-body">
+      <div class="result-section active" id="rs-1"></div>
+      <div class="result-section" id="rs-2"></div>
+      <div class="result-section" id="rs-3"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── CORRECT ANSWERS ───
+var CORRECT = {
+  1:'TRUE', 2:'NOT GIVEN', 3:'FALSE', 4:'NOT GIVEN', 5:'TRUE', 6:'FALSE', 7:'TRUE',
+  8:['camouflage'], 9:['hands'], 10:['birth'], 11:['veins'], 12:['heart'], 13:['signals'],
+  14:'iv', 15:'viii', 16:'vi', 17:'iii', 18:'i', 19:'v',
+  20:'B', 21:'C', 22:'D', 23:'A',
+  24:['sustainability'], 25:['supervision'], 26:['mayor'],
+  27:'D', 28:'D', 29:'E', 30:'F', 31:'B',
+  32:'I', 33:'J', 34:'F', 35:'C',
+  36:'NO', 37:'NOT GIVEN', 38:'YES', 39:'NOT GIVEN', 40:'YES'
+};
+var PARTS = {1:[1,13], 2:[14,26], 3:[27,40]};
+var userAnswers = {};
+var currentPart = 1, submitted = false;
+var timeLeft = 3600, timerRunning = false, timerInterval = null;
+
+// TIMER
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function startTimer(){
+  if(timerRunning)return; timerRunning=true;
+  document.getElementById('timer-toggle').textContent='⏸';
+  timerInterval=setInterval(function(){
+    timeLeft--;
+    document.getElementById('timer-display').textContent=fmt(timeLeft);
+    if(timeLeft<=300) document.getElementById('timer-wrap').classList.add('timer-warn');
+    if(timeLeft<=0){clearInterval(timerInterval);timerRunning=false;}
+  },1000);
+}
+function pauseTimer(){clearInterval(timerInterval);timerRunning=false;document.getElementById('timer-toggle').textContent='▶';}
+document.getElementById('timer-toggle').addEventListener('click',function(){timerRunning?pauseTimer():startTimer();});
+document.getElementById('timer-reset').addEventListener('click',function(){
+  clearInterval(timerInterval);timerRunning=false;timeLeft=3600;
+  document.getElementById('timer-display').textContent=fmt(timeLeft);
+  document.getElementById('timer-wrap').classList.remove('timer-warn');
+  document.getElementById('timer-toggle').textContent='▶';
+});
+startTimer();
+
+// PART SWITCHING
+function switchPart(p){
+  currentPart=p;
+  document.querySelectorAll('.passage-view').forEach(function(el){el.classList.remove('active');});
+  document.getElementById('pv-'+p).classList.add('active');
+  document.querySelectorAll('.questions-view').forEach(function(el){el.classList.remove('active');});
+  document.getElementById('qv-'+p).classList.add('active');
+  document.querySelectorAll('.part-tab').forEach(function(t,i){t.classList.toggle('active',i+1===p);});
+  buildPills(p);
+  document.getElementById('passage-panel').scrollTop=0;
+  document.getElementById('questions-panel').scrollTop=0;
+}
+window.switchPart=switchPart;
+
+// PILLS
+function buildPills(p){
+  var range=PARTS[p], wrap=document.getElementById('q-pills');
+  wrap.innerHTML='';
+  for(var i=range[0];i<=range[1];i++){
+    (function(n){
+      var btn=document.createElement('button');
+      btn.className='q-pill';btn.textContent=n;btn.id='pill-'+n;
+      btn.addEventListener('click',function(){scrollToCard(n);});
+      if(submitted){btn.classList.add(checkAnswer(n)?'correct':'incorrect');}
+      else if(isAnswered(n)){btn.classList.add('answered');}
+      wrap.appendChild(btn);
+    })(i);
+  }
+}
+
+function scrollToCard(n){
+  var cid='card-'+n;
+  if(n>=8&&n<=13) cid='card-8';
+  if(n>=14&&n<=19) cid='card-14';
+  if(n>=20&&n<=23) cid='card-'+n;
+  if(n>=24&&n<=26) cid='card-24';
+  if(n>=27&&n<=31) cid='card-27';
+  if(n>=32&&n<=35) cid='card-32';
+  var card=document.getElementById(cid);
+  if(card){
+    card.scrollIntoView({behavior:'smooth',block:'center'});
+    card.style.outline='2px solid var(--gold)';card.style.outlineOffset='3px';
+    setTimeout(function(){card.style.outline='';card.style.outlineOffset='';},1400);
+  }
+}
+
+function isAnswered(q){return userAnswers[q]!==undefined&&userAnswers[q]!=='';}
+
+function countAnswered(s,e){var c=0;for(var i=s;i<=e;i++)if(isAnswered(i))c++;return c;}
+
+function updateProgress(){
+  var ans=0;for(var i=1;i<=40;i++)if(isAnswered(i))ans++;
+  document.getElementById('progress-text').textContent=ans+' / 40';
+  document.getElementById('progress-bar-inner').style.width=(ans/40*100)+'%';
+  document.getElementById('tab1-count').textContent=countAnswered(1,13)+'/13';
+  document.getElementById('tab2-count').textContent=countAnswered(14,26)+'/13';
+  document.getElementById('tab3-count').textContent=countAnswered(27,40)+'/14';
+  if(!submitted){
+    var range=PARTS[currentPart];
+    for(var i=range[0];i<=range[1];i++){
+      var pill=document.getElementById('pill-'+i);
+      if(!pill)continue;
+      pill.classList.remove('answered','correct','incorrect');
+      if(isAnswered(i))pill.classList.add('answered');
+    }
+  }
+}
+
+function norm(s){return String(s||'').toLowerCase().replace(/[^a-z0-9\s]/g,'').replace(/\s+/g,' ').trim();}
+
+function checkAnswer(q){
+  var user=userAnswers[q];
+  if(!user)return false;
+  var cor=CORRECT[q];
+  if(Array.isArray(cor)) return cor.some(function(c){return norm(c)===norm(user);});
+  return norm(String(cor))===norm(user);
+}
+
+// TF BUTTONS
+document.querySelectorAll('.tf-opt-btn').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    if(submitted)return;
+    var q=parseInt(btn.dataset.q);
+    document.querySelectorAll('.tf-opt-btn[data-q="'+q+'"]').forEach(function(b){b.classList.remove('selected');});
+    btn.classList.add('selected');
+    userAnswers[q]=btn.dataset.val;
+    updateProgress();
+  });
+});
+
+// SELECTS (paragraph headings, para matching)
+[14,15,16,17,18,19,27,28,29,30,31,32,33,34,35].forEach(function(n){
+  var sel=document.getElementById('q'+n);
+  if(!sel)return;
+  sel.addEventListener('change',function(){
+    if(sel.value)userAnswers[n]=sel.value;else delete userAnswers[n];
+    updateProgress();
+  });
+});
+
+// RESEARCHER BUTTONS
+document.querySelectorAll('.res-btn').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    if(submitted)return;
+    var q=parseInt(btn.dataset.q);
+    document.querySelectorAll('.res-btn[data-q="'+q+'"]').forEach(function(b){b.classList.remove('selected');});
+    btn.classList.add('selected');
+    userAnswers[q]=btn.dataset.val;
+    updateProgress();
+  });
+});
+
+// TEXT INPUTS
+[8,9,10,11,12,13,24,25,26].forEach(function(n){
+  var inp=document.getElementById('q'+n);
+  if(!inp)return;
+  inp.addEventListener('input',function(){var v=inp.value.trim();if(v)userAnswers[n]=v;else delete userAnswers[n];updateProgress();});
+});
+
+// PARAGRAPH CLICK
+document.querySelectorAll('.passage-body p').forEach(function(p){
+  p.addEventListener('click',function(){
+    if(window.getSelection&&window.getSelection().toString().length>0)return;
+    var body=p.closest('.passage-body');
+    if(p.classList.contains('hl-para')){
+      p.classList.remove('hl-para');
+    } else {
+      body.querySelectorAll('p.hl-para').forEach(function(x){x.classList.remove('hl-para');});
+      p.classList.add('hl-para');p.classList.add('para-flash');
+      setTimeout(function(){p.classList.remove('para-flash');},1200);
+    }
+  });
+});
+
+// SUBMIT
+document.getElementById('submit-btn').addEventListener('click',function(){
+  if(submitted){document.getElementById('results-modal').classList.add('open');return;}
+  submitted=true;pauseTimer();
+
+  // disable all inputs
+  document.querySelectorAll('.tf-opt-btn').forEach(function(el){el.disabled=true;});
+  document.querySelectorAll('.res-btn').forEach(function(el){el.disabled=true;});
+  document.querySelectorAll('.q-select,.para-select').forEach(function(el){el.disabled=true;});
+  document.querySelectorAll('.inline-input').forEach(function(el){el.disabled=true;});
+
+  var totalScore=0;
+  var rows={1:'',2:'',3:''};
+  var hdr='<div class="result-header-row"><span>#</span><span>Your Answer</span><span>Correct Answer</span><span>Result</span></div>';
+  var labels={A:'Joseph Allen',B:'Craig Zimring',C:'Piers MacNaughton',D:'Amy Eyler'};
+
+  function addRow(part,q,ud,cd,ok){rows[part]+='<div class="result-row"><span class="r-num">'+q+'</span><span class="r-user">'+ud+'</span><span class="r-correct">'+cd+'</span><span class="r-badge '+(ok?'ok':'bad')+'">'+(ok?'✓':'✗')+'</span></div>';}
+
+  // Q1-7 TF
+  for(var i=1;i<=7;i++){
+    var ok=checkAnswer(i);if(ok)totalScore++;
+    var card=document.getElementById('card-'+i);if(card)card.classList.add(ok?'is-correct':'is-incorrect');
+    var sb=document.querySelector('.tf-opt-btn[data-q="'+i+'"].selected');
+    if(sb)sb.classList.add(ok?'correct-sel':'incorrect-sel');
+    if(!ok){var cb=document.querySelector('.tf-opt-btn[data-q="'+i+'"][data-val="'+CORRECT[i]+'"]');if(cb)cb.classList.add('show-correct');}
+    addRow(1,i,userAnswers[i]||'—',CORRECT[i],ok);
+  }
+
+  // Q8-13 text inputs
+  for(var i=8;i<=13;i++){
+    var ok=checkAnswer(i);if(ok)totalScore++;
+    var inp=document.getElementById('q'+i);
+    if(inp){
+      inp.classList.add(ok?'correct':'incorrect');
+      if(!ok){var sp=document.createElement('span');sp.className='inline-correct-reveal';sp.innerHTML='→ '+(Array.isArray(CORRECT[i])?CORRECT[i][0]:CORRECT[i]);inp.parentNode.insertBefore(sp,inp.nextSibling);}
+    }
+    var cd=Array.isArray(CORRECT[i])?CORRECT[i][0]:CORRECT[i];
+    addRow(1,i,userAnswers[i]||'—',cd,ok);
+  }
+
+  // Q14-19 selects (heading matching)
+  for(var i=14;i<=19;i++){
+    var ok=checkAnswer(i);if(ok)totalScore++;
+    var sel=document.getElementById('q'+i);
+    if(sel){
+      sel.classList.add(ok?'correct':'incorrect');
+      var row=sel.closest('.matching-row');if(row)row.classList.add(ok?'is-correct':'is-incorrect');
+      if(!ok){var ri=document.getElementById('ri-'+i);if(ri)ri.innerHTML='<span style="font-family:monospace;font-size:11px;color:var(--green);background:var(--green-pale);padding:2px 6px;border-radius:3px">→'+CORRECT[i]+'</span>';}
+    }
+    addRow(2,i,userAnswers[i]||'—',CORRECT[i],ok);
+  }
+
+  // Q20-23 researcher buttons
+  for(var i=20;i<=23;i++){
+    var ok=checkAnswer(i);if(ok)totalScore++;
+    var card=document.getElementById('card-'+i);if(card)card.classList.add(ok?'is-correct':'is-incorrect');
+    var sb=document.querySelector('.res-btn[data-q="'+i+'"].selected');
+    if(sb)sb.classList.add(ok?'correct-sel':'incorrect-sel');
+    if(!ok){
+      var cb=document.querySelector('.res-btn[data-q="'+i+'"][data-val="'+CORRECT[i]+'"]');
+      if(cb)cb.classList.add('show-correct');
+      var hint=document.getElementById('hint-'+i);
+      if(hint){hint.textContent='Correct: '+CORRECT[i]+' — '+labels[CORRECT[i]];hint.style.display='block';}
+    }
+    addRow(2,i,userAnswers[i]||'—',CORRECT[i]+' ('+labels[CORRECT[i]]+')',ok);
+  }
+
+  // Q24-26 text inputs
+  for(var i=24;i<=26;i++){
+    var ok=checkAnswer(i);if(ok)totalScore++;
+    var inp=document.getElementById('q'+i);
+    if(inp){
+      inp.classList.add(ok?'correct':'incorrect');
+      if(!ok){var sp=document.createElement('span');sp.className='inline-correct-reveal';sp.innerHTML='→ '+(Array.isArray(CORRECT[i])?CORRECT[i][0]:CORRECT[i]);inp.parentNode.insertBefore(sp,inp.nextSibling);}
+    }
+    var cd=Array.isArray(CORRECT[i])?CORRECT[i][0]:CORRECT[i];
+    addRow(2,i,userAnswers[i]||'—',cd,ok);
+  }
+
+  // Q27-35 selects (para matching)
+  for(var i=27;i<=35;i++){
+    var ok=checkAnswer(i);if(ok)totalScore++;
+    var sel=document.getElementById('q'+i);
+    if(sel){
+      sel.classList.add(ok?'correct':'incorrect');
+      var row=sel.closest('.para-match-row');if(row)row.classList.add(ok?'is-correct':'is-incorrect');
+      if(!ok){var ri=document.getElementById('ri-'+i);if(ri)ri.innerHTML='<span style="font-family:monospace;font-size:11px;color:var(--green);background:var(--green-pale);padding:2px 6px;border-radius:3px">→'+CORRECT[i]+'</span>';}
+    }
+    addRow(3,i,userAnswers[i]||'—',CORRECT[i],ok);
+  }
+
+  // Q36-40 YES/NO/NG
+  for(var i=36;i<=40;i++){
+    var ok=checkAnswer(i);if(ok)totalScore++;
+    var card=document.getElementById('card-'+i);if(card)card.classList.add(ok?'is-correct':'is-incorrect');
+    var sb=document.querySelector('.tf-opt-btn[data-q="'+i+'"].selected');
+    if(sb)sb.classList.add(ok?'correct-sel':'incorrect-sel');
+    if(!ok){var cb=document.querySelector('.tf-opt-btn[data-q="'+i+'"][data-val="'+CORRECT[i]+'"]');if(cb)cb.classList.add('show-correct');}
+    addRow(3,i,userAnswers[i]||'—',CORRECT[i],ok);
+  }
+
+  // Fill modal
+  [1,2,3].forEach(function(p){document.getElementById('rs-'+p).innerHTML=hdr+rows[p];});
+  document.getElementById('score-big').textContent=totalScore;
+  var pct=totalScore/40;
+  var band=pct>=0.90?'Band 8.5–9.0':pct>=0.80?'Band 7.5–8.0':pct>=0.70?'Band 7.0':pct>=0.60?'Band 6.0–6.5':pct>=0.45?'Band 5.0–5.5':pct>=0.30?'Band 4.0–4.5':'Band 3.5 or below';
+  document.getElementById('band-badge').textContent='IELTS Reading — '+band;
+
+  // Update all pills
+  for(var j=1;j<=40;j++){var pill=document.getElementById('pill-'+j);if(pill){pill.classList.remove('answered');pill.classList.add(checkAnswer(j)?'correct':'incorrect');}}
+
+  var sbtn=document.getElementById('submit-btn');
+  sbtn.textContent='Results: '+totalScore+'/40 →';
+  sbtn.classList.add('result-mode');
+  document.getElementById('results-modal').classList.add('open');
+});
+
+// MODAL
+function switchModalTab(p){
+  document.querySelectorAll('.modal-tab').forEach(function(t,i){t.classList.toggle('active',i+1===p);});
+  document.querySelectorAll('.result-section').forEach(function(s,i){s.classList.toggle('active',i+1===p);});
+}
+window.switchModalTab=switchModalTab;
+document.getElementById('modal-close').addEventListener('click',function(){document.getElementById('results-modal').classList.remove('open');});
+document.getElementById('results-modal').addEventListener('click',function(e){if(e.target===e.currentTarget)e.currentTarget.classList.remove('open');});
+
+// FULLSCREEN
+(function(){
+  var btn=document.getElementById('fullscreen-btn'),ei=document.getElementById('fs-expand-icon'),ci=document.getElementById('fs-compress-icon'),isFull=false;
+  function enter(){isFull=true;document.body.classList.add('fs-active');ei.style.display='none';ci.style.display='block';try{if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen();}catch(e){}}
+  function exit(){isFull=false;document.body.classList.remove('fs-active');ei.style.display='block';ci.style.display='none';try{if(document.exitFullscreen)document.exitFullscreen();}catch(e){}}
+  btn.addEventListener('click',function(){isFull?exit():enter();});
+  document.addEventListener('fullscreenchange',function(){if(!document.fullscreenElement&&isFull)exit();});
+  var st=document.createElement('style');
+  st.textContent='body.fs-active{position:fixed!important;inset:0!important;z-index:9999!important;width:100vw!important;height:100vh!important;}body.fs-active .site-header{position:fixed!important;top:0!important;left:0!important;right:0!important;z-index:10000!important;}body.fs-active .layout{height:calc(100vh - 62px - 90px)!important;}body.fs-active .passage-panel,body.fs-active .questions-panel{max-height:calc(100vh - 62px - 90px)!important;height:calc(100vh - 62px - 90px)!important;}body.fs-active .site-footer{position:fixed!important;bottom:0!important;left:0!important;right:0!important;z-index:10000!important;}';
+  document.head.appendChild(st);
+})();
+
+// HIGHLIGHT TOOLBAR
+(function(){
+  var toolbar=document.getElementById('highlight-toolbar'),badge=document.getElementById('hl-count-badge'),countText=document.getElementById('hl-count-text');
+  var currentRange=null,activeHlMark=null;
+  function isInside(n){return document.getElementById('passage-panel').contains(n);}
+  function hide(){toolbar.classList.remove('visible');currentRange=null;activeHlMark=null;}
+  function show(x,y){
+    toolbar.classList.add('visible');
+    var tw=toolbar.offsetWidth||240;
+    toolbar.style.left=Math.max(8,Math.min(x-tw/2,window.innerWidth-tw-8))+'px';
+    toolbar.style.top=Math.max(8,y-toolbar.offsetHeight-14)+'px';
+  }
+  function updateBadge(){var c=document.querySelectorAll('mark.hl').length;if(c>0){countText.textContent=c+' highlight'+(c>1?'s':'');badge.classList.add('visible');}else badge.classList.remove('visible');}
+  function applyHL(color){
+    if(!currentRange||currentRange.collapsed)return;
+    try{var m=document.createElement('mark');m.className='hl '+color;currentRange.surroundContents(m);m.addEventListener('mouseup',onMark);}
+    catch(e){try{var f=currentRange.extractContents();var m2=document.createElement('mark');m2.className='hl '+color;m2.appendChild(f);currentRange.insertNode(m2);m2.addEventListener('mouseup',onMark);}catch(e2){}}
+    window.getSelection().removeAllRanges();updateBadge();hide();
+  }
+  function removeHL(m){if(!m)return;var p=m.parentNode;while(m.firstChild)p.insertBefore(m.firstChild,m);p.removeChild(m);p.normalize();updateBadge();}
+  function onMark(e){e.stopPropagation();activeHlMark=e.currentTarget;currentRange=null;window.getSelection().removeAllRanges();show(e.pageX,e.pageY);}
+  document.addEventListener('selectionchange',function(){
+    var sel=window.getSelection();
+    if(!sel||sel.isCollapsed||!sel.toString().trim())return;
+    try{var r=sel.getRangeAt(0);if(isInside(r.commonAncestorContainer)){currentRange=r.cloneRange();activeHlMark=null;}}catch(e){}
+  });
+  document.getElementById('passage-panel').addEventListener('mouseup',function(){
+    setTimeout(function(){
+      var sel=window.getSelection();
+      if(sel&&!sel.isCollapsed&&sel.toString().trim()&&currentRange){
+        var r=sel.getRangeAt(0).getBoundingClientRect();
+        show(r.left+r.width/2+window.scrollX,r.top+window.scrollY);
+      }
+    },10);
+  });
+  toolbar.querySelectorAll('.hl-swatch').forEach(function(b){
+    b.addEventListener('mousedown',function(e){
+      e.preventDefault();
+      var c=b.dataset.color;
+      if(activeHlMark){activeHlMark.className='hl '+c;hide();}
+      else applyHL(c);
+    });
+  });
+  document.getElementById('hl-note-btn').addEventListener('mousedown',function(e){e.preventDefault();if(activeHlMark){var n=prompt('Edit note:',activeHlMark.dataset.note||'');if(n===null){hide();return;}if(n.trim())activeHlMark.dataset.note=n.trim();hide();}else if(currentRange&&!currentRange.collapsed){var n2=prompt('Add note (optional):');if(n2===null){hide();return;}applyHL('yellow');}else hide();});
+  document.getElementById('hl-clear-btn').addEventListener('mousedown',function(e){e.preventDefault();if(activeHlMark)removeHL(activeHlMark);else window.getSelection().removeAllRanges();hide();});
+  document.getElementById('hl-clear-all-btn').addEventListener('click',function(){document.querySelectorAll('mark.hl').forEach(function(m){removeHL(m);});updateBadge();});
+  document.addEventListener('mousedown',function(e){if(!toolbar.contains(e.target))hide();});
+  updateBadge();
+})();
+
+buildPills(1);
+updateProgress();
+</script>
+</body>
+</html>

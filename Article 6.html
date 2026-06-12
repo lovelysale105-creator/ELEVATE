@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Worldly Wealth — Interactive Reader</title>
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; min-height: 100%; background: #f7f7f5; color: #222; }
+body { font-family: Tahoma, sans-serif; font-size: 15px; }
+
+/* Top bar */
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 24px;
+    background: #fff;
+    border-bottom: 1px solid #d6d6d2;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    flex-wrap: wrap;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+/* Telegram Link */
+.tg-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: bold;
+    color: #229ED9;
+    text-decoration: none;
+    transition: opacity 0.2s;
+}
+.tg-link:hover { opacity: 0.8; }
+.tg-link svg { width: 28px; height: 28px; }
+
+.topbar .hints { display: flex; gap: 10px; flex-wrap: wrap; }
+.hint { font-size: 13px; color: #444; background: #eef5fc; padding: 6px 12px; border-radius: 20px; border: 1px solid #c8dcf0; }
+.hint.colloc-hint { background: #fcf6c7; border-color: #eed662; }
+
+/* Main Content Area */
+.container {
+    max-width: 900px;
+    margin: 40px auto;
+    background: #fff;
+    border: 1px solid #d6d6d2;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+/* Article Header */
+.article-header {
+    text-align: center;
+    padding: 40px 50px 10px;
+    border-bottom: 1px solid #eaeaea;
+}
+.article-header h1 {
+    font-size: 36px;
+    color: #0b3d7a;
+    margin: 0 0 15px;
+    font-family: Tahoma, sans-serif;
+}
+.article-header p.subtitle {
+    font-size: 19px;
+    color: #555;
+    margin: 0 0 20px;
+    font-family: Tahoma, sans-serif;
+    font-style: italic;
+    line-height: 1.5;
+}
+
+.pane {
+    padding: 30px 50px 40px;
+    font-family: Tahoma, sans-serif;
+    font-size: 18px;
+    line-height: 1.8;
+    color: #1a1a1a;
+}
+
+/* Paragraph + sentences */
+.pane p { margin: 0 0 24px; }
+.palabel {
+    display: block;
+    font-family: Tahoma, sans-serif;
+    font-size: 28px;
+    font-weight: bold;
+    color: #1a73d9;
+    line-height: 1;
+    margin: 10px 0 14px;
+}
+.sent { border-radius: 2px; padding: 1px 0; }
+
+/* Sentence Number / Translation Trigger */
+.snum {
+    display: inline-block;
+    color: #fff;
+    background: #8e9db0;
+    font-size: 12px;
+    font-weight: bold;
+    font-family: Tahoma, sans-serif;
+    margin-right: 6px;
+    padding: 2px 6px;
+    border-radius: 12px;
+    user-select: none;
+    vertical-align: middle;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+}
+.snum:hover, .snum.active { background: #1a73d9; transform: scale(1.05); }
+
+/* Collocations / Phrases */
+.collocation {
+    background-color: #fdf3ba;
+    border-bottom: 2px dashed #d6b824;
+    border-radius: 2px;
+    padding: 0 2px;
+    position: relative;
+}
+.c-num {
+    color: #d13939;
+    font-size: 11px;
+    font-family: Tahoma, sans-serif;
+    font-weight: bold;
+    margin-left: 2px;
+    user-select: none;
+}
+
+/* Word lookup */
+.word {
+    cursor: pointer;
+    border-radius: 2px;
+    transition: background 0.1s, color 0.1s;
+}
+.word:hover { background: #e3eefb; }
+.word.active { background: #1a73d9; color: #fff; }
+
+/* Glossary Section */
+.glossary-sec {
+    background: #fafaf8;
+    padding: 30px 50px 40px;
+    border-top: 2px solid #eaeaea;
+    border-radius: 0 0 8px 8px;
+}
+.glossary-sec h3 {
+    margin-top: 0;
+    color: #0b3d7a;
+    font-family: Tahoma, sans-serif;
+    font-size: 22px;
+    margin-bottom: 20px;
+}
+.glossary-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.glossary-list li {
+    margin-bottom: 12px;
+    font-size: 16px;
+    line-height: 1.5;
+    font-family: Tahoma, sans-serif;
+}
+.g-num { font-weight: bold; color: #d13939; display: inline-block; width: 30px; }
+.g-phrase { font-weight: bold; color: #222; background: #fdf3ba; padding: 2px 6px; border-radius: 4px; margin-right: 6px;}
+
+/* Translation Tooltip */
+#trPopup {
+    position: absolute; display: none; width: 320px; background: #1e293b; color: #fff;
+    padding: 14px 18px; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    z-index: 1000; font-family: Tahoma, sans-serif; font-size: 14.5px; line-height: 1.5;
+}
+#trPopup::after {
+    content: ''; position: absolute; top: -6px; left: 16px;
+    border-width: 0 6px 6px 6px; border-style: solid; border-color: transparent transparent #1e293b transparent;
+}
+#trPopup.show { display: block; animation: fadeIn 0.2s ease-out; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Dictionary Popup */
+#wordPopup {
+    position: absolute; display: none; width: 340px; background: #fff;
+    border: 1px solid #c0c0bc; border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.18); z-index: 1000;
+    font-family: Tahoma, sans-serif; overflow: hidden;
+}
+#wordPopup.show { display: block; }
+#wordPopup .pop-head { padding: 14px 16px 8px; border-bottom: 1px solid #eee; position: relative; }
+#wordPopup .pop-word { font-size: 22px; font-weight: bold; color: #0b3d7a; margin-right: 30px; line-height: 1.1; word-break: break-word; }
+#wordPopup .pop-phon { font-size: 13px; color: #555; font-style: italic; margin-top: 2px; }
+#wordPopup .pop-close { position: absolute; top: 8px; right: 10px; background: transparent; border: none; font-size: 20px; color: #888; cursor: pointer; line-height: 1; }
+#wordPopup .pop-close:hover { color: #c52121; }
+#wordPopup .pop-body { padding: 10px 16px; max-height: 280px; overflow-y: auto; font-size: 14px; line-height: 1.5; }
+#wordPopup .pop-pos { font-style: italic; color: #1a73d9; font-weight: 600; margin: 8px 0 4px; font-size: 13px; }
+#wordPopup .pop-def { margin: 3px 0 3px 16px; color: #222; }
+#wordPopup .pop-loading, #wordPopup .pop-empty { color: #777; padding: 8px 0; font-style: italic; }
+#wordPopup .pop-foot { border-top: 1px solid #eee; padding: 10px 12px; display: flex; gap: 6px; background: #fafafa; }
+#wordPopup .pop-foot a, #wordPopup .pop-foot button {
+    flex: 1; text-align: center; padding: 7px 6px; border: 1px solid #c0c0bc; background: #fff;
+    border-radius: 5px; text-decoration: none; color: #222; font-size: 12px;
+    font-weight: 600; cursor: pointer; transition: background 0.1s; font-family: Tahoma, sans-serif;
+}
+#wordPopup .pop-foot a:hover, #wordPopup .pop-foot button:hover { background: #e3eefb; border-color: #1a73d9; }
+
+@media (max-width: 600px) { .pane, .article-header, .glossary-sec { padding: 20px 25px; } }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+    <a href="https://t.me/Elovate_hub" target="_blank" class="tg-link">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 24C18.6274 24 24 18.6274 24 12C24 5.37258 18.6274 0 12 0C5.37258 0 0 5.37258 0 12C0 18.6274 5.37258 24 12 24Z" fill="#229ED9"/>
+            <path d="M5.42676 11.7583C9.09886 10.1581 11.5471 9.10385 12.7716 8.59546C16.2625 7.14589 16.9882 6.89326 17.4616 6.88484C17.5658 6.88299 17.7989 6.90884 17.9496 7.03058C18.0768 7.13337 18.1118 7.27218 18.1284 7.36932C18.1451 7.46646 18.1658 7.68784 18.1492 7.86064C17.9602 9.83151 17.1423 14.6547 16.7215 16.8804C16.5435 17.822 16.1963 18.1384 15.8601 18.1691C15.1298 18.2359 14.5746 17.6865 13.8675 17.2223C12.7623 16.4966 12.1365 16.0441 11.0622 15.3359C9.8203 14.5173 10.6253 14.0673 11.3323 13.3331C11.5172 13.141 14.7268 10.2225 14.789 9.95758C14.7967 9.92446 14.8038 9.80093 14.7303 9.73549C14.6568 9.67006 14.5488 9.69248 14.4705 9.71026C14.3596 9.73542 12.5939 10.9031 9.17354 13.2132C8.6723 13.5576 8.21856 13.7252 7.81236 13.7161C7.36444 13.7061 6.50298 13.4627 5.86178 13.2543C5.07548 12.9986 4.45032 12.8562 4.50466 12.422C4.53298 12.1958 4.84042 11.9686 5.42676 11.7583Z" fill="white"/>
+        </svg>
+        ELEVATE
+    </a>
+    <div class="hints">
+        <div class="hint">🇺🇿 <b>Click a number</b> for translation</div>
+        <div class="hint colloc-hint">🔍 <b>Highlighted phrases</b> are collocations</div>
+        <div class="hint">📖 <b>Click any word</b> for dictionary</div>
+    </div>
+</div>
+
+<div class="container">
+
+    <div class="article-header">
+        <h1>Worldly Wealth</h1>
+        <p class="subtitle">Can the future population of the world enjoy a comfortable lifestyle, with possessions, space and mobility, without crippling the environment?</p>
+    </div>
+
+    <div id="engPane" class="pane">
+        <p>
+            <span class="palabel">A</span>
+            <span class="sent" data-id="1"><span class="snum">1</span><span class="stext">The world's population is expected to stabilize at around nine billion.</span></span>
+            <span class="sent" data-id="2"><span class="snum">2</span><span class="stext">Will it be possible for nine billion people to have the lifestyle enjoyed today only by the wealthy?</span></span>
+            <span class="sent" data-id="3"><span class="snum">3</span><span class="stext">One school of thought says no: not only should the majority of the world's people resign themselves to poverty forever, but rich nations must also revert to simpler lifestyles in order to save the planet.</span></span>
+        </p>
+        <p>
+            <span class="palabel">B</span>
+            <span class="sent" data-id="4"><span class="snum">4</span><span class="stext">Admittedly, there may be political or social barriers to achieving a rich world.</span></span>
+            <span class="sent" data-id="5"><span class="snum">5</span><span class="stext">But in fact there seems to be no insuperable physical or ecological reason why nine billion people should not achieve a comfortable lifestyle, using technology only slightly more advanced than that which we now possess.</span></span>
+            <span class="sent" data-id="6"><span class="snum">6</span><span class="stext">In thinking about the future of civilization, we ought to start by asking what people want.</span></span>
+            <span class="sent" data-id="7"><span class="snum">7</span><span class="stext">The evidence demonstrates that as people get richer they want a greater range of personal technology, they want lots of room (preferably near or in natural surroundings) and they want greater speed in travel.</span></span>
+            <span class="sent" data-id="8"><span class="snum">8</span><span class="stext">More possessions, more space, more mobility.</span></span>
+        </p>
+        <p>
+            <span class="palabel">C</span>
+            <span class="sent" data-id="9"><span class="snum">9</span><span class="stext">In the developed world, the personal technologies of the wealthy, including telephones, washing machines and cars, have become necessities within a generation or two.</span></span>
+            <span class="sent" data-id="10"><span class="snum">10</span><span class="stext">Increasing productivity that results in decreasing costs for such goods has been responsible for the greatest gains in the standard of living, and there is every reason to believe that this will continue.</span></span>
+        </p>
+        <p>
+            <span class="palabel">D</span>
+            <span class="sent" data-id="11"><span class="snum">11</span><span class="stext">As affluence grows, the amount of energy and raw materials used for production of machinery will therefore escalate.</span></span>
+            <span class="sent" data-id="12"><span class="snum">12</span><span class="stext">But this need not mean an end to the machine age.</span></span>
+            <span class="sent" data-id="13"><span class="snum">13</span><span class="stext">Rather than being thrown away, materials from old machinery can be recycled by manufacturers.</span></span>
+            <span class="sent" data-id="14"><span class="snum">14</span><span class="stext">And long before all fossil fuels are exhausted, their rising prices may compel industrial society not only to become more energy efficient but also to find alternative energy sources sufficient for the demands of an advanced technological civilization nuclear fission, nuclear fusion, solar energy, chemical photosynthesis, geothermal, biomass or some yet unknown source of energy.</span></span>
+        </p>
+        <p>
+            <span class="palabel">E</span>
+            <span class="sent" data-id="15"><span class="snum">15</span><span class="stext">The growth of cities and suburbs is often seen as a threat to the environment.</span></span>
+            <span class="sent" data-id="16"><span class="snum">16</span><span class="stext">However, in fact the increasing amount of land consumed by agriculture is a far greater danger than urban sprawl.</span></span>
+            <span class="sent" data-id="17"><span class="snum">17</span><span class="stext">Stopping the growth of farms is the best way to preserve many of the world's remaining wild areas.</span></span>
+            <span class="sent" data-id="18"><span class="snum">18</span><span class="stext">But is a dramatic downsizing of farmland possible?</span></span>
+            <span class="sent" data-id="19"><span class="snum">19</span><span class="stext">Thanks to the growth of agricultural productivity, reforestation and ‘re-wilding’ has been under way in the industrial countries for generations.</span></span>
+            <span class="sent" data-id="20"><span class="snum">20</span><span class="stext">Since 1950 more land in the US has been set aside in parks than has been occupied by urban and suburban growth.</span></span>
+            <span class="sent" data-id="21"><span class="snum">21</span><span class="stext">And much of what was farmland in the nineteenth century is now forest again.</span></span>
+            <span class="sent" data-id="22"><span class="snum">22</span><span class="stext">Taking the best Iowa maize growers as the norm for world food productivity, it has been calculated that less than a tenth of present cropland could support a population of 10 billion.</span></span>
+        </p>
+        <p>
+            <span class="palabel">F</span>
+            <span class="sent" data-id="23"><span class="snum">23</span><span class="stext">In The Environment Game, a vision of a utopia that would be at once high-tech and environmentalist.</span></span>
+            <span class="sent" data-id="24"><span class="snum">24</span><span class="stext">Nigel Calder suggested that ‘nourishing but unpalatable primary food produced by industrial techniques - like yeast from petroleum may be fed to animals, so that we can continue to eat our customary meat, eggs, milk, butter, and cheese and so that people in underdeveloped countries can have adequate supplies of animal protein for the first time.'</span></span>
+        </p>
+        <p>
+            <span class="palabel">G</span>
+            <span class="sent" data-id="25"><span class="snum">25</span><span class="stext">In the long run, tissue-cloning techniques could be used to grow desired portions of meat by themselves.</span></span>
+            <span class="sent" data-id="26"><span class="snum">26</span><span class="stext">Once their DNA has been extracted to create cowless steaks and chickenless drumsticks, domesticated species of livestock, bred for millennia to be stupid or to have grotesquely enhanced traits, should be allowed to become extinct, except for a few specimens in zoos.</span></span>
+            <span class="sent" data-id="27"><span class="snum">27</span><span class="stext">However, game such as wild deer, rabbits and wild ducks will be ever more abundant as farms revert to wilderness, so this could supplement the laboratory-grown meat in the diets of tomorrow's affluent.</span></span>
+        </p>
+        <p>
+            <span class="palabel">H</span>
+            <span class="sent" data-id="28"><span class="snum">28</span><span class="stext">With rising personal incomes come rising expectations of mobility.</span></span>
+            <span class="sent" data-id="29"><span class="snum">29</span><span class="stext">This is another luxury of today’s rich that could become a necessity of tomorrow’s global population - particularly if its members choose to live widely dispersed in a post-agrarian wilderness.</span></span>
+            <span class="sent" data-id="30"><span class="snum">30</span><span class="stext">In his recent book Free Flight, James Fallows, a pilot as well as a writer, describes serious attempts by both state and private entrepreneurs in the USA to promote an ‘air taxi' system within the price range of today’s middle class and perhaps tomorrow’s global population.</span></span>
+        </p>
+        <p>
+            <span class="palabel">I</span>
+            <span class="sent" data-id="31"><span class="snum">31</span><span class="stext">Two of the chief obstacles to the science fiction fantasy of the personal plane or hover car are price and danger.</span></span>
+            <span class="sent" data-id="32"><span class="snum">32</span><span class="stext">While technological improvements are driving prices down, piloting an aircraft in three dimensions is still more difficult than driving a car in two, and pilot error causes more fatalities than driver error.</span></span>
+            <span class="sent" data-id="33"><span class="snum">33</span><span class="stext">But before long our aircraft and cars will be piloted by computers which are never tired or stressed.</span></span>
+        </p>
+        <p>
+            <span class="palabel">J</span>
+            <span class="sent" data-id="34"><span class="snum">34</span><span class="stext">So perhaps there are some grounds for optimism when viewing the future of civilization.</span></span>
+            <span class="sent" data-id="35"><span class="snum">35</span><span class="stext">With the help of technology, and without putting serious strains on the global environment, possessions, space and mobility can be achieved for all the projected population of the world.</span></span>
+        </p>
+    </div>
+
+    <div class="glossary-sec" id="glossarySec">
+        <h3>📚 Collocations & Key Phrases</h3>
+        <ul class="glossary-list" id="glossaryList">
+            <!-- Generated via JS -->
+        </ul>
+    </div>
+
+</div>
+
+<!-- Translation Popup -->
+<div id="trPopup"></div>
+
+<!-- Word Dictionary Popup -->
+<div id="wordPopup">
+    <div class="pop-head">
+        <div class="pop-word" id="popWord">word</div>
+        <div class="pop-phon" id="popPhon"></div>
+        <button class="pop-close" id="popClose" type="button" title="Close">×</button>
+    </div>
+    <div class="pop-body" id="popBody"></div>
+    <div class="pop-foot">
+        <button id="popSpeak" type="button">🔊 Pronounce</button>
+        <a id="popCam" href="#" target="_blank" rel="noopener">📖 Cambridge</a>
+    </div>
+</div>
+
+<script>
+/* ===== 1. Collocations Dictionary ===== */
+const collDefs = {
+    "crippling the environment": "Causing severe damage to the natural world.",
+    "resign themselves to poverty": "To accept that they will always be poor and stop trying to change it.",
+    "insuperable physical or ecological reason": "An obstacle related to nature or physical limits that cannot be overcome.",
+    "decreasing costs": "The reduction in the amount of money needed to produce or buy goods.",
+    "fossil fuels are exhausted": "When natural energy sources like coal, oil, and gas are completely used up.",
+    "alternative energy sources": "Different ways of getting energy, such as solar or wind power, instead of traditional fuels.",
+    "urban sprawl": "The rapid, uncontrolled spread of city development into surrounding countryside.",
+    "dramatic downsizing": "A sudden and significant reduction in size or amount.",
+    "tissue-cloning techniques": "Scientific methods used to create exact biological copies of living cells or tissues.",
+    "chief obstacles": "The main problems or barriers that prevent something from happening.",
+    "putting serious strains": "Placing a heavy burden or stressful demand on something."
+};
+
+/* Apply collocations and wrap them with data-phrase */
+(function highlightCollocations() {
+    const phrases = Object.keys(collDefs).sort((a, b) => b.length - a.length);
+    const stexts = document.querySelectorAll('.stext');
+
+    stexts.forEach(st => {
+        let html = st.innerHTML;
+        phrases.forEach(phrase => {
+            const regex = new RegExp(`\\b(${phrase})\\b`, 'gi');
+            html = html.replace(regex, `<span class="collocation" data-phrase="${phrase.toLowerCase()}">$1</span>`);
+        });
+        st.innerHTML = html;
+    });
+})();
+
+/* ===== 2. Tokenise English text into <span class="word"> ===== */
+(function tokeniseEnglish() {
+    const root = document.getElementById('engPane');
+    const stexts = root.querySelectorAll('.stext');
+    const WORD_RE = /([A-Za-z]+(?:['’][A-Za-z]+)*)/g;
+
+    stexts.forEach(st => {
+        const walker = document.createTreeWalker(st, NodeFilter.SHOW_TEXT, null);
+        const textNodes = [];
+        let n;
+        while ((n = walker.nextNode())) textNodes.push(n);
+
+        textNodes.forEach(node => {
+            const text = node.textContent;
+            if (!WORD_RE.test(text)) return;
+            WORD_RE.lastIndex = 0;
+
+            const frag = document.createDocumentFragment();
+            let last = 0;
+            let m;
+            while ((m = WORD_RE.exec(text)) !== null) {
+                if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+                const span = document.createElement('span');
+                span.className = 'word';
+                span.textContent = m[0];
+                frag.appendChild(span);
+                last = m.index + m[0].length;
+            }
+            if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+            node.parentNode.replaceChild(frag, node);
+        });
+    });
+})();
+
+/* ===== 3. Number the Collocations and Generate Glossary ===== */
+(function generateGlossary() {
+    const allCollocs = document.querySelectorAll('.collocation');
+    const glossaryList = document.getElementById('glossaryList');
+    const seen = {};
+    let counter = 1;
+
+    allCollocs.forEach(el => {
+        const phrase = el.getAttribute('data-phrase');
+
+        if (!seen[phrase]) {
+            seen[phrase] = counter++;
+            const li = document.createElement('li');
+            li.innerHTML = `<span class="g-num">[${seen[phrase]}]</span> <span class="g-phrase">${phrase}</span> — ${collDefs[phrase]}`;
+            glossaryList.appendChild(li);
+        }
+
+        const sup = document.createElement('sup');
+        sup.className = 'c-num';
+        sup.textContent = `[${seen[phrase]}]`;
+        el.appendChild(sup);
+    });
+})();
+
+/* ===== 4. Uzbek Translations Map ===== */
+const translations = {
+    "1": "Dunyo aholisi taxminan to'qqiz milliardga borib barqarorlashishi kutilmoqda.",
+    "2": "To'qqiz milliard kishining bugungi kunda faqat badavlat kishilarga xos bo'lgan turmush tarziga ega bo'lishi mumkin bo'ladimi?",
+    "3": "Bir fikr oqimi shunday deydi: nafaqat dunyo aholisining ko'p qismi qashshoqlikka butunlay rozi bo'lishi kerak, balki sayyorani saqlab qolish uchun boy millatlar ham oddiyroq turmush tarziga qaytishlari shart.",
+    "4": "Tan olish kerakki, boy dunyoga erishishda siyosiy yoki ijtimoiy to'siqlar bo'lishi mumkin.",
+    "5": "Ammo aslida to'qqiz milliard kishi bizda hozir mavjud bo'lganidan birozgina ilg'or texnologiyalardan foydalanib, qulay turmush tarziga erisha olmasligi uchun yengib bo'lmas jismoniy yoki ekologik sabab yo'qdek ko'rinadi.",
+    "6": "Sivilizatsiyaning kelajagi haqida o'ylaganda, biz odamlar nimani xohlashini so'rashdan boshlashimiz kerak.",
+    "7": "Dalillar shuni ko'rsatadiki, odamlar boyib borgan sari ular shaxsiy texnologiyalarning kengroq spektrini xohlashadi, ko'proq joyni (yaxshisi tabiiy muhitga yaqin yoki uning ichida) xohlashadi va sayohatlarda yuqoriroq tezlikni xohlashadi.",
+    "8": "Ko'proq mol-mulk, ko'proq joy, ko'proq harakatchanlik.",
+    "9": "Rivojlangan dunyoda boylarning shaxsiy texnologiyalari, jumladan telefonlar, kir yuvish mashinalari va avtomobillar bir yoki ikki avlod ichida ehtiyojga aylandi.",
+    "10": "Bunday tovarlar narxining pasayishiga olib keladigan mehnat unumdorligining oshishi turmush darajasidagi eng katta yutuqlarga sabab bo'ldi va buning davom etishiga ishonish uchun barcha asoslar mavjud.",
+    "11": "Farovonlik o'sishi bilan mashinasozlik ishlab chiqarish uchun sarflanadigan energiya va xom ashyo miqdori ham ortib boradi.",
+    "12": "Ammo bu mashinalar asrining tugashini anglatishi shart emas.",
+    "13": "Eski mashinalardan olingan materiallar tashlab yuborilish o'rniga, ishlab chiqaruvchilar tomonidan qayta ishlanishi mumkin.",
+    "14": "Va barcha qazilma yoqilg'ilar tugashidan ancha oldin, ularning o'sib borayotgan narxlari sanoat jamiyatini nafaqat energiya tejamkor bo'lishga, balki ilg'or texnologik sivilizatsiya talablari uchun yetarli bo'lgan muqobil energiya manbalarini (yadro bo'linishi, yadroviy termoyadroviy reaksiya, quyosh energiyasi, kimyoviy fotosintez, geotermal, biomassa yoki hali noma'lum bo'lgan ba'zi energiya manbalarini) topishga majbur qilishi mumkin.",
+    "15": "Shaharlar va shahar atrofidagi hududlarning o'sishi ko'pincha atrof-muhitga tahdid sifatida ko'riladi.",
+    "16": "Biroq, aslida qishloq xo'jaligi tomonidan o'zlashtirilayotgan yerlar miqdorining oshishi shaharlarning kengayishidan ko'ra kattaroq xavfdir.",
+    "17": "Fermer xo'jaliklarining o'sishini to'xtatish dunyodagi qolgan ko'plab yovvoyi hududlarni saqlab qolishning eng yaxshi usulidir.",
+    "18": "Ammo ekin maydonlarini keskin qisqartirish mumkinmi?",
+    "19": "Qishloq xo'jaligi hosildorligining o'sishi tufayli sanoatlashgan mamlakatlarda bir necha avlodlardan beri o'rmonlarni qayta tiklash va 'yovvoyi tabiatga qaytarish' jarayonlari olib borilmoqda.",
+    "20": "1950 yildan beri AQShda shahar va shahar atrofidagi hududlarning o'sishi egallaganidan ko'ra ko'proq yerlar bog'lar uchun ajratilgan.",
+    "21": "Va o'n to'qqizinchi asrda ekin maydonlari bo'lgan yerlarning katta qismi hozir yana o'rmonga aylangan.",
+    "22": "Ayyova shtatidagi eng yaxshi makkajo'xori yetishtiruvchilarni dunyo oziq-ovqat unumdorligi me'yori sifatida olib qaralsa, hozirgi ekin maydonlarining o'ndan biridan kamrog'i 10 milliard aholini boqa olishi mumkinligi hisoblab chiqilgan.",
+    "23": "Bir vaqtning o'zida ham yuqori texnologiyali, ham atrof-muhitni muhofaza qiluvchi utopiya tasviri tushirilgan 'The Environment Game' asarida.",
+    "24": "Nayjel Kalderning ta'kidlashicha, 'sanoat usullari bilan ishlab chiqarilgan to'yimli, lekin mazasiz birlamchi oziq-ovqat - masalan, neftdan olinadigan xamirturush - hayvonlarga berilishi mumkin, shunda biz odatiy go'sht, tuxum, sut, sariyog' va pishloqni iste'mol qilishda davom eta olamiz va shu tariqa qoloq mamlakatlardagi odamlar birinchi marta hayvon oqsili bilan yetarlicha ta'minlanishlari mumkin.'",
+    "25": "Uzoq muddatda to'qimalarni klonlash texnologiyalaridan kerakli go'sht bo'laklarini o'stirish uchun foydalanish mumkin.",
+    "26": "Sigirsiz steyklar va tovuqsiz sonlarni yaratish uchun ularning DNKsi ajratib olingandan so'ng, ming yillar davomida ahmoq bo'lish yoki g'alati tarzda kuchaytirilgan xususiyatlarga ega bo'lish uchun ko'paytirilgan xonakilashtirilgan chorva turlari, hayvonot bog'laridagi bir nechta namunalardan tashqari, qirilib ketishiga ruxsat berilishi kerak.",
+    "27": "Biroq, fermalar yovvoyi tabiatga aylanib borar ekan, yovvoyi bug'u, quyonlar va yovvoyi o'rdaklar kabi o'ljalar yanada ko'payadi, shuning uchun bu ertangi kunning boy odamlari ratsionidagi laboratoriyada o'stirilgan go'shtni to'ldirishi mumkin.",
+    "28": "Shaxsiy daromadlarning o'sishi bilan birga harakatchanlikka bo'lgan umidlar ham ortib boradi.",
+    "29": "Bu bugungi boylarning ertangi kun global aholisi uchun ehtiyojga aylanishi mumkin bo'lgan yana bir dabdabasidir - ayniqsa uning a'zolari agrar davrdan keyingi yovvoyi tabiatda keng tarqalib yashashni tanlasa.",
+    "30": "Yaqinda yozgan 'Free Flight' (Erkin Parvoz) kitobida uchuvchi va yozuvchi Jeyms Fallous AQShdagi davlat va xususiy tadbirkorlarning bugungi kun o'rta sinfi va balki ertangi kun global aholisining narx oralig'ida bo'lgan 'havo taksisi' tizimini joriy etishga qaratilgan jiddiy urinishlarini tasvirlaydi.",
+    "31": "Shaxsiy samolyot yoki havo avtomobilining ilmiy-fantastik xayolidagi ikkita asosiy to'siq - bu narx va xavf.",
+    "32": "Texnologik yutuqlar narxlarni pasaytirayotgan bo'lsa-da, samolyotni uch o'lchamda boshqarish mashinani ikki o'lchamda boshqarishdan ko'ra qiyinroq va uchuvchining xatosi haydovchining xatosidan ko'ra ko'proq o'limga olib keladi.",
+    "33": "Ammo ko'p o'tmay bizning samolyotlarimiz va mashinalarimiz hech qachon charchamaydigan yoki stressga tushmaydigan kompyuterlar tomonidan boshqariladi.",
+    "34": "Shunday qilib, sivilizatsiyaning kelajagiga qaraganda optimizm uchun ba'zi asoslar bor bo'lishi mumkin.",
+    "35": "Texnologiya yordamida va global atrof-muhitga jiddiy bosim (yuk) o'tkazmasdan, dunyoning barcha kutilayotgan aholisi uchun mol-mulk, makon va harakatchanlikka erishish mumkin."
+};
+
+const trPopup = document.getElementById('trPopup');
+let activeTr = null;
+
+document.addEventListener('click', e => {
+    if (e.target.classList.contains('snum')) {
+        const numEl = e.target;
+        const sentId = numEl.closest('.sent').dataset.id;
+
+        if (activeTr === numEl) {
+            trPopup.classList.remove('show');
+            numEl.classList.remove('active');
+            activeTr = null;
+            return;
+        }
+
+        if (activeTr) activeTr.classList.remove('active');
+        activeTr = numEl;
+        numEl.classList.add('active');
+
+        trPopup.textContent = translations[sentId];
+        trPopup.classList.add('show');
+
+        const rect = numEl.getBoundingClientRect();
+        const sx = window.scrollX || window.pageXOffset;
+        const sy = window.scrollY || window.pageYOffset;
+
+        trPopup.style.left = (rect.left + sx - 10) + 'px';
+        trPopup.style.top = (rect.bottom + sy + 10) + 'px';
+
+        e.stopPropagation();
+    } else {
+        if (!trPopup.contains(e.target)) {
+            trPopup.classList.remove('show');
+            if (activeTr) activeTr.classList.remove('active');
+            activeTr = null;
+        }
+    }
+});
+
+/* ===== 5. Word Lookup Dictionary Popup ===== */
+(function wordLookup() {
+    const popup = document.getElementById('wordPopup');
+    const popWord = document.getElementById('popWord');
+    const popPhon = document.getElementById('popPhon');
+    const popBody = document.getElementById('popBody');
+    const popClose = document.getElementById('popClose');
+    const popSpeak = document.getElementById('popSpeak');
+    const popCam = document.getElementById('popCam');
+    let activeWordEl = null;
+    let currentWord = '';
+    const cache = {};
+
+    function closePopup() {
+        popup.classList.remove('show');
+        if (activeWordEl) activeWordEl.classList.remove('active');
+        activeWordEl = null;
+        currentWord = '';
+    }
+
+    function positionPopup(target) {
+        const rect = target.getBoundingClientRect();
+        const popupW = 340;
+        const popupH = 380;
+        const sx = window.scrollX || window.pageXOffset;
+        const sy = window.scrollY || window.pageYOffset;
+        let left = rect.left + sx + (rect.width / 2) - (popupW / 2);
+        let top = rect.bottom + sy + 8;
+
+        const maxLeft = sx + window.innerWidth - popupW - 10;
+        const minLeft = sx + 10;
+        if (left > maxLeft) left = maxLeft;
+        if (left < minLeft) left = minLeft;
+
+        if (rect.bottom + popupH + 20 > window.innerHeight) {
+            top = rect.top + sy - popupH - 8;
+            if (top < sy + 10) top = sy + 10;
+        }
+        popup.style.left = left + 'px';
+        popup.style.top = top + 'px';
+    }
+
+    function renderEntries(entries) {
+        const first = entries[0] || {};
+        const phons = (first.phonetics || []).filter(p => p && p.text);
+        popPhon.textContent = phons.length ? phons[0].text : '';
+        popBody.innerHTML = '';
+        const meanings = (first.meanings || []).slice(0, 3);
+        if (!meanings.length) {
+            popBody.innerHTML = '<div class="pop-empty">No definitions found.</div>';
+            return;
+        }
+        meanings.forEach(m => {
+            const pos = document.createElement('div');
+            pos.className = 'pop-pos';
+            pos.textContent = m.partOfSpeech || '';
+            popBody.appendChild(pos);
+            const ol = document.createElement('ol');
+            ol.style.margin = '0';
+            ol.style.paddingLeft = '20px';
+            (m.definitions || []).slice(0, 3).forEach(d => {
+                const li = document.createElement('li');
+                li.className = 'pop-def';
+                li.textContent = d.definition || '';
+                ol.appendChild(li);
+            });
+            popBody.appendChild(ol);
+        });
+    }
+
+    function lookup(word) {
+        const key = word.toLowerCase();
+        popWord.textContent = word;
+        popPhon.textContent = '';
+        popBody.innerHTML = '<div class="pop-loading">Loading…</div>';
+
+        popCam.href = 'https://dictionary.cambridge.org/dictionary/english/' + encodeURIComponent(key);
+
+        if (cache[key]) { renderEntries(cache[key]); return; }
+
+        fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(key))
+            .then(r => { if (!r.ok) throw new Error('not found'); return r.json(); })
+            .then(data => { cache[key] = data; renderEntries(data); })
+            .catch(() => {
+                popBody.innerHTML = '<div class="pop-empty">No dictionary entry found for "' + word + '". Try the Cambridge link below.</div>';
+            });
+    }
+
+    document.addEventListener('click', e => {
+        const w = e.target.closest('.word');
+        if (w) {
+            if (activeWordEl) activeWordEl.classList.remove('active');
+            activeWordEl = w;
+            w.classList.add('active');
+            currentWord = w.textContent;
+            lookup(currentWord);
+            popup.classList.add('show');
+            positionPopup(w);
+            e.stopPropagation();
+            return;
+        }
+        if (popup.classList.contains('show') && !popup.contains(e.target)) {
+            closePopup();
+        }
+    });
+
+    popClose.addEventListener('click', closePopup);
+    popSpeak.addEventListener('click', () => {
+        if (!currentWord || !window.speechSynthesis) return;
+        try {
+            const u = new SpeechSynthesisUtterance(currentWord);
+            u.lang = 'en-US'; u.rate = 0.95;
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(u);
+        } catch (err) {}
+    });
+
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closePopup(); });
+})();
+</script>
+</body>
+</html>

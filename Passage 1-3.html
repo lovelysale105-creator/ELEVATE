@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CDI IELTS Reading Test - Footprints in the muds of time</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Modern, clean styles for the test interface */
+        body { margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; overflow: hidden; background-color: #f4f9fd; color: #333; }
+        .test-wrapper { display: flex; flex-direction: column; height: 100vh; }
+        .test-container { display: flex; flex: 1; overflow: hidden; }
+
+        /* Header styles */
+        .header { background-color: #ffffff; border-bottom: 1px solid #e0e0e0; padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05); }
+        .header__logo a { text-decoration: none; color: #007bff; font-weight: bold; display: inline-flex; align-items: center; gap: 8px; font-size: 1.1rem; }
+        .header__timer { font-size: 1.3rem; font-weight: bold; color: #007bff; background-color: #e9f5ff; padding: 8px 20px; border-radius: 25px; border: 1px solid #d0eaff; transition: all 0.3s ease; }
+        .header__icons { display: flex; gap: 20px; }
+        .header__icon { font-size: 1.3rem; color: #555; cursor: pointer; transition: color 0.3s; }
+        .header__icon:hover { color: #007bff; }
+
+        /* Section Rubric */
+        .sectionRubric { margin: 1.5em; width: calc(100% - 3em); border-radius: 8px; padding: 1em 1.5em; background: white; border: 1px solid #d0eaff; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); }
+        .sectionRubric h2, .sectionRubric p { margin: 0; }
+        .sectionRubric h2 { font-size: 1.2rem; margin-bottom: 0.5em; color: #007bff; }
+
+        /* Container & Passage Styles */
+        .passage-container { width: 48%; height: 100%; overflow-y: auto; padding: 25px; box-sizing: border-box; background-color: #fcfdfe; position: relative; user-select: text; line-height: 1.7; font-size: 1.05rem;}
+        .questions-container { flex: 1; overflow-y: auto; padding: 25px; box-sizing: border-box; background-color: #f4f9fd; user-select: text; }
+        .passage-container p { margin-bottom: 20px; }
+
+        /* Image placeholder styling */
+        .diagram-box { margin: 20px 0; padding: 15px; background: #e9ecef; border: 1px dashed #adb5bd; text-align: center; font-style: italic; color: #6c757d; border-radius: 8px; font-size: 0.95rem;}
+
+        /* Highlight tool styles */
+        .highlight { position: relative; border-radius: 3px; padding: 0 2px; margin: 0 -2px; }
+        .highlight.yellow { background-color: rgba(255, 255, 0, 0.4); }
+        .highlight.green { background-color: rgba(0, 255, 0, 0.4); }
+        .highlight.pink { background-color: rgba(255, 105, 180, 0.4); }
+        .highlight.blue { background-color: rgba(0, 191, 255, 0.4); }
+        .highlight-toolbar { position: fixed; background: white; border: 1px solid #ccc; border-radius: 6px; box-shadow: 0 3px 6px rgba(0,0,0,0.15); display: none; z-index: 1000; padding: 8px; transform: translate(-50%, -100%); margin-top: -8px; }
+        .highlight-toolbar button { background: none; border: none; width: 28px; height: 28px; cursor: pointer; margin: 0 3px; border-radius: 4px; transition: background 0.3s; }
+        .highlight-toolbar button:hover { background: #e9f5ff; }
+        .highlight-toolbar button.remove { color: #ff0000; }
+        .highlight-color { width: 24px; height: 24px; border-radius: 50%; display: inline-block; margin: 0 3px; cursor: pointer; border: 1px solid #ccc; transition: transform 0.3s; }
+        .highlight-color:hover { transform: scale(1.1); }
+        .highlight-color.yellow { background-color: #ffff00; }
+        .highlight-color.green { background-color: #00ff00; }
+        .highlight-color.pink { background-color: #ff69b4; }
+        .highlight-color.blue { background-color: #00bfff; }
+
+        /* Divider styling */
+        .divider { width: 12px; background: #e0e0e0; cursor: col-resize; position: relative; transition: background 0.3s; }
+        .divider:hover { background: #ccc; }
+        .divider-handle { width: 5px; height: 50px; background: #888; border-radius: 3px; position: absolute; top: 50%; left: 3.5px; transform: translateY(-50%); }
+
+        /* Question Box Styling */
+        .question { margin-bottom: 35px; background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+        .question-rubric { margin-bottom: 20px; font-weight: bold; border-bottom: 1px solid #eee; padding-bottom: 12px; }
+        
+        /* Multiple Choice / YNNG Options */
+        .question-options { list-style-type: none; padding: 0; margin-top: 10px; }
+        .mcq-option { display: flex; align-items: center; margin: 8px 0; padding: 10px; border-radius: 6px; transition: background 0.3s; background: #f8f9fa; }
+        .mcq-option:hover { background: #e9f5ff; }
+        .mcq-option input[type="radio"] { margin-right: 12px; transform: scale(1.2); cursor: pointer; }
+        .mcq-option label { cursor: pointer; font-size: 1.05rem; width: 100%; font-weight: bold; color: #007bff;}
+        .q-text { font-size: 1.05rem; margin-bottom: 5px; display: block; font-weight: 500;}
+        .q-num { font-weight: bold; color: #007bff; background: #e9f5ff; padding: 2px 8px; border-radius: 10px; font-size: 0.9em; margin-right: 6px;}
+
+        /* Summary Completion (Text Inputs) */
+        .summary-container { padding: 25px; background: #f8f9fa; border-radius: 8px; border: 1px solid #e0e0e0; font-size: 1.05rem; line-height: 2.2;}
+        .summary-input { border: none; border-bottom: 2px solid #007bff; background: transparent; width: 150px; font-size: 1.05rem; font-weight: bold; text-align: center; color: #333; padding: 2px 5px; margin: 0 5px; transition: background 0.3s; }
+        .summary-input:focus { outline: none; background-color: #e9f5ff; }
+
+        /* Footer & Navigation */
+        .footer { background: #f8f9fa; border-top: 1px solid #e0e0e0; padding: 12px; }
+        .nav-row { display: flex; align-items: center; justify-content: space-between; }
+        .footer__questionWrapper { display: flex; align-items: center; }
+        .footer__questionNo { background: none; border: none; padding: 6px 12px; cursor: pointer; font-weight: bold; color: #007bff; }
+        .footer__subquestionWrapper { display: flex; flex-wrap: wrap; margin-left: 12px; }
+
+        .subQuestion { width: 35px; height: 35px; border-radius: 50%; border: 1px solid #ccc; background: #f8f9fa; margin: 3px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #555; transition: all 0.2s ease-in-out; }
+        .subQuestion:hover { transform: scale(1.1); border-color: #007bff; background: #e9f5ff; }
+        .subQuestion.active { background: #007bff; color: white; border-color: #007bff; font-weight: bold; }
+        .subQuestion.attempted { background: #007bff; color: white; }
+
+        .footer__deliverButton { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: background-color 0.3s; }
+        .footer__deliverButton:hover { background-color: #0056b3; }
+
+        /* Modal Styles */
+        .submission-modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0,0,0,0.8); z-index: 2000; justify-content: center; align-items: center; }
+        .submission-content { background-color: white; width: 80%; max-width: 850px; border-radius: 12px; padding: 35px; box-shadow: 0 10px 35px rgba(0,0,0,0.5); max-height: 85vh; overflow-y: auto; }
+        .submission-content h2 { margin-top: 0; color: #007bff; border-bottom: 2px solid #007bff; padding-bottom: 12px; }
+        .answers-section { margin-top: 25px; }
+        .answer-item { padding: 12px; margin-bottom: 10px; border-radius: 6px; border-left: 5px solid #ddd; background-color: #f9f9f9; }
+        .answer-item.correct { border-left-color: #28a745; background-color: #e9f7ef; }
+        .answer-item.incorrect { border-left-color: #dc3545; background-color: #f8d7da; }
+        .answer-text { font-weight: bold; }
+        .correct-answer { color: #28a745; margin-left: 12px; font-weight: normal;}
+        .incorrect-answer { color: #dc3545; margin-left: 12px; font-weight: normal;}
+        .answer-status { float: right; margin-left: 18px; font-weight: bold;}
+        .correct-status { color: #28a745; }
+        .incorrect-status { color: #dc3545; }
+        .submission-buttons { margin-top: 30px; text-align: right; clear: both; }
+        .submission-buttons button { padding: 10px 20px; margin-left: 12px; border-radius: 6px; cursor: pointer; font-weight: bold; background: #007bff; color: white; border: none; transition: background 0.3s; }
+        .submission-buttons button:hover { background: #0056b3; }
+        
+        .score-display { text-align: center; margin-bottom: 25px; }
+        .score-number { font-size: 3.5rem; font-weight: bold; color: #007bff; margin: 12px 0; }
+        .score-total { font-size: 1.6rem; color: #666; }
+        .band-score { font-size: 2.2rem; font-weight: bold; color: #007bff; margin: 12px 0; }
+        
+        .correct-highlight { background-color: rgba(40, 167, 69, 0.25) !important; border: 1px solid #28a745; }
+        .incorrect-highlight { background-color: rgba(220, 53, 69, 0.25) !important; border: 1px solid #dc3545;}
+        .summary-feedback { display: inline-block; margin-left: 12px; font-size: 14px; font-weight: normal;}
+        .summary-feedback.incorrect { color: #dc3545; }
+    </style>
+</head>
+<body>
+    <div class="test-wrapper">
+        <header class="header">
+            <div class="header__logo">
+                <a href="https://t.me/Elovate_hub" target="_blank">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="#007bff" style="vertical-align: middle; margin-right: 6px;"><path d="M11.944 0A12 12 0 1 0 24 12.088 12.013 12.013 0 0 0 11.944 0ZM16.9 7.672l-1.9 8.947c-.143.636-.526.79-.938.492l-2.67-1.968-1.287 1.24c-.143.142-.263.262-.54.262l.192-2.717 4.947-4.47c.215-.191-.047-.298-.334-.107l-6.116 3.85-2.633-.823c-.573-.18-.585-.573.12-.85l10.29-3.966c.477-.177.893.107.738.85Z"/></svg> ELEVATE
+                </a>
+            </div>
+            <div class="header__timer" id="testTimer">20:00</div>
+        </header>
+
+        <div class="sectionRubric" id="sectionRubric">
+            <h2>Reading Passage 1</h2>
+            <p>You should spend about 20 minutes on Questions 1-13, which are based on Reading Passage 1 below.</p>
+        </div>
+
+        <div class="test-container">
+            <div class="passage-container" id="passage-container">
+                <div class="highlight-toolbar" id="highlightToolbar">
+                    <button class="highlight-color yellow" data-color="yellow" title="Yellow highlight"></button>
+                    <button class="highlight-color green" data-color="green" title="Green highlight"></button>
+                    <button class="highlight-color pink" data-color="pink" title="Pink highlight"></button>
+                    <button class="highlight-color blue" data-color="blue" title="Blue highlight"></button>
+                    <button class="remove" title="Remove highlight"><i class="fas fa-times"></i></button>
+                </div>
+
+                <div id="passageContent">
+                    <h2 style="text-align: center;">Footprints in the muds of time</h2>
+                    <h3 style="text-align: center; font-weight: normal; font-style: italic; color: #555;">The dinosaurs may have risen to power in as little as 10,000 years ...</h3>
+
+                    <p>Everybody knows that the dinosaurs became extinct as a result of a large asteroid; something big hit the Earth 65 million years ago and, when the dust had fallen, so had the great reptiles. There is thus a nice, if ironic, symmetry in the idea that a similar impact brought about the dinosaurs' rise. That is the thesis proposed by Paul Olsen of Columbia University.</p>
+
+                    <div class="diagram-box">
+                        
+                    </div>
+
+                    <p>Dinosaurs first appear in the fossil record 230 million years ago, during the Triassic period. But they were mostly small, and they shared the Earth with lots of other sorts of reptile. It was in the subsequent Jurassic period, which began 202 million years ago, that they overran the planet and turned into the monsters realistically depicted in modern books and movies. Dr Olsen and his colleagues are not the first to suggest that the dinosaurs inherited the Earth as the result of an asteroid strike. But they are the first to show that the takeover did, indeed, happen in a geological eye blink.</p>
+
+                    <p>Dinosaur skeletons are rare. Dinosaur footprints are, however, surprisingly abundant. And the size of the prints is as good an indication of the size of the beasts as are the skeletons themselves. Dr Olsen and his colleagues therefore concentrated on prints, not bones. The prints in question were made in Eastern North America, a part of the world then full of rift valleys similar to those in East Africa today. Like the modern African rift valleys, the Triassic/Jurassic American ones contained lakes, and these lakes grew and shrank at regular intervals because of climatic changes. Rocks from this place and period can be dated to within a few thousand years. As a bonus, squishy lake-edge sediments are just the things for recording the tracks of passing animals.</p>
+
+                    <div class="diagram-box">
+                        
+                    </div>
+
+                    <p>By dividing the labour between them, the research team were able to study such tracks at 80 sites and look at 18 so-called 'ichnotaxa'. These are recognisable types of footprint that cannot be matched precisely within the species of animal that left them. But they can be matched with a general sort of animal, and thus act as an indicator of the fate of that group, even when there are no bones to tell the story.</p>
+
+                    <p>Their findings show that five of the ichnotaxa disappear before the end of the Triassic, and four march confidently across the boundary into the Jurassic. Six, however, vanish at the boundary, or only just splutter across it; and three appear from nowhere, almost as soon as the Jurassic begins.</p>
+
+                    <p>That boundary itself is suggestive. The first geological indication of the impact that killed the dinosaurs was an unusually high level of iridium in rocks at the end of the Cretaceous period, when the beasts disappear from the fossil record. Iridium is normally rare at the Earth's surface, but it is more abundant in meteorites. When people began to believe the impact theory, they started looking for other Cretaceous-end anomalies. One that turned up was a surprising abundance of fern spores in rocks just above the boundary layer – a phenomenon known as 'fern spike'.</p>
+
+                    <div class="diagram-box">
+                        
+                    </div>
+
+                    <p>That matched the theory nicely. Many modern ferns are opportunists. They cannot compete against plants with leaves, but if a piece of land is cleared by, say, a volcanic eruption, they are often the first things to set up shop there. An asteroid strike would have scoured much of the Earth of its vegetable cover, and provided a paradise for ferns. A fern spike in the rocks is thus a good indication that something terrible has happened.</p>
+
+                    <p>The surprises are how rapidly the new ichnotaxa appeared and how quickly they increased in size. Dr Olsen and his colleagues suggest that the explanation for this may be a phenomenon called ecological release. This is seen today when reptiles (which in modern times tend to be small creatures) reach islands where they face no competitors. The most spectacular example is on the Indonesian island of Komodo, where local lizards have grown so large that they are often referred to as dragons. The dinosaurs, in other words, could flourish only when the competition had been knocked out.</p>
+
+                    <div class="diagram-box">
+                        
+                    </div>
+
+                    <p>That leaves the question of where the impact happened. No large hole in the Earth's crust seems to be 202 million years old. It may, of course, have been overlooked. Old craters are eroded and buried, and not always easy to find. Alternatively, it may have vanished. Although continental crust is more or less permanent, the ocean floor is constantly recycled by the tectonic processes that bring about continental drift. There is no ocean floor left that is more than 200 million years old, so a crater that formed in the ocean would have been swallowed up by now.</p>
+
+                    <div class="diagram-box">
+                        
+                    </div>
+
+                    <p>There is a third possibility, however. This is that the crater is known, but has been misdated. The Manicouagan 'structure', a crater in Quebec, is thought to be 214 million years old. It is huge - some 100 kilometres across and seems to be the largest of between three and five craters that formed within a few hours of each other as the lumps of disintegrated comet hit the Earth one by one. Such an impact would surely have had a perceptible effect on the world, but the rocks from 214 million years ago do not record one. It is possible, therefore, that Manicouagan has been misdated. That will be the next thing to check.</p>
+                    
+                    <div class="diagram-box">
+                        
+                    </div>
+                </div>
+            </div>
+
+            <div class="divider" id="divider"><div class="divider-handle"></div></div>
+
+            <div class="questions-container" id="questions-container">
+                
+                <div class="question">
+                    <div class="question-rubric">
+                        <h3>Questions 1-6</h3>
+                        <p>Do the following statements agree with the claims of the writer in Reading Passage 1?</p>
+                        <p>Choose <strong>YES</strong>, <strong>NO</strong>, or <strong>NOT GIVEN</strong>.</p>
+                    </div>
+
+                    <div class="question-content">
+                        <div class="question-item" style="margin-bottom: 25px;">
+                            <span class="q-text"><span class="q-num">1</span> There is still doubt about the theory that an asteroid strike killed the dinosaurs.</span>
+                            <ul class="question-options">
+                                <li class="mcq-option"><input type="radio" name="q1" id="q1-yes" value="YES"><label for="q1-yes">YES</label></li>
+                                <li class="mcq-option"><input type="radio" name="q1" id="q1-no" value="NO"><label for="q1-no">NO</label></li>
+                                <li class="mcq-option"><input type="radio" name="q1" id="q1-ng" value="NOT GIVEN"><label for="q1-ng">NOT GIVEN</label></li>
+                            </ul>
+                        </div>
+                        <div class="question-item" style="margin-bottom: 25px;">
+                            <span class="q-text"><span class="q-num">2</span> Books and the cinema have exaggerated the size of dinosaurs.</span>
+                            <ul class="question-options">
+                                <li class="mcq-option"><input type="radio" name="q2" id="q2-yes" value="YES"><label for="q2-yes">YES</label></li>
+                                <li class="mcq-option"><input type="radio" name="q2" id="q2-no" value="NO"><label for="q2-no">NO</label></li>
+                                <li class="mcq-option"><input type="radio" name="q2" id="q2-ng" value="NOT GIVEN"><label for="q2-ng">NOT GIVEN</label></li>
+                            </ul>
+                        </div>
+                        <div class="question-item" style="margin-bottom: 25px;">
+                            <span class="q-text"><span class="q-num">3</span> Other scientists have rejected Olsen's idea of a sudden dinosaur occupation of the Earth.</span>
+                            <ul class="question-options">
+                                <li class="mcq-option"><input type="radio" name="q3" id="q3-yes" value="YES"><label for="q3-yes">YES</label></li>
+                                <li class="mcq-option"><input type="radio" name="q3" id="q3-no" value="NO"><label for="q3-no">NO</label></li>
+                                <li class="mcq-option"><input type="radio" name="q3" id="q3-ng" value="NOT GIVEN"><label for="q3-ng">NOT GIVEN</label></li>
+                            </ul>
+                        </div>
+                        <div class="question-item" style="margin-bottom: 25px;">
+                            <span class="q-text"><span class="q-num">4</span> Dinosaur footprints are found more frequently than dinosaur skeletons.</span>
+                            <ul class="question-options">
+                                <li class="mcq-option"><input type="radio" name="q4" id="q4-yes" value="YES"><label for="q4-yes">YES</label></li>
+                                <li class="mcq-option"><input type="radio" name="q4" id="q4-no" value="NO"><label for="q4-no">NO</label></li>
+                                <li class="mcq-option"><input type="radio" name="q4" id="q4-ng" value="NOT GIVEN"><label for="q4-ng">NOT GIVEN</label></li>
+                            </ul>
+                        </div>
+                        <div class="question-item" style="margin-bottom: 25px;">
+                            <span class="q-text"><span class="q-num">5</span> Ichnotaxa offer an exact identification of a dinosaur species.</span>
+                            <ul class="question-options">
+                                <li class="mcq-option"><input type="radio" name="q5" id="q5-yes" value="YES"><label for="q5-yes">YES</label></li>
+                                <li class="mcq-option"><input type="radio" name="q5" id="q5-no" value="NO"><label for="q5-no">NO</label></li>
+                                <li class="mcq-option"><input type="radio" name="q5" id="q5-ng" value="NOT GIVEN"><label for="q5-ng">NOT GIVEN</label></li>
+                            </ul>
+                        </div>
+                        <div class="question-item" style="margin-bottom: 25px;">
+                            <span class="q-text"><span class="q-num">6</span> There is evidence that some groups of dinosaur survived from the Triassic period into the Jurassic period.</span>
+                            <ul class="question-options">
+                                <li class="mcq-option"><input type="radio" name="q6" id="q6-yes" value="YES"><label for="q6-yes">YES</label></li>
+                                <li class="mcq-option"><input type="radio" name="q6" id="q6-no" value="NO"><label for="q6-no">NO</label></li>
+                                <li class="mcq-option"><input type="radio" name="q6" id="q6-ng" value="NOT GIVEN"><label for="q6-ng">NOT GIVEN</label></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="question">
+                    <div class="question-rubric">
+                        <h3>Questions 7-13</h3>
+                        <p>Complete the summary below.</p>
+                        <p>Choose <strong>NO MORE THAN THREE WORDS</strong> from the passage for each answer.</p>
+                    </div>
+
+                    <div class="question-content">
+                        <div class="summary-container">
+                            Dr Olsen's group believe that the sudden increase in the size of dinosaurs may have been due to something known as <span class="q-num">7</span> <input type="text" id="q7" class="summary-input">. A current example of this can be found on Komodo Island in Indonesia, where some of the lizards are commonly called <span class="q-num">8</span> <input type="text" id="q8" class="summary-input"> because of their size. Apparently, they have grown this big because they do not have any <span class="q-num">9</span> <input type="text" id="q9" class="summary-input">. 
+                            <br><br>
+                            The asteroid strike that may have cleared the way for dinosaurs to become the dominant group probably occurred 202 million years ago. According to the writer, there are three possible reasons why we have not found a large hole in the Earth's crust dating back 202 million years. First, it may have been <span class="q-num">10</span> <input type="text" id="q10" class="summary-input"> by scientists, because craters are easily covered up. Or, it could have <span class="q-num">11</span> <input type="text" id="q11" class="summary-input">; for example, if the hole had been in the ocean, it would no longer exist because of the <span class="q-num">12</span> <input type="text" id="q12" class="summary-input"> that produce continental drift. Thirdly, the hole could still exist but have been <span class="q-num">13</span> <input type="text" id="q13" class="summary-input">.
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <footer class="footer">
+            <nav class="nav-row perScorableItem" aria-label="Questions">
+                <div class="footer__questionWrapper selected multiple" role="tablist">
+                    <button role="tab" class="footer__questionNo" tabindex="-1">
+                        <span>
+                            <span aria-hidden="true" class="section-prefix">Questions </span>
+                            <span class="sectionNr" aria-hidden="true">1-13</span>
+                        </span>
+                    </button>
+                    <div class="footer__subquestionWrapper">
+                        </div>
+                </div>
+                <button id="deliver-button" aria-label="Review your answers" class="footer__deliverButton">
+                    <i class="fas fa-check"></i> Submit
+                </button>
+            </nav>
+        </footer>
+    </div>
+
+    <div class="submission-modal" id="submissionModal">
+        <div class="submission-content">
+            <h2 id="submissionTitle">Test Results</h2>
+            <div class="score-display">
+                <div>Your Score:</div>
+                <div class="score-number" id="userScore">0</div>
+                <div class="score-total">out of 13</div>
+                <div class="band-score" id="bandScore">Band: 0.0</div>
+            </div>
+            
+            <div class="answers-section">
+                <h3>Your Answers:</h3>
+                <div id="answersList"></div>
+            </div>
+
+            <div class="submission-buttons">
+                <button class="confirm" id="closeSubmission">Close & Review</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Correct answers definitions
+        const correctAnswers = {
+            1: "NO", 2: "NO", 3: "NOT GIVEN", 4: "YES", 5: "NO", 6: "YES",
+            7: "ecological release", 8: "dragons", 9: "competitors",
+            10: "overlooked", 11: "vanished", 12: "tectonic processes", 13: "misdated"
+        };
+        const totalQuestions = 13; 
+
+        // Build Footer Navigation Buttons
+        const subQuestionWrapper = document.querySelector('.footer__subquestionWrapper');
+        for (let i = 1; i <= 13; i++) {
+            const button = document.createElement('button');
+            button.className = 'subQuestion';
+            button.dataset.ordernumber = i;
+            button.innerHTML = `<span class="sr-only">Question ${i}</span><span aria-hidden="true">${i}</span>`;
+            subQuestionWrapper.appendChild(button);
+        }
+
+        // SubQuestion Footer Navigation Scrolling
+        document.querySelectorAll('.subQuestion').forEach(button => {
+            button.addEventListener('click', function() {
+                document.querySelectorAll('.subQuestion.active').forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+
+                const qNum = parseInt(this.dataset.ordernumber);
+                let targetBlock = (qNum <= 6) ? 0 : 1;
+                document.querySelectorAll('.question')[targetBlock].scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
+        // Event listener for Attempted state marking
+        document.querySelectorAll('input[type="radio"]').forEach(input => {
+            input.addEventListener('change', function() {
+                const qNum = this.name.replace('q', '');
+                const qBtn = document.querySelector(`.subQuestion[data-ordernumber="${qNum}"]`);
+                if (qBtn) qBtn.classList.add('attempted');
+            });
+        });
+
+        document.querySelectorAll('.summary-input').forEach(inp => {
+            inp.addEventListener('input', function() {
+                const qNum = this.id.replace('q', '');
+                const qBtn = document.querySelector(`.subQuestion[data-ordernumber="${qNum}"]`);
+                if(this.value.trim() !== "") qBtn.classList.add('attempted');
+                else qBtn.classList.remove('attempted');
+            });
+        });
+
+        // Resizer Logic (Split Pane)
+        const divider = document.getElementById('divider');
+        const passageContainer = document.getElementById('passage-container');
+        let isDragging = false;
+        
+        divider.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            document.body.style.cursor = 'col-resize';
+            const startX = e.clientX;
+            const startPassageWidth = passageContainer.offsetWidth;
+
+            function onMouseMove(e) {
+                if (!isDragging) return;
+                const newWidth = startPassageWidth + e.clientX - startX;
+                const containerWidth = document.querySelector('.test-container').offsetWidth;
+                if (newWidth > containerWidth * 0.25 && newWidth < containerWidth * 0.75) {
+                    passageContainer.style.width = `${newWidth}px`;
+                }
+            }
+            function onMouseUp() {
+                isDragging = false;
+                document.body.style.cursor = '';
+                document.removeEventListener('mousemove', onMouseMove);
+                document.removeEventListener('mouseup', onMouseUp);
+            }
+            document.addEventListener('mousemove', onMouseMove);
+            document.addEventListener('mouseup', onMouseUp);
+        });
+
+        // Timer Logic
+        let timeLeft = 1200; // 20 minutes
+        let testSubmitted = false;
+        const timerElement = document.getElementById('testTimer');
+        
+        const timerInterval = setInterval(() => {
+            if (testSubmitted || timeLeft <= 0) {
+                if(timeLeft <= 0 && !testSubmitted) evaluateAndShowModal();
+                return;
+            }
+            timeLeft--;
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            if (timeLeft < 300) timerElement.style.color = '#ff0000';
+        }, 1000);
+
+        // Highlighting Logic
+        const highlightToolbar = document.getElementById('highlightToolbar');
+        function handleTextSelection(e) {
+            if (testSubmitted || highlightToolbar.contains(e.target)) return;
+            const selection = window.getSelection();
+            
+            if (selection.toString().trim().length > 0) {
+                const range = selection.getRangeAt(0);
+                const contentAreas = document.querySelectorAll('#passageContent, .question-content');
+                if (!Array.from(contentAreas).some(area => area.contains(range.commonAncestorContainer))) {
+                    highlightToolbar.style.display = 'none'; return;
+                }
+                const rangeRect = range.getBoundingClientRect();
+                highlightToolbar.style.display = 'flex';
+                highlightToolbar.style.top = `${rangeRect.top + window.scrollY - 40}px`;
+                highlightToolbar.style.left = `${rangeRect.left + window.scrollX + (rangeRect.width / 2)}px`;
+            } else { 
+                highlightToolbar.style.display = 'none'; 
+            }
+        }
+        
+        document.addEventListener('mouseup', handleTextSelection);
+        document.addEventListener('mousedown', (e) => {
+            if (!highlightToolbar.contains(e.target) && window.getSelection().toString().length === 0) {
+                 highlightToolbar.style.display = 'none';
+            }
+        });
+
+        document.querySelectorAll('.highlight-color').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const selection = window.getSelection();
+                if (selection.rangeCount > 0) {
+                    const range = selection.getRangeAt(0);
+                    const span = document.createElement('span');
+                    span.className = `highlight ${btn.dataset.color}`;
+                    try { range.surroundContents(span); } catch (err) {}
+                    selection.removeAllRanges();
+                    highlightToolbar.style.display = 'none';
+                }
+            });
+        });
+        
+        document.querySelector('.highlight-toolbar .remove').addEventListener('click', () => {
+            const selection = window.getSelection();
+            if (selection.rangeCount > 0) {
+                const node = selection.getRangeAt(0).commonAncestorContainer;
+                const container = node.nodeType === 3 ? node.parentNode : node;
+                if (container.classList && container.classList.contains('highlight')) {
+                    const parent = container.parentNode;
+                    while (container.firstChild) parent.insertBefore(container.firstChild, container);
+                    parent.removeChild(container);
+                }
+                selection.removeAllRanges(); 
+                highlightToolbar.style.display = 'none';
+            }
+        });
+
+        // Submission & Grading Logic
+        let userAnswers = {};
+        
+        function evaluateAndShowModal() {
+            testSubmitted = true;
+            clearInterval(timerInterval);
+            document.querySelectorAll('input').forEach(i => i.disabled = true);
+            document.getElementById('deliver-button').disabled = true;
+
+            let score = 0;
+            const answersList = document.getElementById('answersList');
+            answersList.innerHTML = '';
+
+            for (let i = 1; i <= 13; i++) {
+                let userAnswerText = 'Not answered';
+                let isCorrect = false;
+                let correctAnswerText = correctAnswers[i];
+
+                if (i <= 6) { // Y/N/NG
+                    const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                    userAnswerText = selected ? selected.value : 'Not answered';
+                    isCorrect = (userAnswerText === correctAnswerText);
+                } else { // Text inputs
+                    userAnswerText = document.getElementById('q'+i).value.trim();
+                    isCorrect = (userAnswerText.toLowerCase() === correctAnswerText.toLowerCase());
+                }
+
+                userAnswers[i] = { text: userAnswerText, isCorrect: isCorrect };
+                if (isCorrect) score++;
+
+                const answerItem = document.createElement('div');
+                answerItem.className = `answer-item ${isCorrect ? 'correct' : 'incorrect'}`;
+                answerItem.innerHTML = `
+                    <div class="answer-text">Question ${i}: ${userAnswerText || "Not answered"}</div>
+                    <span class="${isCorrect ? 'correct-answer' : 'incorrect-answer'}">(Correct: ${correctAnswerText})</span>
+                    <span class="answer-status ${isCorrect ? 'correct-status' : 'incorrect-status'}">${isCorrect ? '✓' : '✗'}</span>
+                `;
+                answersList.appendChild(answerItem);
+            }
+
+            document.getElementById('userScore').textContent = score;
+            
+            // Standard IELTS Reading band score approximation (out of 13 is scaled)
+            let bandScore = 4.0;
+            if (score >= 13) bandScore = 9.0;
+            else if (score >= 12) bandScore = 8.5;
+            else if (score >= 11) bandScore = 8.0;
+            else if (score >= 10) bandScore = 7.5;
+            else if (score >= 9) bandScore = 7.0;
+            else if (score >= 8) bandScore = 6.5;
+            else if (score >= 7) bandScore = 6.0;
+            else if (score >= 6) bandScore = 5.5;
+            else if (score >= 5) bandScore = 5.0;
+            else if (score >= 4) bandScore = 4.5;
+            
+            document.getElementById('bandScore').textContent = `Band: ${bandScore.toFixed(1)}`;
+            document.getElementById('submissionModal').style.display = 'flex';
+        }
+
+        document.getElementById('deliver-button').addEventListener('click', () => {
+            if (confirm('Are you sure you want to submit your test?')) {
+                evaluateAndShowModal();
+            }
+        });
+
+        document.getElementById('closeSubmission').addEventListener('click', () => {
+            document.getElementById('submissionModal').style.display = 'none';
+            
+            // Highlight answers in DOM
+            for(let i=1; i<=6; i++) {
+                const uAns = userAnswers[i].text;
+                const cAns = correctAnswers[i];
+                if (uAns !== cAns && uAns !== 'Not answered') {
+                    const el = document.querySelector(`input[name="q${i}"][value="${uAns}"]`);
+                    if(el) el.closest('li').classList.add('incorrect-highlight');
+                }
+                const cEl = document.querySelector(`input[name="q${i}"][value="${cAns}"]`);
+                if (cEl) cEl.closest('li').classList.add('correct-highlight');
+            }
+            
+            for(let i=7; i<=13; i++) {
+                let el = document.getElementById('q'+i);
+                if(userAnswers[i].isCorrect) {
+                    el.style.borderColor = '#28a745'; el.style.backgroundColor = '#e9f7ef';
+                } else {
+                    el.style.borderColor = '#dc3545'; el.style.backgroundColor = '#f8d7da';
+                    let corr = document.createElement('span');
+                    corr.className = 'summary-feedback incorrect';
+                    corr.innerHTML = `<strong>✗ Correct: ${correctAnswers[i]}</strong>`;
+                    el.parentNode.insertBefore(corr, el.nextSibling);
+                }
+            }
+        });
+    });
+</script>
+</body>
+</html>

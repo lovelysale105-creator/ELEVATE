@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IELTS Reading Test - The Humble Tomato</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; overflow: hidden; background-color: #f4f9fd; color: #333; }
+        .test-wrapper { display: flex; flex-direction: column; height: 100vh; }
+        .test-container { display: flex; flex: 1; overflow: hidden; }
+        
+        /* Header */
+        .header { background-color: #ffffff; border-bottom: 1px solid #e0e0e0; padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05); }
+        .header__logo a { text-decoration: none; color: #e74c3c; font-weight: bold; display: inline-flex; align-items: center; gap: 8px; font-size: 1.2rem; }
+        .header__timer { font-size: 1.3rem; font-weight: bold; color: #e74c3c; background-color: #fdedec; padding: 8px 20px; border-radius: 25px; border: 1px solid #fadbd8; }
+        
+        .sectionRubric { margin: 1em 1.5em; border-radius: 8px; padding: 1em 1.5em; background: white; border: 1px solid #fadbd8; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); }
+        .sectionRubric h2 { font-size: 1.3rem; margin: 0 0 0.5em 0; color: #c0392b; }
+        .sectionRubric p { margin: 0; font-size: 1.05rem; }
+        
+        /* Passage & Questions Areas */
+        .passage-container { width: 50%; height: 100%; overflow-y: auto; padding: 25px 35px; box-sizing: border-box; background-color: #fcfdfe; position: relative; line-height: 1.8; font-size: 1.1rem;}
+        .questions-container { flex: 1; height: 100%; overflow-y: auto; padding: 25px; box-sizing: border-box; background-color: #f4f9fd; }
+        
+        /* Top Bar */
+        .tools-bar { position: sticky; top: 0; background: rgba(255,255,255,0.95); padding: 10px 15px; border-bottom: 2px solid #eee; display: flex; gap: 10px; z-index: 100; margin-bottom: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); align-items: center; justify-content: flex-start;}
+        .channel-link { text-decoration: none; color: #0088cc; font-weight: bold; font-size: 1.05rem; display: inline-flex; align-items: center; gap: 8px; padding: 8px 15px; border-radius: 6px; border: 1px solid #0088cc; transition: all 0.2s; }
+        .channel-link:hover { background: #e6f5fc; color: #006699; }
+        .highlighted-text { background-color: #fcf3cf; border-radius: 3px; padding: 0 2px; }
+
+        /* Floating Highlight Popup */
+        .highlight-popup { display: none; position: absolute; z-index: 500; background: #fff; border: 1px solid #ddd; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.18); padding: 6px 8px; gap: 6px; align-items: center; }
+        .highlight-popup.visible { display: flex; }
+        .highlight-popup button { background: none; border: none; cursor: pointer; padding: 6px 10px; border-radius: 5px; font-size: 0.95rem; display: flex; align-items: center; gap: 5px; transition: background 0.2s; color: #555; }
+        .highlight-popup button:hover { background: #f0f0f0; }
+        .highlight-popup .popup-highlight-btn { color: #d35400; }
+        .highlight-popup .popup-highlight-btn:hover { background: #fcf3cf; }
+        .highlight-popup .popup-remove-btn { color: #c0392b; }
+        .highlight-popup .popup-remove-btn:hover { background: #fdedec; }
+
+        .paragraph-marker { font-weight: bold; font-size: 1.2rem; color: #c0392b; margin-right: 8px; background: #fdedec; padding: 2px 8px; border-radius: 4px;}
+        
+        /* Divider */
+        .divider { width: 10px; background: #e0e0e0; cursor: col-resize; position: relative; transition: background 0.3s; z-index: 10;}
+        .divider:hover { background: #c0c0c0; }
+        .divider-handle { width: 4px; height: 40px; background: #888; border-radius: 2px; position: absolute; top: 50%; left: 3px; transform: translateY(-50%); }
+        
+        /* Question Styles */
+        .question-block { margin-bottom: 35px; background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+        .question-rubric { margin-bottom: 20px; font-weight: bold; border-bottom: 2px solid #f0f0f0; padding-bottom: 12px; font-size: 1.1rem;}
+        .question-item { margin-bottom: 20px; }
+        .q-text { font-size: 1.05rem; margin-bottom: 10px; display: block; font-weight: 500;}
+        .q-num { font-weight: bold; color: #c0392b; background: #fdedec; padding: 3px 10px; border-radius: 12px; font-size: 0.95em; margin-right: 8px; }
+        
+        /* Options Lists */
+        .options-list { list-style-type: none; padding: 0; margin: 0; }
+        .option-item { display: flex; align-items: center; margin: 8px 0; padding: 10px 15px; border-radius: 6px; background: #f8f9fa; transition: background 0.2s; border: 1px solid transparent;}
+        .option-item:hover { background: #fdedec; border-color: #fadbd8;}
+        .option-item input[type="radio"] { margin-right: 12px; transform: scale(1.3); cursor: pointer; }
+        .option-item label { cursor: pointer; font-size: 1.05rem; width: 100%; display: block;}
+        
+        /* Inline Options */
+        .inline-options { display: flex; flex-wrap: wrap; gap: 10px; }
+        .inline-options .option-item { flex: 0 1 auto; padding: 8px 15px; justify-content: center; }
+        .inline-options .option-item label { width: auto; font-weight: bold; }
+        
+        /* People List Box */
+        .people-list { background: #fdfdfd; border: 1px solid #e0e0e0; padding: 15px 20px; border-radius: 8px; margin-bottom: 20px; }
+        .people-list h4 { margin-top: 0; margin-bottom: 10px; color: #c0392b; }
+        .people-list ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .people-list li { font-size: 1.05rem; }
+        
+        /* Fill-in-the-blank text inputs */
+        .summary-text { line-height: 2.2; font-size: 1.1rem; background: #fdfdfd; padding: 25px; border: 1px solid #eee; border-radius: 8px;}
+        .summary-input { width: 140px; border: none; border-bottom: 2px dashed #c0392b; background: transparent; font-size: 1.1rem; text-align: center; outline: none; font-weight: bold; color: #c0392b; margin: 0 5px; padding: 2px 5px; transition: all 0.3s; }
+        .summary-input:focus { border-bottom: 2px solid #922b21; background: #fdedec; }
+        
+        /* Footer */
+        .footer { background: #f8f9fa; border-top: 1px solid #e0e0e0; padding: 15px 25px; display: flex; justify-content: flex-end; }
+        .btn-submit { background: #c0392b; color: white; border: none; padding: 12px 30px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 1.1rem; transition: background-color 0.3s; }
+        .btn-submit:hover { background-color: #922b21; }
+        
+        /* Modal */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0,0,0,0.8); z-index: 2000; justify-content: center; align-items: center; }
+        .modal-content { background-color: white; width: 90%; max-width: 800px; border-radius: 12px; padding: 40px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); max-height: 85vh; overflow-y: auto; }
+        .modal-header { color: #c0392b; border-bottom: 2px solid #eee; padding-bottom: 15px; margin-bottom: 25px; margin-top: 0;}
+        .score-box { text-align: center; margin-bottom: 30px; padding: 20px; background: #f8f9fa; border-radius: 8px;}
+        .score-text { font-size: 3rem; font-weight: bold; color: #c0392b; margin: 10px 0; }
+        .answer-row { display: flex; padding: 12px; margin-bottom: 8px; border-radius: 6px; border-left: 5px solid #ddd; background: #f9f9f9; align-items: center;}
+        .answer-row.correct { border-left-color: #28a745; background-color: #e9f7ef; }
+        .answer-row.incorrect { border-left-color: #dc3545; background-color: #f8d7da; }
+        .ans-num { font-weight: bold; width: 120px; }
+        .ans-user { flex: 1; }
+        .ans-correct { flex: 1; color: #28a745; }
+        .ans-icon { width: 30px; text-align: center; font-size: 1.2rem;}
+        .answer-row.correct .ans-icon { color: #28a745; }
+        .answer-row.incorrect .ans-icon { color: #dc3545; }
+        .btn-close { background: #6c757d; color: white; border: none; padding: 10px 25px; border-radius: 6px; cursor: pointer; font-weight: bold; float: right; margin-top: 20px;}
+        .btn-close:hover { background: #5a6268; }
+    </style>
+</head>
+<body>
+    <!-- Floating Highlight Popup -->
+    <div class="highlight-popup" id="highlightPopup">
+        <button class="popup-highlight-btn" id="popupHighlightBtn"><i class="fas fa-highlighter"></i> Highlight</button>
+        <button class="popup-remove-btn" id="popupRemoveBtn"><i class="fas fa-eraser"></i> Remove</button>
+    </div>
+
+    <div class="test-wrapper">
+        <header class="header">
+            <div class="header__logo">
+                <a href="#" target="_blank"><i class="fas fa-leaf"></i> IELTS Prep Center</a>
+            </div>
+            <div class="header__timer" id="testTimer">00:00</div>
+        </header>
+
+        <div class="sectionRubric">
+            <h2>Reading Passage 2</h2>
+            <p>You should spend about 20 minutes on Questions 14-26, which are based on Reading Passage 2 below.</p>
+        </div>
+
+        <div class="test-container">
+            <div class="passage-container" id="passage-container">
+                <div class="tools-bar">
+                    <a class="channel-link" href="https://t.me/Elovate_hub" target="_blank">
+                        <i class="fab fa-telegram"></i> ELEVATE
+                    </a>
+                </div>
+
+                <h2 style="text-align: center; color: #2c3e50;">The Constant Evolution of the Humble Tomato</h2>
+                <h4 style="text-align: center; color: #7f8c8d; font-style: italic; margin-bottom: 30px;">
+                    Heirloom tomatoes - varieties that have been passed down through several generations of a family because they are thought to have a particularly good flavor – are really no more 'natural' than the varieties available in grocery stores. New studies promise to restore their lost, healthy genes.
+                </h4>
+                
+                <div id="passage-text">
+                    <p><span class="paragraph-marker">A</span> Famous for their taste, color and organic appearance, heirloom tomatoes are favorites of gardeners and advocates of locally grown foods. The tomato enthusiast might conclude that, given the immense varieties, heirlooms must have a more diverse and superior set of genes than the tomatoes available in grocery stores, those ordinary hybrid varieties such as cherry and plum. However, their seeming diversity is only skin-deep: heirlooms are actually feeble and inbred – the defective product of breeding experiments that began hundreds of years ago, and exploded thanks to enthusiastic backyard gardeners. 'The irony of all this,' says Steven Tanksley, a geneticist at Cornell University, 'is all that diversity of heirlooms can be accounted for by a handful of genes. There're probably no more than 10 mutant genes that create the diversity of heirlooms you see.' But rather than simply proving that the myth about the heirloom's diversity is wrong, Tanksley's deconstruction of the tomato genome, along with work by others, is showing how a small berry-like fruit from the Andes became one of the world's top crops.</p>
+                    
+                    <p><span class="paragraph-marker">B</span> The cultivated tomato is a member of the nightshade family that includes New World crops such as the potato, which spread around the globe after Christopher Columbus brought them back to Spain in the 15th century. But whereas scientists have uncovered a wealth of archaeological evidence on early farming practices in the New World, the record is blank when it comes to the tomato. The modern tomato seems to have its origins in the Andes in South America, and may have been domesticated in Vera Cruz, Mexico. Primitive varieties still grow throughout the Americas. All told, botanists call as many as 13 species 'tomatoes', and consider an additional four to be closely related.</p>
+                    
+                    <p><span class="paragraph-marker">C</span> One might assume that one of these known wild species became today's cultivated crop, but that's not the case; the Mother Tomato has never been found. The closest relative is the currant tomato which, based on genetic comparisons, split from today's tomato some 1.4 million years ago. So researchers like Tanksley have to work backward, crossing tomato varieties and species in order to understand how various genes influence shape and size. Once isolated, Tanksley later inserts those genes into other tomato varieties to make his case with a dramatic transformation.</p>
+                    
+                    <p><span class="paragraph-marker">D</span> Tanksley concludes from his analyses that in their effort to make bigger, tastier and faster-growing fruit, our ancestors ultimately exploited just 30 mutations out of the tomato's 35,000 genes. Most of these genes have only small effects on tomato size and shape, but recently Tanksley and his colleagues reported that they found a gene that increases fruit size by 50 percent. It was probably the most important event in domestication. The first written record of tomatoes – from Spain in the 1500s – confirms that this mutation, which enlarges tomatoes by producing compartments known as locules, existed back in the same yellow tomatoes that gave Italians the word pomodoro, or golden apple. Besides size, tomato farmers also selected for shape. To discover those genes, Esther van der Knaap, a Tanksley alumnus now at The Ohio State University, took a gene from one heirloom tomato and inserted it into a wild relative. She observed that, as a result, the tiny fruits became shaped like pears.</p>
+                    
+                    <p><span class="paragraph-marker">E</span> The selection of these traits has, however, affected the heirloom's hardiness. They often suffer from infections that cause the fruit to crack, split and otherwise rot quickly. Wild plants must continuously evolve to fend off such infections, points out Roger Chetelat of the Tomato Genetics Resource Center at the University of California. But in their quest for size, shape and flavor, humans have inadvertently eliminated defensive genes. As a result, most possess only a single disease-resistant gene. Chetelat elaborates that heirlooms' taste may have less to do with their genes than with the productivity of the plant and the growing environment. Any plant that produces only two fruits, as heirlooms sometimes do, is highly likely to produce juicier, sweeter and more flavorful fruit than varieties that produce 100, as commercial types do. In addition, heirlooms are sold ripened on the vine, a certain way to get tastier results than allowing them to mature on the shelf. This means breeders feel confident that getting germ-beating genes back into heirlooms won't harm the desirable aspects of the fruit. Modern breeding has resuscitated grocery store tomatoes with an influx of wild genes; in the past 50 years, as many as 40 disease-resistant genes have been bred back into commercial crops.</p>
+                    
+                    <p><span class="paragraph-marker">F</span> In 1996 a tomato breeder and former Tanksley student named Doug Heath began a favorite project. After 12 years of traditional breeding with the help of molecular markers, he created a new multi-colored tomato less prone to cracking and also endowed with 12 disease-resistant genes. The original heirloom plant, Heath explains, had defective flowers, which is one reason why it produced only two fruits compared with the 30 he gets from his new variety. He claims he is also able to maintain a comparable flavor and sugar profile even on productive plants. The heirloom's defects are, after all, just an accident of a narrow breeding strategy left over from the very beginning of genetic modification.</p>
+                </div>
+            </div>
+
+            <div class="divider" id="divider"><div class="divider-handle"></div></div>
+
+            <div class="questions-container" id="questions-container">
+                
+                <div class="question-block">
+                    <div class="question-rubric">
+                        Questions 14 - 17<br>
+                        <span style="font-weight: normal; font-size: 0.95em;">
+                            Reading Passage 2 has six paragraphs, A-F.<br>
+                            Which paragraph contains the following information?<br>
+                            Choose the correct letter, <strong>A-F</strong>.
+                        </span>
+                    </div>
+                    
+                    <script>
+                        const generateOptionsAF = (qNum) => {
+                            const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+                            let html = `<ul class="options-list inline-options">`;
+                            letters.forEach(l => {
+                                html += `<li class="option-item"><input type="radio" name="q${qNum}" id="q${qNum}-${l}" value="${l}"><label for="q${qNum}-${l}">${l}</label></li>`;
+                            });
+                            html += `</ul>`;
+                            return html;
+                        };
+                    </script>
+
+                    <div class="question-item">
+                        <span class="q-text"><span class="q-num">14</span> an explanation of research aimed at restoring the health of the heirloom tomato</span>
+                        <script>document.write(generateOptionsAF(14));</script>
+                    </div>
+                    <div class="question-item">
+                        <span class="q-text"><span class="q-num">15</span> a reference to a false belief about the heirloom tomato</span>
+                        <script>document.write(generateOptionsAF(15));</script>
+                    </div>
+                    <div class="question-item">
+                        <span class="q-text"><span class="q-num">16</span> a description of the flavour of the heirloom tomato</span>
+                        <script>document.write(generateOptionsAF(16));</script>
+                    </div>
+                    <div class="question-item">
+                        <span class="q-text"><span class="q-num">17</span> a reference to a single gene that significantly improves the cultivation of tomatoes</span>
+                        <script>document.write(generateOptionsAF(17));</script>
+                    </div>
+                </div>
+
+                <div class="question-block">
+                    <div class="question-rubric">
+                        Questions 18 - 21<br>
+                        <span style="font-weight: normal; font-size: 0.95em;">
+                            Look at the following statements (Questions 18-21) and the list of researchers below.<br>
+                            Match each statement with the correct researcher, <strong>A, B, C or D</strong>.<br>
+                        </span>
+                    </div>
+
+                    <div class="people-list">
+                        <h4>List of Researchers</h4>
+                        <ul>
+                            <li><strong>A</strong> Steven Tanksley</li>
+                            <li><strong>B</strong> Esther van der Knaap</li>
+                            <li><strong>C</strong> Roger Chetelat</li>
+                            <li><strong>D</strong> Doug Heath</li>
+                        </ul>
+                    </div>
+
+                    <script>
+                        const generateOptionsAD = (qNum) => {
+                            const letters = ['A', 'B', 'C', 'D'];
+                            let html = `<ul class="options-list inline-options">`;
+                            letters.forEach(l => {
+                                html += `<li class="option-item"><input type="radio" name="q${qNum}" id="q${qNum}-${l}" value="${l}"><label for="q${qNum}-${l}">${l}</label></li>`;
+                            });
+                            html += `</ul>`;
+                            return html;
+                        };
+                    </script>
+
+                    <div class="question-item">
+                        <span class="q-text"><span class="q-num">18</span> The transplanting of certain genes into tomatoes can change their shape.</span>
+                        <script>document.write(generateOptionsAD(18));</script>
+                    </div>
+                    <div class="question-item">
+                        <span class="q-text"><span class="q-num">19</span> The flavour of the heirloom tomato is largely dependent on actual yield and cultivation.</span>
+                        <script>document.write(generateOptionsAD(19));</script>
+                    </div>
+                    <div class="question-item">
+                        <span class="q-text"><span class="q-num">20</span> A new type of tomato can be produced that is stronger than the original heirloom tomato yet equally sweet and flavoursome.</span>
+                        <script>document.write(generateOptionsAD(20));</script>
+                    </div>
+                    <div class="question-item">
+                        <span class="q-text"><span class="q-num">21</span> The wide variety of heirloom tomatoes is due to only a small number of genes.</span>
+                        <script>document.write(generateOptionsAD(21));</script>
+                    </div>
+                </div>
+
+                <div class="question-block">
+                    <div class="question-rubric">
+                        Questions 22 - 26<br>
+                        <span style="font-weight: normal; font-size: 0.95em;">
+                            Complete the sentences below.<br>
+                            Choose <strong>ONE WORD ONLY</strong> from the passage for each answer.
+                        </span>
+                    </div>
+                    
+                    <div class="summary-text">
+                        <div class="question-item">
+                            <span class="q-num">22</span> There is little information on the origin of the tomato despite the existence of <input type="text" class="summary-input" id="q22" autocomplete="off" spellcheck="false"> data on the growing of other New World crops.
+                        </div>
+                        <div class="question-item">
+                            <span class="q-num">23</span> Although it is uncertain, the tomato is thought to have first grown in the <input type="text" class="summary-input" id="q23" autocomplete="off" spellcheck="false"> .
+                        </div>
+                        <div class="question-item">
+                            <span class="q-num">24</span> In regard to genetic similarities, the <input type="text" class="summary-input" id="q24" autocomplete="off" spellcheck="false"> tomato is the nearest to the earliest type of tomato.
+                        </div>
+                        <div class="question-item">
+                            <span class="q-num">25</span> A genetic <input type="text" class="summary-input" id="q25" autocomplete="off" spellcheck="false"> which is evident in pomodoro produced larger tomatoes.
+                        </div>
+                        <div class="question-item">
+                            <span class="q-num">26</span> <input type="text" class="summary-input" id="q26" autocomplete="off" spellcheck="false"> are a problem for heirloom tomatoes because they frequently lead to damage and deterioration.
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        
+        <footer class="footer">
+            <button class="btn-submit" onclick="submitTest()"><i class="fas fa-check-circle"></i> Submit Answers</button>
+        </footer>
+    </div>
+
+    <div class="modal-overlay" id="resultsModal">
+        <div class="modal-content">
+            <h2 class="modal-header">Test Results</h2>
+            <div class="score-box">
+                <div>Your Score</div>
+                <div class="score-text"><span id="userScore">0</span> / 13</div>
+            </div>
+            <h3>Answer Review</h3>
+            <div id="answersList"></div>
+            <button class="btn-close" onclick="document.getElementById('resultsModal').style.display='none'">Close Review</button>
+        </div>
+    </div>
+
+    <script>
+        // --- Highlighter Logic (Auto-popup on selection) ---
+        const highlightPopup = document.getElementById('highlightPopup');
+        const popupHighlightBtn = document.getElementById('popupHighlightBtn');
+        const popupRemoveBtn = document.getElementById('popupRemoveBtn');
+        let savedRange = null;
+
+        function isInHighlightableArea(node) {
+            const passageDiv = document.getElementById('passage-text');
+            const questionsDiv = document.getElementById('questions-container');
+            return (passageDiv && passageDiv.contains(node)) || (questionsDiv && questionsDiv.contains(node));
+        }
+
+        function showPopupAtSelection() {
+            const selection = window.getSelection();
+            if (!selection.rangeCount || selection.isCollapsed) {
+                highlightPopup.classList.remove('visible');
+                return;
+            }
+
+            // Only show popup if selection is in passage or questions area
+            if (!isInHighlightableArea(selection.anchorNode) || !isInHighlightableArea(selection.focusNode)) {
+                highlightPopup.classList.remove('visible');
+                return;
+            }
+
+            // Don't show popup if selection is inside an input or on a radio/button
+            const activeEl = document.activeElement;
+            if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'BUTTON')) {
+                highlightPopup.classList.remove('visible');
+                return;
+            }
+
+            const range = selection.getRangeAt(0);
+            savedRange = range.cloneRange();
+            const rect = range.getBoundingClientRect();
+
+            // Position popup above the selection
+            highlightPopup.style.left = `${rect.left + window.scrollX + (rect.width / 2) - 80}px`;
+            highlightPopup.style.top = `${rect.top + window.scrollY - 48}px`;
+            highlightPopup.classList.add('visible');
+        }
+
+        // Listen for mouse-up anywhere in the document to detect text selection
+        document.addEventListener('mouseup', (e) => {
+            // Small delay to let the browser finalize the selection
+            setTimeout(() => {
+                // Don't trigger if clicking inside the popup itself
+                if (highlightPopup.contains(e.target)) return;
+                showPopupAtSelection();
+            }, 10);
+        });
+
+        // Hide popup when clicking elsewhere (and nothing is selected)
+        document.addEventListener('mousedown', (e) => {
+            if (!highlightPopup.contains(e.target)) {
+                highlightPopup.classList.remove('visible');
+            }
+        });
+
+        // Highlight button in popup
+        popupHighlightBtn.addEventListener('mousedown', (e) => {
+            e.preventDefault(); // prevent the selection from being lost
+        });
+        popupHighlightBtn.addEventListener('click', () => {
+            if (!savedRange) return;
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(savedRange);
+            applyHighlight();
+            highlightPopup.classList.remove('visible');
+            savedRange = null;
+        });
+
+        // Remove highlights button in popup
+        popupRemoveBtn.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+        });
+        popupRemoveBtn.addEventListener('click', () => {
+            if (!savedRange) return;
+            removeHighlightsInRange(savedRange);
+            highlightPopup.classList.remove('visible');
+            window.getSelection().removeAllRanges();
+            savedRange = null;
+        });
+
+        function applyHighlight() {
+            const selection = window.getSelection();
+            if (!selection.rangeCount || selection.isCollapsed) return;
+
+            if (!isInHighlightableArea(selection.anchorNode) || !isInHighlightableArea(selection.focusNode)) {
+                return;
+            }
+
+            const range = selection.getRangeAt(0);
+            const span = document.createElement('span');
+            span.className = 'highlighted-text';
+            
+            try {
+                range.surroundContents(span);
+            } catch (e) {
+                // Fallback for complex selections crossing multiple nodes
+                document.designMode = "on";
+                document.execCommand("hiliteColor", false, "#fcf3cf");
+                document.designMode = "off";
+            }
+            selection.removeAllRanges();
+        }
+
+        function removeHighlightsInRange(range) {
+            // Find all highlighted spans that overlap with the given range
+            const container = range.commonAncestorContainer.nodeType === 1 
+                ? range.commonAncestorContainer 
+                : range.commonAncestorContainer.parentElement;
+            const highlights = container.querySelectorAll('.highlighted-text');
+            highlights.forEach(el => {
+                if (range.intersectsNode(el)) {
+                    const parent = el.parentNode;
+                    while (el.firstChild) {
+                        parent.insertBefore(el.firstChild, el);
+                    }
+                    parent.removeChild(el);
+                }
+            });
+        }
+
+        function clearHighlights() {
+            // Clear span-based highlights in passage
+            const passageHighlights = document.querySelectorAll('#passage-text .highlighted-text');
+            passageHighlights.forEach(el => {
+                const parent = el.parentNode;
+                while (el.firstChild) {
+                    parent.insertBefore(el.firstChild, el);
+                }
+                parent.removeChild(el);
+            });
+            // Clear span-based highlights in questions
+            const questionHighlights = document.querySelectorAll('#questions-container .highlighted-text');
+            questionHighlights.forEach(el => {
+                const parent = el.parentNode;
+                while (el.firstChild) {
+                    parent.insertBefore(el.firstChild, el);
+                }
+                parent.removeChild(el);
+            });
+            
+            // Clear execCommand-based highlights
+            const passage = document.getElementById('passage-text');
+            if (passage) passage.innerHTML = passage.innerHTML.replace(/style="background-color:\s*rgb\(252,\s*243,\s*207\);"/gi, '');
+        }
+
+        // --- Resizer Logic ---
+        const divider = document.getElementById('divider');
+        const passageContainer = document.getElementById('passage-container');
+        let isDragging = false;
+
+        divider.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            document.body.style.cursor = 'col-resize';
+            const startX = e.clientX;
+            const startPassageWidth = passageContainer.offsetWidth;
+
+            function onMouseMove(e) {
+                if (!isDragging) return;
+                const newWidth = startPassageWidth + e.clientX - startX;
+                const containerWidth = document.querySelector('.test-container').offsetWidth;
+                if (newWidth > containerWidth * 0.2 && newWidth < containerWidth * 0.8) {
+                    passageContainer.style.width = `${newWidth}px`;
+                }
+            }
+
+            function onMouseUp() {
+                isDragging = false;
+                document.body.style.cursor = '';
+                document.removeEventListener('mousemove', onMouseMove);
+                document.removeEventListener('mouseup', onMouseUp);
+            }
+
+            document.addEventListener('mousemove', onMouseMove);
+            document.addEventListener('mouseup', onMouseUp);
+        });
+
+        // --- Stopwatch Logic ---
+        let elapsedTime = 0;
+        const timerEl = document.getElementById('testTimer');
+        setInterval(() => {
+            elapsedTime++;
+            const m = Math.floor(elapsedTime / 60).toString().padStart(2, '0');
+            const s = (elapsedTime % 60).toString().padStart(2, '0');
+            timerEl.textContent = `${m}:${s}`;
+        }, 1000);
+
+        // --- Grading Logic ---
+        const correctAnswers = {
+            14: "F", 
+            15: "A", 
+            16: "E", 
+            17: "D",
+            18: "B", 
+            19: "C", 
+            20: "D", 
+            21: "A",
+            22: "archaeological", 
+            23: "andes", 
+            24: "currant", 
+            25: "mutation", 
+            26: "infections"
+        };
+
+        function submitTest() {
+            if(!confirm("Are you sure you want to submit your test?")) return;
+            
+            let score = 0;
+            const answersList = document.getElementById('answersList');
+            answersList.innerHTML = '';
+            
+            for (let i = 14; i <= 26; i++) {
+                let userAnswer = 'Not answered';
+                let isCorrect = false;
+
+                // Questions 14-21 are Radio Buttons
+                if (i >= 14 && i <= 21) {
+                    const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                    if (selected) userAnswer = selected.value;
+                    
+                    if (userAnswer === correctAnswers[i]) {
+                        isCorrect = true;
+                        score++;
+                    }
+                } 
+                // Questions 22-26 are Text Inputs
+                else if (i >= 22 && i <= 26) {
+                    const inputField = document.getElementById(`q${i}`);
+                    if (inputField && inputField.value.trim() !== '') {
+                        userAnswer = inputField.value.trim().toLowerCase();
+                    }
+                    
+                    if (userAnswer === correctAnswers[i].toLowerCase()) {
+                        isCorrect = true;
+                        score++;
+                    }
+                }
+
+                const row = document.createElement('div');
+                row.className = `answer-row ${isCorrect ? 'correct' : 'incorrect'}`;
+                row.innerHTML = `
+                    <div class="ans-num">Question ${i}</div>
+                    <div class="ans-user">Your Answer: <strong>${userAnswer}</strong></div>
+                    <div class="ans-correct">${!isCorrect ? 'Correct: <strong>' + correctAnswers[i] + '</strong>' : ''}</div>
+                    <div class="ans-icon"><i class="fas ${isCorrect ? 'fa-check-circle' : 'fa-times-circle'}"></i></div>
+                `;
+                answersList.appendChild(row);
+            }
+            
+            document.getElementById('userScore').textContent = score;
+            document.getElementById('resultsModal').style.display = 'flex';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,641 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IELTS Reading – The Analysis of Fear</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#f5f0e8;--parchment:#ece5d8;--ink:#18130e;--ink-mid:#3a2e24;--ink-light:#7a6a5a;
+  --gold:#c49a2a;--gold-light:#e0b830;--gold-pale:#faf0d0;
+  --blue:#1b3558;--blue-light:#2a4f7c;
+  --red:#9b1c1c;--red-pale:#fef2f2;
+  --green:#1a5c30;--green-pale:#f0faf4;
+  --shadow:rgba(24,19,14,0.10);--shadow-deep:rgba(24,19,14,0.22);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Lora',Georgia,serif;background:var(--cream);color:var(--ink);min-height:100vh;line-height:1.75;overflow-x:hidden;}
+ 
+/* HEADER */
+.site-header{position:sticky;top:0;z-index:200;background:var(--blue);border-bottom:3px solid var(--gold);padding:0 28px;display:flex;align-items:center;justify-content:space-between;height:62px;box-shadow:0 4px 24px var(--shadow-deep);}
+.header-brand{display:flex;align-items:center;gap:14px;}
+.brand-badge{background:var(--gold);color:var(--ink);font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;letter-spacing:0.12em;padding:3px 10px;border-radius:3px;text-transform:uppercase;}
+.brand-title{font-family:'Outfit',sans-serif;font-size:17px;font-weight:600;color:#fff;letter-spacing:0.01em;}
+.tg-link{display:flex;align-items:center;gap:8px;text-decoration:none;color:rgba(255,255,255,0.85);font-family:'JetBrains Mono',monospace;font-size:12px;border:1px solid rgba(255,255,255,0.25);border-radius:20px;padding:5px 14px 5px 9px;transition:all 0.2s;white-space:nowrap;}
+.tg-link:hover{background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.5);}
+.tg-icon{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#2aabee,#1e88d4);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.tg-icon svg{width:13px;height:13px;fill:#fff;}
+.header-right{display:flex;align-items:center;gap:14px;}
+.timer-wrap{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.10);border:1px solid rgba(255,255,255,0.22);border-radius:7px;padding:6px 14px;}
+#timer-display{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:600;color:#fff;min-width:58px;letter-spacing:0.05em;}
+.timer-btn{background:none;border:none;cursor:pointer;color:rgba(255,255,255,0.6);font-size:14px;padding:0 3px;transition:color 0.2s;}
+.timer-btn:hover{color:#fff;}
+.progress-wrap{display:flex;align-items:center;gap:9px;color:rgba(255,255,255,0.65);font-size:12px;font-family:'JetBrains Mono',monospace;}
+#progress-bar-outer{width:110px;height:5px;background:rgba(255,255,255,0.15);border-radius:10px;overflow:hidden;}
+#progress-bar-inner{height:100%;background:var(--gold);border-radius:10px;transition:width 0.4s;width:0%;}
+.fullscreen-btn{background:rgba(255,255,255,0.10);border:1px solid rgba(255,255,255,0.22);border-radius:7px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(255,255,255,0.7);transition:all 0.2s;}
+.fullscreen-btn:hover{background:rgba(255,255,255,0.2);color:#fff;}
+ 
+/* LAYOUT */
+.layout{display:grid;grid-template-columns:1fr 1px 1fr;min-height:calc(100vh - 62px - 80px);}
+.divider-line{background:linear-gradient(to bottom,transparent,var(--gold) 8%,var(--gold) 92%,transparent);opacity:0.25;}
+.passage-panel,.questions-panel{overflow-y:auto;max-height:calc(100vh - 62px - 80px);position:sticky;top:62px;height:calc(100vh - 62px - 80px);}
+.passage-panel{padding:36px 36px 36px 40px;}
+.questions-panel{padding:36px 40px 36px 36px;}
+ 
+/* PASSAGE */
+.passage-eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:22px;}
+.eyebrow-tag{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold);padding:3px 10px;border-radius:2px;}
+.eyebrow-line{flex:1;height:1px;background:linear-gradient(to right,var(--gold),transparent);opacity:0.35;}
+.passage-title{font-family:'Outfit',sans-serif;font-size:26px;font-weight:700;line-height:1.3;color:var(--ink);margin-bottom:6px;}
+.passage-subtitle{font-style:italic;font-size:13.5px;color:var(--ink-light);margin-bottom:18px;line-height:1.6;text-align:center;padding:10px 14px;background:var(--gold-pale);border-radius:6px;border-left:3px solid var(--gold);}
+.passage-divider{height:1px;background:linear-gradient(to right,var(--gold),transparent);margin-bottom:22px;opacity:0.35;}
+.passage-body p{font-size:14.5px;line-height:1.9;color:var(--ink-mid);margin-bottom:18px;border-radius:4px;cursor:pointer;transition:background 0.2s,padding-left 0.2s,box-shadow 0.2s;padding:4px 8px;margin-left:-8px;}
+.passage-body p:hover{background:rgba(196,154,42,0.08);padding-left:12px;}
+.passage-body p.hl-para{background:#fff8dc;box-shadow:3px 0 0 var(--gold) inset;padding-left:12px;}
+.passage-body p.para-flash{animation:paraFlash 1.2s ease;}
+@keyframes paraFlash{0%{background:rgba(196,154,42,0.35);}60%{background:rgba(196,154,42,0.2);}100%{background:rgba(196,154,42,0.08);}}
+ 
+/* QUESTIONS */
+.q-section-header{display:flex;align-items:center;gap:12px;margin-bottom:18px;}
+.q-section-badge{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;background:var(--blue);color:#fff;padding:4px 11px;border-radius:3px;white-space:nowrap;}
+.q-section-title{font-family:'Outfit',sans-serif;font-size:13px;color:var(--ink-light);font-style:italic;}
+.q-section-gap{margin-top:32px;}
+.instruction-box{background:var(--gold-pale);border-left:3px solid var(--gold);padding:12px 16px;border-radius:0 6px 6px 0;margin-bottom:20px;font-size:13px;color:var(--ink-mid);}
+.instruction-box strong{color:var(--blue);}
+.instruction-box p{margin-bottom:5px;}.instruction-box p:last-child{margin-bottom:0;}
+ 
+/* MC CARDS */
+.tf-card{background:#fff;border:1.5px solid var(--parchment);border-radius:9px;margin-bottom:14px;overflow:hidden;box-shadow:0 2px 10px var(--shadow);transition:border-color 0.3s,box-shadow 0.3s;}
+.tf-card:hover{box-shadow:0 4px 18px var(--shadow-deep);}
+.tf-card.is-correct{border-color:var(--green);box-shadow:0 2px 10px rgba(26,92,48,0.15);}
+.tf-card.is-incorrect{border-color:var(--red);box-shadow:0 2px 10px rgba(155,28,28,0.15);}
+.tf-card-head{display:flex;align-items:flex-start;gap:10px;padding:13px 16px 11px;border-bottom:1px solid var(--parchment);}
+.q-num-badge{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;background:var(--blue);color:#fff;padding:3px 8px;border-radius:4px;flex-shrink:0;margin-top:1px;}
+.q-text{font-size:14px;line-height:1.55;color:var(--ink);font-family:'Lora',serif;}
+.mc-options-wrap{padding:10px 16px 14px;}
+.mc-option{display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border-radius:6px;cursor:pointer;transition:background 0.18s,border 0.18s;border:1.5px solid transparent;margin-bottom:6px;font-size:13px;line-height:1.5;color:var(--ink-mid);}
+.mc-option:last-child{margin-bottom:0;}
+.mc-option:hover:not(.disabled){background:var(--gold-pale);border-color:rgba(196,154,42,0.3);}
+.mc-option.selected{background:rgba(27,53,88,0.08);border-color:var(--blue);}
+.mc-option.correct-sel{background:var(--green-pale)!important;border-color:var(--green)!important;}
+.mc-option.incorrect-sel{background:var(--red-pale)!important;border-color:var(--red)!important;}
+.mc-option.show-correct{background:var(--green-pale)!important;border-color:var(--green)!important;font-weight:600;}
+.mc-opt-key{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;background:var(--parchment);color:var(--blue);padding:2px 7px;border-radius:3px;flex-shrink:0;margin-top:1px;transition:background 0.2s,color 0.2s;}
+.mc-option.selected .mc-opt-key{background:var(--blue);color:#fff;}
+.mc-option.correct-sel .mc-opt-key{background:var(--green);color:#fff;}
+.mc-option.incorrect-sel .mc-opt-key{background:var(--red);color:#fff;}
+.mc-option.show-correct .mc-opt-key{background:var(--green);color:#fff;}
+ 
+/* CONDITION MATCHING (Q31-35) */
+.cond-match-block{background:#fff;border:1.5px solid var(--parchment);border-radius:9px;overflow:hidden;box-shadow:0 2px 10px var(--shadow);margin-bottom:14px;}
+.cond-match-row{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--parchment);transition:background 0.15s;}
+.cond-match-row:last-child{border-bottom:none;}
+.cond-match-row.is-correct{background:var(--green-pale);}
+.cond-match-row.is-incorrect{background:var(--red-pale);}
+.match-label{font-size:13.5px;color:var(--ink-mid);flex:1;font-family:'Lora',serif;}
+.q-select{border:1.5px solid #d6cfc6;border-radius:5px;padding:5px 8px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink);background:var(--cream);min-width:55px;outline:none;cursor:pointer;transition:border-color 0.2s;}
+.q-select:focus{border-color:var(--blue);}
+.q-select.correct{border-color:var(--green);background:var(--green-pale);color:var(--green);}
+.q-select.incorrect{border-color:var(--red);background:var(--red-pale);}
+.match-result-icon{font-size:14px;min-width:20px;text-align:center;}
+ 
+/* SUMMARY BLOCK (Q36-40) */
+.summary-block{background:#fff;border:1.5px solid var(--parchment);border-radius:9px;padding:18px 22px;box-shadow:0 2px 10px var(--shadow);font-size:14px;line-height:2.5;color:var(--ink-mid);margin-bottom:14px;}
+.inline-input{border:none;border-bottom:2.5px solid var(--gold);background:transparent;font-family:'Lora',serif;font-size:13.5px;color:var(--ink);padding:1px 6px;width:170px;outline:none;transition:border-color 0.2s;vertical-align:baseline;}
+.inline-input:focus{border-bottom-color:var(--blue);}
+.inline-input.correct{border-bottom-color:var(--green);color:var(--green);}
+.inline-input.incorrect{border-bottom-color:var(--red);}
+.inline-correct-reveal{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--green);background:var(--green-pale);border:1px solid rgba(26,92,48,0.25);padding:1px 7px;border-radius:3px;margin-left:3px;white-space:nowrap;}
+.q-num-inline{font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:600;background:var(--blue);color:#fff;padding:1px 7px;border-radius:3px;margin-right:4px;vertical-align:middle;}
+ 
+/* FOOTER */
+.site-footer{position:sticky;bottom:0;z-index:200;background:var(--ink);border-top:2px solid var(--gold);height:80px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;}
+.footer-left{display:flex;flex-direction:column;gap:7px;}
+.q-pills-label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.35);}
+.q-pills{display:flex;gap:4px;flex-wrap:wrap;}
+.q-pill{width:27px;height:27px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;cursor:pointer;background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.4);border:1px solid rgba(255,255,255,0.12);transition:all 0.2s;}
+.q-pill:hover{background:rgba(255,255,255,0.2);color:#fff;}
+.q-pill.answered{background:rgba(255,255,255,0.18);color:#fff;border-color:rgba(255,255,255,0.35);}
+.q-pill.correct{background:var(--green);color:#fff;border-color:var(--green);}
+.q-pill.incorrect{background:var(--red);color:#fff;border-color:var(--red);}
+.submit-btn{background:var(--gold);color:var(--ink);border:none;font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;padding:12px 30px;border-radius:6px;cursor:pointer;transition:all 0.25s;white-space:nowrap;}
+.submit-btn:hover{background:var(--gold-light);}
+.submit-btn.result-mode{background:var(--green);color:#fff;}
+ 
+/* SCORE BAR */
+.score-bar{display:flex;align-items:center;gap:14px;font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(255,255,255,0.5);}
+.score-val{font-size:15px;font-weight:600;color:var(--gold-light);}
+ 
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(24,19,14,0.65);backdrop-filter:blur(5px);z-index:999;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.3s;}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal-box{background:#fff;border-radius:14px;width:580px;max-width:94vw;max-height:85vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 70px rgba(0,0,0,0.45);transform:translateY(24px);transition:transform 0.38s cubic-bezier(0.34,1.56,0.64,1);}
+.modal-overlay.open .modal-box{transform:translateY(0);}
+.modal-header{background:var(--blue);padding:26px 28px;color:#fff;position:relative;}
+.modal-close{position:absolute;top:15px;right:19px;background:rgba(255,255,255,0.12);border:none;color:#fff;width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer;transition:background 0.2s;}
+.modal-close:hover{background:rgba(255,255,255,0.25);}
+.score-row-big{display:flex;align-items:flex-end;gap:7px;margin-top:8px;}
+.score-big{font-family:'Outfit',sans-serif;font-size:58px;font-weight:700;line-height:1;color:var(--gold-light);}
+.score-denom{font-family:'JetBrains Mono',monospace;font-size:20px;color:rgba(255,255,255,0.4);margin-bottom:10px;}
+.band-badge{font-family:'JetBrains Mono',monospace;font-size:12px;background:var(--gold);color:var(--ink);padding:3px 12px;border-radius:4px;margin-top:9px;display:inline-block;font-weight:600;}
+.modal-body{overflow-y:auto;padding:18px 26px;flex:1;}
+.result-row{display:grid;grid-template-columns:28px 1fr 1fr auto;align-items:start;gap:9px;padding:9px 0;border-bottom:1px solid #f0ece6;font-size:12.5px;}
+.result-row:last-child{border-bottom:none;}
+.r-num{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ink-light);text-align:center;padding-top:2px;}
+.r-user{color:var(--ink-mid);font-size:12px;line-height:1.5;}
+.r-correct{color:var(--green);font-weight:600;font-size:12px;line-height:1.5;}
+.r-badge{font-family:'JetBrains Mono',monospace;font-size:10px;padding:2px 8px;border-radius:10px;font-weight:700;margin-top:2px;}
+.r-badge.ok{background:var(--green-pale);color:var(--green);}
+.r-badge.bad{background:var(--red-pale);color:var(--red);}
+.result-header-row{display:grid;grid-template-columns:28px 1fr 1fr auto;gap:9px;padding:6px 0 10px;border-bottom:2px solid #eee;font-family:'JetBrains Mono',monospace;font-size:9.5px;text-transform:uppercase;letter-spacing:0.09em;color:#aaa;}
+ 
+/* HIGHLIGHT TOOLBAR */
+.highlight-toolbar{position:fixed;z-index:600;background:#1a130a;border-radius:9px;box-shadow:0 6px 28px rgba(0,0,0,0.45);padding:6px 8px;display:none;align-items:center;gap:4px;}
+.highlight-toolbar.visible{display:flex;}
+.hl-swatch{width:28px;height:28px;border-radius:5px;border:none;cursor:pointer;font-size:13px;transition:transform 0.12s;}
+.hl-swatch:hover{transform:scale(1.2);}
+.hl-swatch.yellow{background:#ffe236;}
+.hl-swatch.green{background:#4fd98a;}
+.hl-swatch.pink{background:#ff7eb3;}
+.hl-swatch.blue{background:#60c4ff;}
+.hl-divider{width:1px;height:20px;background:rgba(255,255,255,0.15);margin:0 3px;}
+.hl-clear-btn,.hl-note-btn{border:none;cursor:pointer;border-radius:5px;background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.7);font-family:'JetBrains Mono',monospace;font-size:10px;padding:5px 10px;transition:background 0.2s;}
+.hl-clear-btn:hover,.hl-note-btn:hover{background:rgba(255,255,255,0.22);}
+mark.hl{border-radius:2px;padding:0 1px;cursor:pointer;}
+mark.hl.yellow{background:#fff176;}
+mark.hl.green{background:#b9f6ca;}
+mark.hl.pink{background:#ffc8dd;}
+mark.hl.blue{background:#b3e5fc;}
+.hl-count-badge{position:fixed;bottom:90px;right:22px;z-index:300;background:var(--blue);color:#fff;border-radius:22px;font-family:'JetBrains Mono',monospace;font-size:11px;padding:5px 13px;display:none;align-items:center;gap:7px;box-shadow:0 3px 12px rgba(0,0,0,0.2);}
+.hl-count-badge.visible{display:flex;}
+.hl-count-badge button{background:rgba(255,255,255,0.18);border:none;color:#fff;cursor:pointer;border-radius:3px;font-size:10px;padding:2px 7px;}
+::-webkit-scrollbar{width:6px;}::-webkit-scrollbar-track{background:var(--cream);}::-webkit-scrollbar-thumb{background:var(--parchment);border-radius:10px;}::-webkit-scrollbar-thumb:hover{background:#c8bfb0;}
+.timer-warn #timer-display{color:#ff9898!important;animation:timerPulse 1s infinite alternate;}
+@keyframes timerPulse{from{opacity:1;}to{opacity:0.6;}}
+</style>
+</head>
+<body>
+ 
+<!-- HEADER -->
+<header class="site-header">
+  <div class="header-brand">
+    <span class="brand-badge">IELTS</span>
+    <span class="brand-title">Reading Passage 3 · The Analysis of Fear</span>
+    <a href="https://t.me/Elovate_hub" target="_blank" class="tg-link">
+      <span class="tg-icon"><svg viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.248l-2.012 9.478c-.148.658-.537.818-1.084.508l-3-2.21-1.447 1.393c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L7.08 14.6l-2.95-.92c-.642-.2-.655-.642.136-.953l11.527-4.447c.535-.194 1.003.13.769.968z"/></svg></span>
+      ELEVATE
+    </a>
+  </div>
+  <div class="header-right">
+    <div class="progress-wrap">
+      <div id="progress-bar-outer"><div id="progress-bar-inner"></div></div>
+      <span id="progress-text">0 / 14</span>
+    </div>
+    <div class="timer-wrap" id="timer-wrap">
+      <span style="color:var(--gold-light);font-size:15px;">⏱</span>
+      <span id="timer-display">20:00</span>
+      <button class="timer-btn" id="timer-toggle">⏸</button>
+      <button class="timer-btn" id="timer-reset">↺</button>
+    </div>
+    <button class="fullscreen-btn" id="fullscreen-btn">
+      <svg id="fs-expand-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+      <svg id="fs-compress-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="10" y1="14" x2="3" y2="21"/><line x1="21" y1="3" x2="14" y2="10"/></svg>
+    </button>
+  </div>
+</header>
+ 
+<!-- HIGHLIGHT TOOLBAR -->
+<div id="highlight-toolbar" class="highlight-toolbar">
+  <button class="hl-swatch yellow" data-color="yellow">●</button>
+  <button class="hl-swatch green" data-color="green">●</button>
+  <button class="hl-swatch pink" data-color="pink">●</button>
+  <button class="hl-swatch blue" data-color="blue">●</button>
+  <div class="hl-divider"></div>
+  <button class="hl-note-btn" id="hl-note-btn">note</button>
+  <div class="hl-divider"></div>
+  <button class="hl-clear-btn" id="hl-clear-btn">clear</button>
+</div>
+<div class="hl-count-badge" id="hl-count-badge">
+  <span id="hl-count-text">0 highlights</span>
+  <button id="hl-clear-all-btn">clear all</button>
+</div>
+ 
+<!-- MAIN LAYOUT -->
+<div class="layout">
+ 
+  <!-- LEFT: PASSAGE -->
+  <div class="passage-panel" id="passage-panel">
+    <div class="passage-eyebrow">
+      <span class="eyebrow-tag">Passage 3 · Questions 27–40</span>
+      <span class="eyebrow-line"></span>
+    </div>
+    <h1 class="passage-title">The Analysis of Fear</h1>
+    <p class="passage-subtitle">Researchers are investigating the processes in the brain that give rise to fear in animals. The results may lead to new ways to treat human anxiety.</p>
+    <div class="passage-divider"></div>
+    <div class="passage-body">
+      <p>Over the years, the majority of people acquire a range of skills for coping with frightening situations. They will attempt to placate a vexed teacher or boss and will shout and run when chased by a hostile stranger. But some individuals become overwhelmed in circumstances others would consider only minimally stressful: fear of ridicule might cause them to shake uncontrollably when called on to speak in a group, or terror of strangers might lead them to hide at home, unable to work or shop for groceries. Why do certain people fall prey to excessive fear?</p>
+      <p>Ned H. Kalin and Steven E. Shelton at the University of Wisconsin-Madison are addressing this problem by identifying specific brain processes that regulate fear and its associated behaviors. Despite the availability of non-invasive computer imaging techniques, such information is still extremely difficult to obtain in humans. Hence, they have turned their attention to another primate, the rhesus monkey. These animals undergo many of the same physiological and psychological developmental stages that humans do, but in a more compressed time span. As we gain more insight into the nature and operation of neural circuits that modulate fear in monkeys, it should be possible to pinpoint the brain processes that cause inordinate anxiety in people, and to devise new therapies to counteract it. Effective interventions would be particularly valuable if they were applied at an early age, as growing evidence suggests overly fearful youngsters are at high risk of later emotional distress.</p>
+      <p>When they began their studies two decades ago, Kalin and Shelton knew that they would first have to find cues that elicit fear and identify behaviors that reflect different types of anxiety. With such information in hand, they could then proceed to determine the age at which monkeys begin to match defensive behaviors selectively to specific cues. Finally, by determining the parts of the brain that reach maturity during the same time span, they could gain clues to the regions that underlie the regulation of fear and fear-related behavior.</p>
+      <p>The experiments were carried out at the University of Wisconsin-Madison. Kalin and Shelton discerned varied behaviors by exposing monkeys between six and 12 months old to three related situations. In the <strong>alone condition</strong>, an animal was separated from its mother and left by itself in a cage for ten minutes. In the <strong>no-eye-contact condition</strong>, a person stood motionless outside the cage and avoided looking at the solitary infant. In the <strong>stare condition</strong>, a person was again present and motionless but, assuming a neutral expression, peered directly at the animal. These positions are no more frightening than those that primates encounter frequently in the wild, or those that human infants encounter every time they are left at a day-care center.</p>
+      <p>In the alone condition, most monkeys became very active and emitted frequent gentle "coo" calls made with pursed lips. More than 40 years ago it was deduced that when an infant monkey is separated from its mother, it yearns to regain the closeness and security provided by nearness to the parent. These responses help to draw the mother's attention. In contrast, in the more frightening no-eye-contact situation, the monkeys reduced their activity greatly and sometimes "froze" for extended periods of time. When an infant spots a potential predator, its goal shifts from attracting the mother to becoming inconspicuous. Inhibiting motion and freezing are common attempts to achieve this in many species. If the infant perceives that it has been detected, its aim shifts to warding off an attack. So the stare condition evoked a third set of responses. The monkeys made several hostile gestures: barking (forcing air from the abdomen through the vocal cords to emit a harsh, growl-like sound) and staring back. Sometimes the animals mixed the threatening displays with submissive ones, such as fear grimaces, which look something like wary grins, or grinding of teeth.</p>
+      <p>Having identified three categories of defensive behaviors, Kalin and Shelton set about determining when infant monkeys first begin to apply them effectively. Several lines of work had led them to surmise that the ability to make such choices emerges when an infant is around two months old. To establish the critical period of development, they examined four groups of infant monkeys ranging in age from a few days to 12 weeks old. The babies were separated from their mothers, left to acclimatize to a cage, and then exposed to the alone, no-eye-contact and stare conditions. All sessions were videotaped for analysis. They found that the infants in the youngest group (no more than two weeks old) engaged in defensive behaviors. But they lacked some motor control and seemed to act randomly, as if they had not noticed the human beings that were present. Babies in the two intermediate-age groups had good motor control, but their actions seemed unrelated to the test condition. Only animals in the oldest group (nine- to 12-week-olds) conducted themselves differently in each situation, and their reactions were both appropriate and identical to those of mature monkeys. This finding meant motor control was not the prime determinant of selective responding and that nine to 12 weeks is the critical age for the appearance of a monkey's ability to adaptively modulate its defensive activity to meet changing demands.</p>
+    </div>
+  </div>
+ 
+  <div class="divider-line"></div>
+ 
+  <!-- RIGHT: QUESTIONS -->
+  <div class="questions-panel" id="questions-panel">
+ 
+    <!-- Q27–30: Multiple Choice -->
+    <div class="q-section-header">
+      <span class="q-section-badge">Questions 27–30</span>
+      <span class="q-section-title">Multiple Choice — A, B, C or D</span>
+    </div>
+    <div class="instruction-box"><p>Choose the correct letter, <strong>A, B, C or D</strong>.</p></div>
+ 
+    <div class="tf-card" id="card-27">
+      <div class="tf-card-head"><span class="q-num-badge">27</span><span class="q-text">In the first paragraph, the writer points out that</span></div>
+      <div class="mc-options-wrap">
+        <div class="mc-option" data-q="27" data-val="A"><span class="mc-opt-key">A</span><span>fear and stress are different feelings.</span></div>
+        <div class="mc-option" data-q="27" data-val="B"><span class="mc-opt-key">B</span><span>most humans develop strategies for dealing with fear.</span></div>
+        <div class="mc-option" data-q="27" data-val="C"><span class="mc-opt-key">C</span><span>business situations cause more fear than others.</span></div>
+        <div class="mc-option" data-q="27" data-val="D"><span class="mc-opt-key">D</span><span>some people never experience fear.</span></div>
+      </div>
+    </div>
+ 
+    <div class="tf-card" id="card-28">
+      <div class="tf-card-head"><span class="q-num-badge">28</span><span class="q-text">When discussing the use of rhesus monkeys as experimental subjects, the writer notes that</span></div>
+      <div class="mc-options-wrap">
+        <div class="mc-option" data-q="28" data-val="A"><span class="mc-opt-key">A</span><span>they react more quickly to fear than humans.</span></div>
+        <div class="mc-option" data-q="28" data-val="B"><span class="mc-opt-key">B</span><span>they are more influenced by fear than humans.</span></div>
+        <div class="mc-option" data-q="28" data-val="C"><span class="mc-opt-key">C</span><span>their mental growth resembles that of humans.</span></div>
+        <div class="mc-option" data-q="28" data-val="D"><span class="mc-opt-key">D</span><span>their brains work more slowly than those of humans.</span></div>
+      </div>
+    </div>
+ 
+    <div class="tf-card" id="card-29">
+      <div class="tf-card-head"><span class="q-num-badge">29</span><span class="q-text">Which of the following did Kalin and Shelton outline as the second stage in their research project?</span></div>
+      <div class="mc-options-wrap">
+        <div class="mc-option" data-q="29" data-val="A"><span class="mc-opt-key">A</span><span>the identification of expressions of anxiety in monkeys</span></div>
+        <div class="mc-option" data-q="29" data-val="B"><span class="mc-opt-key">B</span><span>the identification of situations that arouse stress in monkeys</span></div>
+        <div class="mc-option" data-q="29" data-val="C"><span class="mc-opt-key">C</span><span>an analysis of brain development in monkeys</span></div>
+        <div class="mc-option" data-q="29" data-val="D"><span class="mc-opt-key">D</span><span>the study of reactions to fear in monkeys of different ages</span></div>
+      </div>
+    </div>
+ 
+    <div class="tf-card" id="card-30">
+      <div class="tf-card-head"><span class="q-num-badge">30</span><span class="q-text">In the fourth paragraph, the writer notes that the three related situations</span></div>
+      <div class="mc-options-wrap">
+        <div class="mc-option" data-q="30" data-val="A"><span class="mc-opt-key">A</span><span>reflect common experiences for infant humans and monkeys.</span></div>
+        <div class="mc-option" data-q="30" data-val="B"><span class="mc-opt-key">B</span><span>highlight the similarities between monkey and human infant care.</span></div>
+        <div class="mc-option" data-q="30" data-val="C"><span class="mc-opt-key">C</span><span>were predicted to cause monkeys more distress than human infants.</span></div>
+        <div class="mc-option" data-q="30" data-val="D"><span class="mc-opt-key">D</span><span>were graded in terms of their potential effect on young monkeys.</span></div>
+      </div>
+    </div>
+ 
+    <!-- Q31–35: Condition Matching -->
+    <div class="q-section-gap">
+      <div class="q-section-header">
+        <span class="q-section-badge">Questions 31–35</span>
+        <span class="q-section-title">Match responses to conditions (A–C)</span>
+      </div>
+      <div class="instruction-box">
+        <p>Match each monkey response with the correct condition. You may use any letter more than once.</p>
+        <p style="margin-top:8px;font-size:12.5px;color:var(--ink-light);line-height:2.1;">
+          <strong>A</strong> the alone condition &nbsp;&nbsp;
+          <strong>B</strong> the no-eye-contact condition &nbsp;&nbsp;
+          <strong>C</strong> the stare condition
+        </p>
+      </div>
+    </div>
+    <div class="cond-match-block" id="card-31">
+      <div class="cond-match-row"><span class="q-num-badge">31</span><span class="match-label">aggressive facial expressions</span><select class="q-select" id="q31"><option value="">—</option><option>A</option><option>B</option><option>C</option></select><span class="match-result-icon" id="ri-31"></span></div>
+      <div class="cond-match-row"><span class="q-num-badge">32</span><span class="match-label">prolonged stillness</span><select class="q-select" id="q32"><option value="">—</option><option>A</option><option>B</option><option>C</option></select><span class="match-result-icon" id="ri-32"></span></div>
+      <div class="cond-match-row"><span class="q-num-badge">33</span><span class="match-label">a combination of contradictory signals</span><select class="q-select" id="q33"><option value="">—</option><option>A</option><option>B</option><option>C</option></select><span class="match-result-icon" id="ri-33"></span></div>
+      <div class="cond-match-row"><span class="q-num-badge">34</span><span class="match-label">appeals for maternal protection</span><select class="q-select" id="q34"><option value="">—</option><option>A</option><option>B</option><option>C</option></select><span class="match-result-icon" id="ri-34"></span></div>
+      <div class="cond-match-row"><span class="q-num-badge">35</span><span class="match-label">the production of soft sounds</span><select class="q-select" id="q35"><option value="">—</option><option>A</option><option>B</option><option>C</option></select><span class="match-result-icon" id="ri-35"></span></div>
+    </div>
+ 
+    <!-- Q36–40: Summary Completion -->
+    <div class="q-section-gap">
+      <div class="q-section-header">
+        <span class="q-section-badge">Questions 36–40</span>
+        <span class="q-section-title">Complete the summary — max THREE WORDS / A NUMBER</span>
+      </div>
+      <div class="instruction-box"><p>Choose <strong>NO MORE THAN THREE WORDS AND/OR A NUMBER</strong> from the passage for each answer.</p></div>
+    </div>
+    <div class="summary-block" id="card-36">
+      <p style="font-weight:600;font-family:'Outfit',sans-serif;margin-bottom:12px;color:var(--blue);">Kalin & Shelton's developmental study</p>
+      <p>Once they had identified three types of defensive behaviour, Kalin and Shelton grouped the monkeys according to their <span class="q-num-inline">36</span><input type="text" class="inline-input" id="q36" placeholder="..." autocomplete="off" spellcheck="false">, in order to discover precisely when they were able to respond appropriately to different fear-related cues. They videotaped their results and found that monkeys as young as <span class="q-num-inline">37</span><input type="text" class="inline-input" id="q37" placeholder="..." autocomplete="off" spellcheck="false"> reacted to the cues but in a haphazard fashion. The researchers noted that they seemed to be unaware of the <span class="q-num-inline">38</span><input type="text" class="inline-input" id="q38" placeholder="..." autocomplete="off" spellcheck="false"> who were around them. Despite demonstrating <span class="q-num-inline">39</span><input type="text" class="inline-input" id="q39" placeholder="..." autocomplete="off" spellcheck="false">, the monkeys in the middle groups failed to react in ways corresponding to the experimental situation. The oldest group, however, reacted in the same way as <span class="q-num-inline">40</span><input type="text" class="inline-input" id="q40" placeholder="..." autocomplete="off" spellcheck="false"> and the researchers concluded that monkeys are capable of selective responding between nine and 12 weeks old.</p>
+    </div>
+ 
+  </div><!-- /questions-panel -->
+</div><!-- /layout -->
+ 
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="footer-left">
+    <div class="q-pills-label">Questions 27–40</div>
+    <div class="q-pills" id="q-pills"></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:18px;">
+    <div class="score-bar">
+      <span>Score</span>
+      <span class="score-val" id="live-score">—</span>
+      <span>/ 14</span>
+    </div>
+    <button class="submit-btn" id="submit-btn">Check All Answers ✓</button>
+  </div>
+</footer>
+ 
+<!-- RESULTS MODAL -->
+<div class="modal-overlay" id="results-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <button class="modal-close" id="modal-close">✕</button>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.13em;text-transform:uppercase;color:rgba(255,255,255,0.45);margin-bottom:3px;">Passage 3 Results</div>
+      <div class="score-row-big"><span class="score-big" id="score-big">0</span><span class="score-denom">/ 14</span></div>
+      <div class="band-badge" id="band-badge">Calculating band…</div>
+    </div>
+    <div class="modal-body">
+      <div class="result-header-row"><span>#</span><span>Your Answer</span><span>Correct Answer</span><span>Result</span></div>
+      <div id="result-rows"></div>
+    </div>
+  </div>
+</div>
+ 
+<script>
+// ─── ANSWERS ───
+var CORRECT = {
+  27:'B', 28:'C', 29:'D', 30:'A',
+  31:'C', 32:'B', 33:'C', 34:'A', 35:'A',
+  36:['age'],
+  37:['two weeks old','a few days'],
+  38:['human beings'],
+  39:['good motor control'],
+  40:['mature monkeys']
+};
+ 
+var userAnswers = {};
+var submitted = false;
+var timeLeft = 1200; // 20 minutes
+var timerRunning = false, timerInterval = null;
+ 
+// TIMER
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function startTimer(){
+  if(timerRunning)return; timerRunning=true;
+  document.getElementById('timer-toggle').textContent='⏸';
+  timerInterval=setInterval(function(){
+    timeLeft--;
+    document.getElementById('timer-display').textContent=fmt(timeLeft);
+    if(timeLeft<=300) document.getElementById('timer-wrap').classList.add('timer-warn');
+    if(timeLeft<=0){clearInterval(timerInterval);timerRunning=false;}
+  },1000);
+}
+function pauseTimer(){clearInterval(timerInterval);timerRunning=false;document.getElementById('timer-toggle').textContent='▶';}
+document.getElementById('timer-toggle').addEventListener('click',function(){timerRunning?pauseTimer():startTimer();});
+document.getElementById('timer-reset').addEventListener('click',function(){
+  clearInterval(timerInterval);timerRunning=false;timeLeft=1200;
+  document.getElementById('timer-display').textContent=fmt(timeLeft);
+  document.getElementById('timer-wrap').classList.remove('timer-warn');
+  document.getElementById('timer-toggle').textContent='▶';
+});
+startTimer();
+ 
+// PILLS
+function buildPills(){
+  var wrap=document.getElementById('q-pills');wrap.innerHTML='';
+  for(var i=27;i<=40;i++){
+    (function(n){
+      var btn=document.createElement('button');
+      btn.className='q-pill';btn.textContent=n;btn.id='pill-'+n;
+      btn.addEventListener('click',function(){scrollToQ(n);});
+      if(submitted){btn.classList.add(checkAnswer(n)?'correct':'incorrect');}
+      else if(userAnswers[n]){btn.classList.add('answered');}
+      wrap.appendChild(btn);
+    })(i);
+  }
+}
+ 
+function scrollToQ(n){
+  var cid;
+  if(n<=30) cid='card-'+n;
+  else if(n<=35) cid='card-31';
+  else cid='card-36';
+  var el=document.getElementById(cid);
+  if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.style.outline='2px solid var(--gold)';el.style.outlineOffset='3px';setTimeout(function(){el.style.outline='';el.style.outlineOffset='';},1400);}
+}
+ 
+function isAnswered(q){return userAnswers[q]!==undefined&&userAnswers[q]!=='';}
+ 
+function updateProgress(){
+  var ans=0;for(var i=27;i<=40;i++)if(isAnswered(i))ans++;
+  document.getElementById('progress-text').textContent=ans+' / 14';
+  document.getElementById('progress-bar-inner').style.width=(ans/14*100)+'%';
+  if(!submitted){
+    for(var i=27;i<=40;i++){
+      var pill=document.getElementById('pill-'+i);
+      if(!pill)continue;
+      pill.classList.remove('answered','correct','incorrect');
+      if(isAnswered(i))pill.classList.add('answered');
+    }
+  }
+}
+ 
+function norm(s){return String(s||'').toLowerCase().replace(/[^a-z0-9\s]/g,'').replace(/\s+/g,' ').trim();}
+ 
+function checkAnswer(q){
+  var user=userAnswers[q];
+  if(!user&&user!==0)return false;
+  var cor=CORRECT[q];
+  if(Array.isArray(cor)) return cor.some(function(c){return norm(c)===norm(user);});
+  return norm(String(cor))===norm(user);
+}
+ 
+// MC CLICK
+document.querySelectorAll('.mc-option').forEach(function(opt){
+  opt.addEventListener('click',function(){
+    if(submitted||opt.classList.contains('disabled'))return;
+    var q=parseInt(opt.dataset.q);
+    document.querySelectorAll('.mc-option[data-q="'+q+'"]').forEach(function(o){o.classList.remove('selected');});
+    opt.classList.add('selected');
+    userAnswers[q]=opt.dataset.val;
+    updateProgress();
+  });
+});
+ 
+// CONDITION SELECTS
+[31,32,33,34,35].forEach(function(n){
+  var sel=document.getElementById('q'+n);if(!sel)return;
+  sel.addEventListener('change',function(){if(sel.value)userAnswers[n]=sel.value;else delete userAnswers[n];updateProgress();});
+});
+ 
+// TEXT INPUTS
+[36,37,38,39,40].forEach(function(n){
+  var inp=document.getElementById('q'+n);if(!inp)return;
+  inp.addEventListener('input',function(){var v=inp.value.trim();if(v)userAnswers[n]=v;else delete userAnswers[n];updateProgress();});
+});
+ 
+// PARAGRAPH HOVER HIGHLIGHT
+document.querySelectorAll('.passage-body p').forEach(function(p){
+  p.addEventListener('click',function(){
+    if(window.getSelection&&window.getSelection().toString().length>0)return;
+    var body=p.closest('.passage-body');
+    if(p.classList.contains('hl-para')){
+      p.classList.remove('hl-para');
+    } else {
+      body.querySelectorAll('p.hl-para').forEach(function(x){x.classList.remove('hl-para');});
+      p.classList.add('hl-para');p.classList.add('para-flash');
+      setTimeout(function(){p.classList.remove('para-flash');},1200);
+    }
+  });
+});
+ 
+// SUBMIT
+document.getElementById('submit-btn').addEventListener('click',function(){
+  if(submitted){document.getElementById('results-modal').classList.add('open');return;}
+  submitted=true;pauseTimer();
+ 
+  // Disable
+  document.querySelectorAll('.mc-option').forEach(function(el){el.classList.add('disabled');});
+  document.querySelectorAll('.q-select').forEach(function(el){el.disabled=true;});
+  document.querySelectorAll('.inline-input').forEach(function(el){el.disabled=true;});
+ 
+  var totalScore=0;
+  var condLabels={A:'alone condition',B:'no-eye-contact condition',C:'stare condition'};
+  var rows='';
+ 
+  function addRow(q,ud,cd,ok){rows+='<div class="result-row"><span class="r-num">'+q+'</span><span class="r-user">'+ud+'</span><span class="r-correct">'+cd+'</span><span class="r-badge '+(ok?'ok':'bad')+'">'+(ok?'✓':'✗')+'</span></div>';}
+ 
+  // Q27-30 MC
+  for(var i=27;i<=30;i++){
+    var ok=checkAnswer(i);if(ok)totalScore++;
+    var card=document.getElementById('card-'+i);if(card)card.classList.add(ok?'is-correct':'is-incorrect');
+    document.querySelectorAll('.mc-option[data-q="'+i+'"]').forEach(function(opt){
+      if(opt.classList.contains('selected'))opt.classList.add(ok?'correct-sel':'incorrect-sel');
+      if(opt.dataset.val===CORRECT[i]&&!ok)opt.classList.add('show-correct');
+    });
+    addRow(i,userAnswers[i]||'—',CORRECT[i],ok);
+  }
+ 
+  // Q31-35 condition match
+  for(var i=31;i<=35;i++){
+    var ok=checkAnswer(i);if(ok)totalScore++;
+    var sel=document.getElementById('q'+i);
+    if(sel){
+      sel.classList.add(ok?'correct':'incorrect');
+      var row=sel.closest('.cond-match-row');if(row)row.classList.add(ok?'is-correct':'is-incorrect');
+      var ri=document.getElementById('ri-'+i);
+      if(!ok&&ri){ri.innerHTML='<span style="font-family:monospace;font-size:11px;color:var(--green);background:var(--green-pale);padding:2px 7px;border-radius:3px">→'+CORRECT[i]+'</span>';}
+      else if(ok&&ri){ri.textContent='✓';}
+    }
+    var ud=userAnswers[i]||'—';
+    var cd=CORRECT[i]+' ('+condLabels[CORRECT[i]]+')';
+    addRow(i,ud,cd,ok);
+  }
+ 
+  // Q36-40 text
+  for(var i=36;i<=40;i++){
+    var ok=checkAnswer(i);if(ok)totalScore++;
+    var inp=document.getElementById('q'+i);
+    if(inp){
+      inp.classList.add(ok?'correct':'incorrect');
+      if(!ok){
+        var sp=document.createElement('span');sp.className='inline-correct-reveal';
+        var ca=Array.isArray(CORRECT[i])?CORRECT[i][0]:CORRECT[i];
+        sp.innerHTML='→ '+ca;inp.parentNode.insertBefore(sp,inp.nextSibling);
+      }
+    }
+    var ud=userAnswers[i]||'—';
+    var cd=Array.isArray(CORRECT[i])?CORRECT[i].join(' / '):CORRECT[i];
+    addRow(i,ud,cd,ok);
+  }
+ 
+  // Modal
+  document.getElementById('result-rows').innerHTML=rows;
+  document.getElementById('score-big').textContent=totalScore;
+  document.getElementById('live-score').textContent=totalScore;
+  var pct=totalScore/14;
+  var band=pct>=0.93?'Excellent — Band 8.5+':pct>=0.79?'Strong — Band 7.5–8.0':pct>=0.64?'Good — Band 6.5–7.0':pct>=0.50?'Fair — Band 5.5–6.0':pct>=0.36?'Developing — Band 4.5–5.0':'Needs work — Band 4.0 or below';
+  document.getElementById('band-badge').textContent=band;
+ 
+  buildPills();
+  var sbtn=document.getElementById('submit-btn');
+  sbtn.textContent='Results: '+totalScore+'/14 →';
+  sbtn.classList.add('result-mode');
+  document.getElementById('results-modal').classList.add('open');
+});
+ 
+// MODAL CLOSE
+document.getElementById('modal-close').addEventListener('click',function(){document.getElementById('results-modal').classList.remove('open');});
+document.getElementById('results-modal').addEventListener('click',function(e){if(e.target===e.currentTarget)e.currentTarget.classList.remove('open');});
+ 
+// FULLSCREEN
+(function(){
+  var btn=document.getElementById('fullscreen-btn'),ei=document.getElementById('fs-expand-icon'),ci=document.getElementById('fs-compress-icon'),isFull=false;
+  function enter(){isFull=true;document.body.classList.add('fs-active');ei.style.display='none';ci.style.display='block';try{if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen();}catch(e){}}
+  function exit(){isFull=false;document.body.classList.remove('fs-active');ei.style.display='block';ci.style.display='none';try{if(document.exitFullscreen)document.exitFullscreen();}catch(e){}}
+  btn.addEventListener('click',function(){isFull?exit():enter();});
+  document.addEventListener('fullscreenchange',function(){if(!document.fullscreenElement&&isFull)exit();});
+  var st=document.createElement('style');
+  st.textContent='body.fs-active .site-header{position:fixed!important;top:0!important;left:0!important;right:0!important;z-index:10000!important;}body.fs-active .layout{height:calc(100vh - 62px - 80px)!important;}body.fs-active .passage-panel,body.fs-active .questions-panel{max-height:calc(100vh - 62px - 80px)!important;height:calc(100vh - 62px - 80px)!important;}body.fs-active .site-footer{position:fixed!important;bottom:0!important;left:0!important;right:0!important;z-index:10000!important;}';
+  document.head.appendChild(st);
+})();
+ 
+// HIGHLIGHT TOOLBAR
+(function(){
+  var toolbar=document.getElementById('highlight-toolbar'),badge=document.getElementById('hl-count-badge'),countText=document.getElementById('hl-count-text');
+  var currentRange=null,activeHlMark=null;
+  function isInside(n){return document.getElementById('passage-panel').contains(n);}
+  function hide(){toolbar.classList.remove('visible');currentRange=null;activeHlMark=null;}
+  function show(x,y){toolbar.classList.add('visible');var tw=toolbar.offsetWidth||240;toolbar.style.left=Math.max(8,Math.min(x-tw/2,window.innerWidth-tw-8))+'px';toolbar.style.top=Math.max(8,y-toolbar.offsetHeight-14)+'px';}
+  function updateBadge(){var c=document.querySelectorAll('mark.hl').length;if(c>0){countText.textContent=c+' highlight'+(c>1?'s':'');badge.classList.add('visible');}else badge.classList.remove('visible');}
+  function applyHL(color){
+    if(!currentRange||currentRange.collapsed)return;
+    try{var m=document.createElement('mark');m.className='hl '+color;currentRange.surroundContents(m);m.addEventListener('mouseup',onMark);}
+    catch(e){try{var f=currentRange.extractContents();var m2=document.createElement('mark');m2.className='hl '+color;m2.appendChild(f);currentRange.insertNode(m2);m2.addEventListener('mouseup',onMark);}catch(e2){}}
+    window.getSelection().removeAllRanges();updateBadge();hide();
+  }
+  function removeHL(m){if(!m)return;var p=m.parentNode;while(m.firstChild)p.insertBefore(m.firstChild,m);p.removeChild(m);p.normalize();updateBadge();}
+  function onMark(e){e.stopPropagation();activeHlMark=e.currentTarget;currentRange=null;window.getSelection().removeAllRanges();show(e.pageX,e.pageY);}
+  document.addEventListener('selectionchange',function(){
+    var sel=window.getSelection();
+    if(!sel||sel.isCollapsed||!sel.toString().trim())return;
+    try{var r=sel.getRangeAt(0);if(isInside(r.commonAncestorContainer)){currentRange=r.cloneRange();activeHlMark=null;}}catch(e){}
+  });
+  document.getElementById('passage-panel').addEventListener('mouseup',function(){
+    setTimeout(function(){
+      var sel=window.getSelection();
+      if(sel&&!sel.isCollapsed&&sel.toString().trim()&&currentRange){
+        var r=sel.getRangeAt(0).getBoundingClientRect();
+        show(r.left+r.width/2+window.scrollX,r.top+window.scrollY);
+      }
+    },10);
+  });
+  toolbar.querySelectorAll('.hl-swatch').forEach(function(b){
+    b.addEventListener('mousedown',function(e){e.preventDefault();var c=b.dataset.color;if(activeHlMark){activeHlMark.className='hl '+c;hide();}else applyHL(c);});
+  });
+  document.getElementById('hl-note-btn').addEventListener('mousedown',function(e){e.preventDefault();if(activeHlMark){var n=prompt('Edit note:',activeHlMark.dataset.note||'');if(n===null){hide();return;}if(n.trim())activeHlMark.dataset.note=n.trim();hide();}else if(currentRange&&!currentRange.collapsed){applyHL('yellow');}else hide();});
+  document.getElementById('hl-clear-btn').addEventListener('mousedown',function(e){e.preventDefault();if(activeHlMark)removeHL(activeHlMark);else window.getSelection().removeAllRanges();hide();});
+  document.getElementById('hl-clear-all-btn').addEventListener('click',function(){document.querySelectorAll('mark.hl').forEach(function(m){removeHL(m);});updateBadge();});
+  document.addEventListener('mousedown',function(e){if(!toolbar.contains(e.target))hide();});
+})();
+ 
+buildPills();
+updateProgress();
+</script>
+</body>
+</html>
+ 
+
+
+
+
+
